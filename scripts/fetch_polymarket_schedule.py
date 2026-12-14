@@ -32,6 +32,9 @@ def run(d: Path):
 
 
 if __name__ == "__main__":
-    for d in (Path("data/polymarket"), Path("data/election2024/polymarket")):
+    # With folder arguments, only those (e.g. data/ext2025/polymarket for the
+    # 2025 extension); without, the original two samples.
+    dirs = [Path(x) for x in sys.argv[1:]] or [Path("data/polymarket"), Path("data/election2024/polymarket")]
+    for d in dirs:
         run(d)
     print("PM_SCHEDULE_DONE", flush=True)

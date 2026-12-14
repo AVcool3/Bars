@@ -208,3 +208,45 @@ otherwise the scheduled close is used as above. Polymarket keeps `endDate`.
 Known and not fixed: the Polymarket $1k lifetime-volume sampling floor admits
 ~3.5% of eligible markets only because of post-snapshot trading (small
 positive bias in D − A); stated here as a limitation.
+
+**D7 — 2026-12-14 ~17:45 UTC, written and pushed BEFORE any 2025 data was
+downloaded. History extension: the frozen grade on Jan 2025 – Mar 2026.**
+(User direction: frozen grade, this window, politics + macro only.)
+
+*Why.* Phase 0 failed with a smallest detectable effect of 0.22 because the
+focus test set covered only 51 independent days. More markets on the same days
+do not help; more days do. This adds about 15 months of earlier closes.
+
+*Data.* Markets that closed 2025-01-01 → 2026-04-01 (UTC), politics + macro only,
+in their own folder (`data/ext2025/`, git-ignored), with new seeds:
+* Kalshi: the Phase 0 sampler restricted to Politics, Elections, Economics,
+  Financials (`--focus-only`; same budget, 20 series × 30 markets), seed 2025;
+  plus the D3 politics sampler (up to 600 series, ≤ 30 markets each), seed 2025.
+* Polymarket: the politics and macro tag groups, 400 markets per volume band,
+  seed 2025.
+* Any market that also appears in the original Phase 0 data is dropped from
+  the extension (the windows touch at 2026-04-01).
+
+*Snapshot, eligibility, features.* Identical to Phase 0 after D6: scheduled
+close − 24 h, the symmetric-event rule, 0.05 ≤ p ≤ 0.95, ≥ 5 trades in the
+7 days before the snapshot, clusters = UTC day of the scheduled close.
+
+*Grade.* The frozen `models/grade_v0.json` (sha256 `d3c3c632…073b`), its
+volume-only cuts and conformal widths, applied **unchanged**. Nothing is refit.
+Its cut-offs come from Apr–Aug 2026, so grade shares in 2025 need not be 25%
+each; counts are reported.
+
+*Primary test for D7.* H1 (D − A excess Brier, within venue, venue-weighted)
+on the **pooled out-of-sample set** = extension focus markets + the original
+Phase 0 focus test set (485 markets). Weights = each venue's share of the
+pooled set. Cluster bootstrap over days, 5,000 draws, seed 0.
+**Pass if the 95% CI lies above 0.**
+
+*Secondary (reported, not used for the decision).* On the pooled set: H1b
+(price-matched), H1c (calibration slope), H2 (beats volume-only). On the
+extension alone: H1, H1b, H1c, H2 and H4 coverage. By venue. Every estimate
+with its smallest detectable effect.
+
+*How to read it.* The original Phase 0 result (fail) remains the primary
+pre-registered result and is not replaced. This is the third test of the same
+frozen grade (Phase 0, 2024 election, D7); all three are reported side by side.

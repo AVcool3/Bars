@@ -7,6 +7,7 @@ publishes the schedule separately: ``can_close_early`` and
 ``expected_expiration_time``. This script saves them to
 data/kalshi/schedule.csv (git-ignored). Resumable.
 """
+import argparse
 import sys
 import time
 from pathlib import Path
@@ -16,14 +17,19 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bars.data.kalshi import RestClient   # noqa: E402
 
-OUT = Path("data/kalshi/schedule.csv")
 FIELDS = ("ticker", "close_time", "expected_expiration_time", "latest_expiration_time", "can_close_early")
 
 
 def main():
+    # --dir picks the sample folder: data/kalshi (default, original Phase 0) or
+    # data/ext2025/kalshi (2025 extension, deviation D7).
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dir", default="data/kalshi")
+    d = Path(ap.parse_args().dir)
+    OUT = d / "schedule.csv"
     c = RestClient()
-    tickers = pd.concat([pd.read_csv(f) for f in ("data/kalshi/markets.csv", "data/kalshi/markets_extra.csv")
-                         if Path(f).exists()]).ticker.unique()
+    tickers = pd.concat([pd.read_csv(f) for f in (d / "markets.csv", d / "markets_extra.csv")
+                         if f.exists()]).ticker.unique()
     done = set(pd.read_csv(OUT).ticker) if OUT.exists() else set()
     rows, t0 = [], time.time()
     for i, t in enumerate(tickers):

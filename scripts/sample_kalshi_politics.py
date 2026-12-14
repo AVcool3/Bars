@@ -9,6 +9,7 @@ series with >= 3 usable settled markets, and draws up to 30 markets from each
 candles into the same folders as the main sample (resumable).
 """
 import random
+import argparse
 import sys
 import time
 from datetime import datetime, timezone
@@ -28,20 +29,28 @@ def ts(day):
 
 
 def main():
-    out = Path("data/kalshi")
+    # Defaults = the original Phase 0 run. The 2025 extension (deviation D7) uses
+    #   --start 2025-01-01 --end 2026-04-01 --seed 2025 --out data/ext2025/kalshi
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="data/kalshi")
+    ap.add_argument("--start", default=START)
+    ap.add_argument("--end", default=END)
+    ap.add_argument("--seed", type=int, default=11)
+    a = ap.parse_args()
+    out = Path(a.out)
     client = RestClient()
     mf = out / "markets_extra.csv"
     main_sample = set(pd.read_csv(out / "markets.csv").ticker)
     if mf.exists():
         sample = pd.read_csv(mf)
     else:
-        rng = random.Random(11)
+        rng = random.Random(a.seed)
         st = kh.series_table(client)
         st = st[st.category.isin(["Politics", "Elections"])].head(600)
         rows = []
         for i, s in enumerate(st.itertuples()):
-            mk = [m for m in kh.settled_markets(client, s.series, ts(START), ts(END))
-                  if kh.usable(m, ts(START), ts(END)) and m["ticker"] not in main_sample]
+            mk = [m for m in kh.settled_markets(client, s.series, ts(a.start), ts(a.end))
+                  if kh.usable(m, ts(a.start), ts(a.end)) and m["ticker"] not in main_sample]
             if len(mk) < 3:
                 continue
             rng.shuffle(mk)

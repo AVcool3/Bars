@@ -2,6 +2,11 @@
 
     python scripts/download_kalshi.py            # full run (~30-60 min)
     python scripts/download_kalshi.py --quick    # 2 categories, for testing
+
+    # 2025 extension (deviation D7): different window, politics + macro only,
+    # its own folder and seed so the original sample is untouched.
+    python scripts/download_kalshi.py --start 2025-01-01 --end 2026-04-01 \
+        --seed 2025 --focus-only --out data/ext2025/kalshi
 """
 import argparse
 import sys
@@ -15,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bars.data import kalshi_history as kh          # noqa: E402
 from bars.data.kalshi import RestClient             # noqa: E402
 
-START, END = "2026-04-01", "2026-12-10"   # pre-registered window
+START, END = "2026-04-01", "2026-12-10"   # pre-registered window (the defaults below)
 
 
 def ts(day: str) -> int:
@@ -26,6 +31,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="data/kalshi")
     ap.add_argument("--quick", action="store_true")
+    # Window and seed. Defaults = the original pre-registered Phase 0 run.
+    ap.add_argument("--start", default=START, help="first close date (YYYY-MM-DD, UTC)")
+    ap.add_argument("--end", default=END, help="last close date (YYYY-MM-DD, UTC)")
+    ap.add_argument("--seed", type=int, default=7, help="random seed for which markets are sampled")
+    ap.add_argument("--focus-only", action="store_true",
+                    help="only Politics, Elections, Economics, Financials (the focus set)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -37,7 +48,9 @@ def main():
     else:
         if a.quick:
             kh.CATEGORIES = ("Economics", "Crypto")
-        sample = kh.sample_markets(client, ts(START), ts(END),
+        elif a.focus_only:
+            kh.CATEGORIES = tuple(c for c in kh.CATEGORIES if c in kh.FOCUS)
+        sample = kh.sample_markets(client, ts(a.start), ts(a.end), seed=a.seed,
                                    series_per_category=2 if a.quick else 10,
                                    markets_per_series=5 if a.quick else 25)
         sample.to_csv(mf, index=False)
@@ -53,7 +66,7 @@ def main():
         if i % 50 == 0:
             print(f"[{i}/{len(sample)}] {row['ticker']} trades={n} candles={c} "
                   f"elapsed={time.time()-t0:.0f}s requests={client.stats}", flush=True)
-    kh.write_manifest(out, {"window": [START, END], "n_markets": len(sample), "finished": time.time(),
+    kh.write_manifest(out, {"window": [a.start, a.end], "seed": a.seed, "n_markets": len(sample), "finished": time.time(),
                             "cutoffs": cut, "client_stats": client.stats})
     print("done", client.stats)
 
