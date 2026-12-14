@@ -17,7 +17,8 @@ from bars.sim.synthetic import panel
 
 @pytest.fixture(scope="module")
 def synthetic_dataset():
-    meta, tapes = panel(3000, seed=3)
+    # noise_scale=1.6: a strong planted effect, so this tests the plumbing, not statistical luck.
+    meta, tapes = panel(2500, seed=3, noise_scale=1.6)
     rng = np.random.default_rng(3)
     rows = []
     for r in meta.to_dict("records"):

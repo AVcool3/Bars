@@ -54,11 +54,13 @@ def market(p_true: float, depth: float, rng: np.random.Generator, days: float = 
     return df
 
 
-def panel(n_markets: int = 400, seed: int = 0, venue: str = "polymarket") -> tuple[pd.DataFrame, dict]:
+def panel(n_markets: int = 400, seed: int = 0, venue: str = "polymarket",
+          noise_scale: float = 0.8) -> tuple[pd.DataFrame, dict]:
     """Many synthetic markets: returns (meta table, {ticker: trades}).
 
     Depth is log-uniform from 0.5 to 200; p_true uniform on [0.1, 0.9].
     Close time = T0 + 8 days; snapshot s = close - 24 h (as pre-registered).
+    ``noise_scale`` sets how much noisier thin markets are (bigger = stronger effect).
     """
     rng = np.random.default_rng(seed)
     rows, tapes = [], {}
@@ -66,7 +68,7 @@ def panel(n_markets: int = 400, seed: int = 0, venue: str = "polymarket") -> tup
         depth = float(np.exp(rng.uniform(np.log(0.5), np.log(200))))
         p_true = float(rng.uniform(0.1, 0.9))
         tk = f"SYN-{i}"
-        tapes[tk] = market(p_true, depth, rng)
+        tapes[tk] = market(p_true, depth, rng, noise_scale=noise_scale)
         rows.append({"venue": venue, "ticker": tk, "event": f"E{i // 4}", "category": "synthetic",
                      "p_true": p_true, "depth": depth, "y": int(rng.random() < p_true),
                      "close_time": T0 + 8 * 86400, "s": T0 + 7 * 86400})

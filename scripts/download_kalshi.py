@@ -45,7 +45,11 @@ def main():
     cut = kh.cutoffs(client)
     t0 = time.time()
     for i, row in enumerate(sample.to_dict("records")):
-        n, c = kh.download_market(client, out, row, cut)
+        try:
+            n, c = kh.download_market(client, out, row, cut)
+        except Exception as e:  # one bad market should not stop an overnight download
+            print(f"  skip {row['ticker']}: {e}", flush=True)
+            continue
         if i % 50 == 0:
             print(f"[{i}/{len(sample)}] {row['ticker']} trades={n} candles={c} "
                   f"elapsed={time.time()-t0:.0f}s requests={client.stats}", flush=True)

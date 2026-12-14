@@ -139,8 +139,12 @@ def by_grade(d: pd.DataFrame, col: str, n_boot: int = 2000) -> list[dict]:
 
 
 def _hyp(hid, title, bs, plain, passed, extra=None):
+    # Minimum detectable effect (80% power, 5% two-sided): about 2.8 standard
+    # errors, with the SE read off the bootstrap CI. A result that "fails" with
+    # an MDE larger than any plausible effect means "not enough data", not "no effect".
+    se = (bs["ci"][1] - bs["ci"][0]) / (2 * 1.96)
     d = {"id": hid, "title": title, "estimate": bs["estimate"], "ci": bs["ci"], "passed": bool(passed),
-         "plain": plain}
+         "plain": plain, "mde": float(2.8 * se)}
     if extra:
         d.update(extra)
     return d

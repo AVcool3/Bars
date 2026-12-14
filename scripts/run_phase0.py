@@ -35,13 +35,14 @@ def md_report(r: dict) -> str:
         "",
         "## Hypotheses",
         "",
-        "| | Test | Estimate | 95% interval | Result |",
-        "|---|---|---|---|---|",
+        "| | Test | Estimate | 95% interval | Smallest detectable | Result |",
+        "|---|---|---|---|---|---|",
     ]
     for h in r["hypotheses"]:
         ci = h["ci"]
+        mde = f"{h['mde']:.4f}" if h.get("mde") is not None else "–"
         lines.append(f"| {h['id']} | {h['title']} | {h['estimate']:+.4f} | {ci[0]:+.4f} to {ci[1]:+.4f} | "
-                     f"{'**PASS**' if h['passed'] else 'fail'} |")
+                     f"{mde} | {'**PASS**' if h['passed'] else 'fail'} |")
     lines += ["", "In plain English:", ""] + [f"- **{h['id']}:** {h['plain']}" for h in r["hypotheses"]]
     lines += ["", "## By grade (politics + macro test markets, grade v0)", "",
               "| Grade | Markets | Events | Mean excess Brier | 95% CI | Brier | Calibration slope | Median $ volume (7 d) |",
