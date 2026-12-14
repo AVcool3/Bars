@@ -209,7 +209,7 @@ Known and not fixed: the Polymarket $1k lifetime-volume sampling floor admits
 ~3.5% of eligible markets only because of post-snapshot trading (small
 positive bias in D − A); stated here as a limitation.
 
-**D7 — 2026-12-14 ~17:45 UTC, written and pushed BEFORE any 2025 data was
+**D7 — 2026-12-14 ~17:36 UTC, written and pushed BEFORE any 2025 data was
 downloaded. History extension: the frozen grade on Jan 2025 – Mar 2026.**
 (User direction: frozen grade, this window, politics + macro only.)
 
