@@ -34,6 +34,9 @@ export const FILES = {
   // Optional second check on the Evidence page (scripts/run_election2024.py).
   // Often absent; the page then simply leaves that section out.
   election2024: 'election2024.json',
+  // Optional third check (scripts/run_extension2025.py, deviation D7): the frozen
+  // grade on Jan 2025 - Mar 2026 markets, pooled with the Phase 0 test set.
+  extension2025: 'extension2025.json',
 };
 
 /**

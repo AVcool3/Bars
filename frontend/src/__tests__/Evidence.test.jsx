@@ -169,6 +169,54 @@ describe('second check: 2024 election', () => {
   });
 });
 
+/** A minimal extension2025.json in the shape scripts/run_extension2025.py writes. */
+const hyp = (id, estimate, ci, passed, mde) => ({ id, title: `${id} title`, estimate, ci, passed, mde, plain: '' });
+const extensionFile = {
+  primary: { test: 'Pooled H1', estimate: 0.021, ci: [0.004, 0.038], mde: 0.047, passed: true },
+  primary_passed: true,
+  overlap_dropped: 3,
+  extension: {
+    n: 1890, days: 301,
+    hypotheses: [hyp('H1', 0.019, [0.001, 0.037], true, 0.05), hyp('H2', 0.004, [-0.01, 0.02], false, 0.04)],
+    coverage: [{ grade: 'A', coverage: 0.9, half_width: 0.4, n: 500 }],
+  },
+  original_test: { n: 485, days: 51, hypotheses: [hyp('H1', 0.0349, [-0.2314, 0.0787], false, 0.2215)] },
+  pooled: { n: 2375, days: 352, hypotheses: [hyp('H1', 0.021, [0.004, 0.038], true, 0.047), hyp('H1b', 0.01, [-0.01, 0.03], false, 0.05)] },
+};
+
+describe('third check: 2025 history extension', () => {
+  it('shows the pooled decision, the markets/days per set, and the pooled tests', () => {
+    render(<EvidenceView data={fixture} extension={extensionFile} />);
+    const section = screen.getByTestId('extension2025');
+    expect(within(section).getByTestId('extension-headline')).toHaveTextContent(/pooled test passed/);
+    const sets = within(section).getByTestId('extension-sets');
+    expect(within(sets).getAllByRole('row')).toHaveLength(4); // header + extension, original, pooled
+    expect(within(sets).getByText('352')).toBeInTheDocument(); // pooled days
+    expect(within(sets).getByText('0.222')).toBeInTheDocument(); // original MDE 0.2215, so the shrink is visible
+    const pooled = within(section).getByTestId('extension-pooled');
+    expect(within(pooled).getAllByRole('row')).toHaveLength(3);
+  });
+
+  it('says plainly when the pooled test did not pass', () => {
+    const failed = { ...extensionFile, primary: { ...extensionFile.primary, passed: false, ci: [-0.01, 0.03] } };
+    render(<EvidenceView data={fixture} extension={failed} />);
+    expect(screen.getByTestId('extension-headline')).toHaveTextContent(/did not pass/);
+  });
+
+  it('renders nothing for a missing or wrong-shaped file', () => {
+    const { rerender } = render(<EvidenceView data={fixture} extension={null} />);
+    expect(screen.queryByTestId('extension2025')).not.toBeInTheDocument();
+    rerender(<EvidenceView data={fixture} extension={election} />);
+    expect(screen.queryByTestId('extension2025')).not.toBeInTheDocument();
+  });
+
+  it('is loaded by the page when the file exists', async () => {
+    vi.stubGlobal('fetch', fakeFetch({ 'phase0_results.json': fixture, 'extension2025.json': extensionFile }));
+    render(<Evidence />);
+    expect(await screen.findByTestId('extension2025')).toBeInTheDocument();
+  });
+});
+
 /** Fake fetch that answers by file name; anything unknown is a 404. */
 function fakeFetch(files) {
   return vi.fn(async (url) => {

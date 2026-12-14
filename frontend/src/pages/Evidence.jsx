@@ -59,15 +59,20 @@ export default function Evidence() {
   const result = useJson(FILES.phase0);
   // Optional extra file; only used when it loads (state 'ok').
   const election = useJson(FILES.election2024);
-  // "ready" (used by the screenshot script) once BOTH requests have finished
-  const ready = result.state !== 'loading' && election.state !== 'loading';
+  const extension = useJson(FILES.extension2025);
+  // "ready" (used by the screenshot script) once ALL requests have finished
+  const ready = [result, election, extension].every((r) => r.state !== 'loading');
   return (
     <section aria-labelledby="evidence-title" data-ready={ready ? 'true' : undefined}>
       <h1 id="evidence-title" className="page-title">
         Evidence: does the grade predict error?
       </h1>
       {result.state === 'ok' ? (
-        <EvidenceView data={result.data} election={election.state === 'ok' ? election.data : null} />
+        <EvidenceView
+          data={result.data}
+          election={election.state === 'ok' ? election.data : null}
+          extension={extension.state === 'ok' ? extension.data : null}
+        />
       ) : (
         <LoadState result={result} what="Phase 0 backtest" file="public/data/phase0_results.json" />
       )}
@@ -78,8 +83,9 @@ export default function Evidence() {
 /**
  * Pure renderer for a loaded phase0_results.json object.
  * `election` (optional) is a loaded election2024.json object, or null.
+ * `extension` (optional) is a loaded extension2025.json object, or null.
  */
-export function EvidenceView({ data, election = null }) {
+export function EvidenceView({ data, election = null, extension = null }) {
   if (!data || data.status === 'pending') {
     return <LoadState result={{ state: 'pending' }} what="Phase 0 backtest" />;
   }
@@ -138,6 +144,7 @@ export function EvidenceView({ data, election = null }) {
       <Exploratory exploratory={data.exploratory} />
 
       <Election2024 data={election} />
+      <Extension2025 data={extension} />
 
       {Array.isArray(data.notes) && data.notes.length > 0 && (
         <Section title="Notes">
@@ -382,6 +389,126 @@ function Election2024({ data }) {
         <details className="table-details">
           <summary>Show 24-hour interval coverage</summary>
           <CoverageTable rows={data.coverage} />
+        </details>
+      )}
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+/* Third check: 2025 history, frozen grade, pooled with the Phase 0 test set */
+/* ------------------------------------------------------------------------ */
+
+/**
+ * True when `d` looks like extension2025.json (written by
+ * scripts/run_extension2025.py): it has a `pooled` block with hypotheses
+ * and the pre-registered `primary` decision.
+ */
+export function isExtensionData(d) {
+  return Boolean(d && typeof d === 'object' && d.primary && Array.isArray(d?.pooled?.hypotheses));
+}
+
+/** One hypotheses table (id/title, estimate, CI, smallest detectable effect, result). */
+function HypothesisTable({ hyps, testId }) {
+  return (
+    <div className="table-wrap">
+      <table data-testid={testId}>
+        <thead>
+          <tr>
+            <th scope="col">Test</th>
+            <th scope="col" className="num">Estimate</th>
+            <th scope="col" className="num">95% CI</th>
+            <th scope="col" className="num">Smallest detectable effect</th>
+            <th scope="col">Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {hyps.map((h, i) => (
+            <tr key={h.id ?? i}>
+              <td>
+                <span className="hyp-id">{h.id}</span> {h.title}
+              </td>
+              <td className="num">{stat(h.estimate)}</td>
+              <td className="num">{isNum(h.ci?.[0]) ? `${stat(h.ci[0])} to ${stat(h.ci[1])}` : '–'}</td>
+              <td className="num">{stat(h.mde)}</td>
+              <td>
+                <Verdict passed={h.passed} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * Section for extension2025.json. Renders nothing when the file is missing.
+ * The point of this check is MORE INDEPENDENT DAYS: the original test failed
+ * because 51 days could only detect a very large effect. The table of sets
+ * shows how many days each part adds and how the smallest detectable effect shrinks.
+ */
+function Extension2025({ data }) {
+  if (!isExtensionData(data)) return null;
+  const { extension: ext, original_test: orig, pooled, primary } = data;
+  // The rows of the "which markets" table; the extension may be null if nothing was eligible.
+  const sets = [
+    ['2025 extension (Jan 2025 – Mar 2026)', ext],
+    ['Original Phase 0 test set', orig],
+    ['Pooled (the pre-registered decision)', pooled],
+  ].filter(([, s]) => s);
+  const h1mde = (s) => s?.hypotheses?.find((h) => h.id === 'H1')?.mde;
+  return (
+    <section className="ev-section" data-testid="extension2025">
+      <h2>Third check: 2025 history (frozen grade, more independent days)</h2>
+      <p className="muted section-intro">
+        The first test could only spot a very large effect because its test set covered few independent days. Here the
+        same grade, frozen and not refitted, is applied to politics and macro markets that closed between January 2025
+        and March 2026, and pooled with the original test set. The plan was written down before this data was
+        downloaded (deviation D7).
+      </p>
+
+      <div className="headline-finding" role="note" data-testid="extension-headline">
+        <strong>
+          {primary.passed
+            ? 'The pre-registered pooled test passed: grade-D markets ended up measurably further from the truth than grade-A.'
+            : 'The pre-registered pooled test did not pass: the interval still includes zero.'}
+        </strong>{' '}
+        Estimate {stat(primary.estimate)} (95% CI {stat(primary.ci?.[0])} to {stat(primary.ci?.[1])}); smallest
+        detectable effect {stat(primary.mde)}.
+      </div>
+
+      <div className="table-wrap">
+        <table data-testid="extension-sets">
+          <thead>
+            <tr>
+              <th scope="col">Markets used</th>
+              <th scope="col" className="num">Markets</th>
+              <th scope="col" className="num">Independent days</th>
+              <th scope="col" className="num">Smallest detectable effect (H1)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sets.map(([label, s]) => (
+              <tr key={label}>
+                <td>{label}</td>
+                <td className="num">{int(s.n)}</td>
+                <td className="num">{int(s.days)}</td>
+                <td className="num">{stat(h1mde(s))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Pooled</h3>
+      <HypothesisTable hyps={pooled.hypotheses} testId="extension-pooled" />
+
+      {ext && (
+        <details className="table-details">
+          <summary>Show the 2025 markets on their own</summary>
+          <HypothesisTable hyps={ext.hypotheses} testId="extension-alone" />
+          {Array.isArray(ext.coverage) && ext.coverage.length > 0 && <CoverageTable rows={ext.coverage} />}
         </details>
       )}
     </section>
