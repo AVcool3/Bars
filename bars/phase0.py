@@ -27,6 +27,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from . import jsonsafe
 from .flags import SIGNALS, any_flag, fit_thresholds, flag_features
 from .features import price_at, snapshot_features
 from .grade import GRADES, GradeV0, GradeV1, VolumeOnly
@@ -492,7 +493,7 @@ def evaluate(df: pd.DataFrame, n_boot: int = 5000, n_perm: int = 1000, seed: int
 def write(results: dict, models: dict, reports: Path = Path("reports"), models_dir: Path = Path("models")):
     reports.mkdir(exist_ok=True)
     models_dir.mkdir(exist_ok=True)
-    (reports / "phase0_results.json").write_text(json.dumps(results, indent=2, default=float))
+    (reports / "phase0_results.json").write_text(jsonsafe.dumps(results, indent=2))  # browser-safe: NaN -> null
     (models_dir / "grade_v0.json").write_text(json.dumps(models, indent=2, default=float))
 
 

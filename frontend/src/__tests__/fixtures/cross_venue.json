@@ -1,0 +1,73 @@
+{
+  "by_category": [
+    {
+      "category": "macro",
+      "n": 30,
+      "mean_abs_gap": 0.0081833333,
+      "crossed_share": 0.4,
+      "crossed_2c_share": 0.0
+    },
+    {
+      "category": "politics",
+      "n": 498,
+      "mean_abs_gap": 0.0038624498,
+      "crossed_share": 0.5381526104,
+      "crossed_2c_share": 0.0100401606
+    }
+  ],
+  "snapshots": 5,
+  "pairs": 108,
+  "hours": 0.91,
+  "mean_abs_gap": 0.004107954545454547,
+  "crossed_share": 0.5303030303030303,
+  "crossed_2c_share": 0.00946969696969697,
+  "gap_persistence_corr": 0.994599715237917,
+  "by_price_band": [
+    {
+      "band": "<2%",
+      "n": 356,
+      "mean_abs_gap": 0.0023202247,
+      "p90_abs_gap": 0.006,
+      "crossed_share": 0.4466292135,
+      "crossed_2c_share": 0.0,
+      "k_spread": 0.001,
+      "p_spread": 0.001
+    },
+    {
+      "band": "2-10%",
+      "n": 126,
+      "mean_abs_gap": 0.0065515873,
+      "p90_abs_gap": 0.0125,
+      "crossed_share": 0.7857142857,
+      "crossed_2c_share": 0.0,
+      "k_spread": 0.001,
+      "p_spread": 0.001
+    },
+    {
+      "band": "10-30%",
+      "n": 29,
+      "mean_abs_gap": 0.0084482759,
+      "p90_abs_gap": 0.0175,
+      "crossed_share": 0.4482758621,
+      "crossed_2c_share": 0.0,
+      "k_spread": 0.01,
+      "p_spread": 0.001
+    },
+    {
+      "band": ">30%",
+      "n": 17,
+      "mean_abs_gap": 0.0160294118,
+      "p90_abs_gap": 0.0265,
+      "crossed_share": 0.5294117647,
+      "crossed_2c_share": 0.2941176471,
+      "k_spread": 0.01,
+      "p_spread": 0.01
+    }
+  ],
+  "notes": [
+    "Gap = Kalshi mid - Polymarket mid for the same candidate at the same moment.",
+    "Crossed = one venue's bid above the other's ask (a disagreement neither spread explains).",
+    "Crossed > 2c = crossed by more than Kalshi's fee, i.e. after costs.",
+    "Aggregates only; raw snapshots stay in data/recordings (git-ignored)."
+  ]
+}

@@ -34,6 +34,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))   # so `python scripts/run_attacks.py` finds the bars package
 
+from bars import jsonsafe   # noqa: E402
 from bars.grade import GRADES  # noqa: E402
 from bars.sim.attacks import ATTACKS, evaluate, fit_grade, training_table  # noqa: E402
 
@@ -233,7 +234,7 @@ def main(argv=None) -> dict:
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(report, indent=2))
+    out.write_text(jsonsafe.dumps(report, indent=2))
     if not args.quiet:
         print(f"\nwrote {out} ({len(report['attacks'])} rows) in {time.time() - t0:.0f}s")
     return report

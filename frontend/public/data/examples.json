@@ -1,0 +1,479 @@
+{
+  "example": true,
+  "markets": [
+    {
+      "market": {
+        "venue": "kalshi",
+        "id": "KXFEDDECISION-27JAN-C25",
+        "title": "Fed cuts 25 bps in January?",
+        "close_time": "2027-01-28T19:00:00Z",
+        "category": "macro"
+      },
+      "price": 0.62,
+      "grade": "B",
+      "score": 0.41,
+      "interval_90": [
+        0.53,
+        0.7
+      ],
+      "move_interval_24h": [
+        0.55,
+        0.69
+      ],
+      "features": {
+        "dollar_volume_7d": 182000,
+        "trades_7d": 940,
+        "hours_since_last_trade": 0.2,
+        "amihud": 0.0000031,
+        "roll_spread": 0.012,
+        "quoted_spread": 0.01,
+        "top5_wallet_share": null,
+        "washlike_share": null,
+        "thin_hours_share": 0.31
+      },
+      "sources": [
+        {
+          "name": "Kalshi",
+          "kind": "venue",
+          "price": 0.62,
+          "interval": [
+            0.53,
+            0.7
+          ],
+          "grade": "B",
+          "weight": 0.45,
+          "note": "last trade 12 min ago"
+        },
+        {
+          "name": "Polymarket",
+          "kind": "venue",
+          "price": 0.55,
+          "interval": [
+            0.42,
+            0.67
+          ],
+          "grade": "C",
+          "weight": 0.25,
+          "note": "matched contract"
+        },
+        {
+          "name": "Deribit options",
+          "kind": "options",
+          "price": 0.58,
+          "interval": [
+            0.52,
+            0.64
+          ],
+          "grade": null,
+          "weight": 0.3,
+          "note": "risk-neutral, not real-world"
+        }
+      ],
+      "consensus": {
+        "price": 0.59,
+        "interval": [
+          0.53,
+          0.65
+        ]
+      },
+      "disagreement": {
+        "value": 0.07,
+        "level": "low"
+      },
+      "as_of": "2026-12-14T09:00:00Z",
+      "warnings": [
+        "Polymarket contract settles on a different source"
+      ]
+    },
+    {
+      "market": {
+        "venue": "polymarket",
+        "id": "presidential-election-winner-2028-democratic",
+        "title": "Will the Democratic nominee win the 2028 US presidential election?",
+        "close_time": "2028-11-07T12:00:00Z",
+        "category": "politics"
+      },
+      "price": 0.51,
+      "grade": "A",
+      "score": 1.62,
+      "interval_90": [
+        0.47,
+        0.55
+      ],
+      "move_interval_24h": [
+        0.49,
+        0.53
+      ],
+      "features": {
+        "dollar_volume_7d": 6400000,
+        "trades_7d": 48200,
+        "hours_since_last_trade": 0.01,
+        "amihud": 4e-8,
+        "roll_spread": 0.004,
+        "quoted_spread": 0.01,
+        "top5_wallet_share": 0.11,
+        "washlike_share": 0.03,
+        "thin_hours_share": 0.27
+      },
+      "sources": [
+        {
+          "name": "Polymarket",
+          "kind": "venue",
+          "price": 0.51,
+          "interval": [
+            0.47,
+            0.55
+          ],
+          "grade": "A",
+          "weight": 0.4,
+          "note": "last trade under 1 min ago"
+        },
+        {
+          "name": "Kalshi",
+          "kind": "venue",
+          "price": 0.52,
+          "interval": [
+            0.48,
+            0.56
+          ],
+          "grade": "A",
+          "weight": 0.35,
+          "note": "matched contract"
+        },
+        {
+          "name": "Gemini",
+          "kind": "venue",
+          "price": 0.5,
+          "interval": [
+            0.43,
+            0.57
+          ],
+          "grade": "B",
+          "weight": 0.15,
+          "note": "matched contract"
+        },
+        {
+          "name": "Metaculus",
+          "kind": "forecast",
+          "price": 0.48,
+          "interval": [
+            0.39,
+            0.57
+          ],
+          "grade": null,
+          "weight": 0.1,
+          "note": "community forecast, 2,100 forecasters"
+        }
+      ],
+      "consensus": {
+        "price": 0.51,
+        "interval": [
+          0.48,
+          0.54
+        ]
+      },
+      "disagreement": {
+        "value": 0.03,
+        "level": "low"
+      },
+      "as_of": "2026-12-14T09:00:00Z",
+      "warnings": []
+    },
+    {
+      "market": {
+        "venue": "kalshi",
+        "id": "KXSENATEOH-28-R",
+        "title": "Ohio U.S. Senate race 2028: will the Republican nominee win by more than 5 percentage points over the Democratic nominee?",
+        "close_time": "2028-11-08T05:00:00Z",
+        "category": "politics"
+      },
+      "price": 0.44,
+      "grade": "C",
+      "score": -0.38,
+      "interval_90": [
+        0.31,
+        0.58
+      ],
+      "move_interval_24h": [
+        0.37,
+        0.52
+      ],
+      "features": {
+        "dollar_volume_7d": 21500,
+        "trades_7d": 133,
+        "hours_since_last_trade": 3.4,
+        "amihud": 0.000041,
+        "roll_spread": 0.031,
+        "quoted_spread": 0.04,
+        "top5_wallet_share": null,
+        "washlike_share": null,
+        "thin_hours_share": 0.44
+      },
+      "sources": [
+        {
+          "name": "Kalshi",
+          "kind": "venue",
+          "price": 0.44,
+          "interval": [
+            0.31,
+            0.58
+          ],
+          "grade": "C",
+          "weight": 0.6,
+          "note": "last trade 3 h ago"
+        },
+        {
+          "name": "Polymarket",
+          "kind": "venue",
+          "price": 0.49,
+          "interval": [
+            0.33,
+            0.65
+          ],
+          "grade": "C",
+          "weight": 0.4,
+          "note": "margin bracket matched approximately"
+        }
+      ],
+      "consensus": {
+        "price": 0.46,
+        "interval": [
+          0.35,
+          0.57
+        ]
+      },
+      "disagreement": {
+        "value": 0.05,
+        "level": "low"
+      },
+      "as_of": "2026-12-14T09:00:00Z",
+      "warnings": [
+        "Polymarket bracket is \"5 points or more\", Kalshi is \"more than 5\""
+      ]
+    },
+    {
+      "market": {
+        "venue": "kalshi",
+        "id": "KXPRIMWY-28-SD14-INC",
+        "title": "Wyoming State Senate District 14 primary: incumbent wins?",
+        "close_time": "2028-08-19T03:00:00Z",
+        "category": "politics"
+      },
+      "price": 0.94,
+      "grade": "D",
+      "score": -1.71,
+      "interval_90": [
+        0.66,
+        1
+      ],
+      "move_interval_24h": [
+        0.71,
+        1
+      ],
+      "features": {
+        "dollar_volume_7d": 640,
+        "trades_7d": 7,
+        "hours_since_last_trade": 61.5,
+        "amihud": 0.0021,
+        "roll_spread": 0.09,
+        "quoted_spread": 0.12,
+        "top5_wallet_share": null,
+        "washlike_share": null,
+        "thin_hours_share": 0.71
+      },
+      "sources": [
+        {
+          "name": "Kalshi",
+          "kind": "venue",
+          "price": 0.94,
+          "interval": [
+            0.66,
+            1
+          ],
+          "grade": "D",
+          "weight": 1,
+          "note": "last trade 2.5 days ago; 7 trades this week"
+        }
+      ],
+      "consensus": null,
+      "disagreement": null,
+      "as_of": "2026-12-14T09:00:00Z",
+      "warnings": [
+        "Only one source: nothing to cross-check against",
+        "Very thin: a few hundred dollars can move this price"
+      ]
+    },
+    {
+      "market": {
+        "venue": "kalshi",
+        "id": "KXCPIYOY-27JAN-T3.0",
+        "title": "CPI inflation above 3.0% year-on-year in the January 2027 report?",
+        "close_time": "2027-02-11T13:30:00Z",
+        "category": "macro"
+      },
+      "price": 0.34,
+      "grade": "B",
+      "score": 0.55,
+      "interval_90": [
+        0.26,
+        0.43
+      ],
+      "move_interval_24h": [
+        0.29,
+        0.4
+      ],
+      "features": {
+        "dollar_volume_7d": 96000,
+        "trades_7d": 1210,
+        "hours_since_last_trade": 0.4,
+        "amihud": 0.0000052,
+        "roll_spread": 0.015,
+        "quoted_spread": 0.02,
+        "top5_wallet_share": null,
+        "washlike_share": null,
+        "thin_hours_share": 0.29
+      },
+      "sources": [
+        {
+          "name": "Kalshi",
+          "kind": "venue",
+          "price": 0.34,
+          "interval": [
+            0.26,
+            0.43
+          ],
+          "grade": "B",
+          "weight": 0.5,
+          "note": "last trade 25 min ago"
+        },
+        {
+          "name": "Polymarket",
+          "kind": "venue",
+          "price": 0.31,
+          "interval": [
+            0.19,
+            0.45
+          ],
+          "grade": "D",
+          "weight": 0.15,
+          "note": "thin; matched contract"
+        },
+        {
+          "name": "Inflation swaps",
+          "kind": "options",
+          "price": 0.38,
+          "interval": null,
+          "grade": null,
+          "weight": 0.35,
+          "note": "implied from CPI fixings; no band yet"
+        }
+      ],
+      "consensus": {
+        "price": 0.35,
+        "interval": [
+          0.28,
+          0.42
+        ]
+      },
+      "disagreement": {
+        "value": 0.07,
+        "level": "medium"
+      },
+      "as_of": "2026-12-14T09:00:00Z",
+      "warnings": []
+    },
+    {
+      "market": {
+        "venue": "polymarket",
+        "id": "us-recession-in-2027",
+        "title": "US recession in 2027?",
+        "close_time": "2028-02-28T00:00:00Z",
+        "category": "macro"
+      },
+      "price": 0.27,
+      "grade": "C",
+      "score": -0.21,
+      "interval_90": [
+        0.17,
+        0.4
+      ],
+      "move_interval_24h": [
+        0.22,
+        0.33
+      ],
+      "features": {
+        "dollar_volume_7d": 38000,
+        "trades_7d": 410,
+        "hours_since_last_trade": 1.6,
+        "amihud": 0.000019,
+        "roll_spread": 0.022,
+        "quoted_spread": 0.02,
+        "top5_wallet_share": 0.46,
+        "washlike_share": 0.12,
+        "thin_hours_share": 0.38
+      },
+      "sources": [
+        {
+          "name": "Polymarket",
+          "kind": "venue",
+          "price": 0.27,
+          "interval": [
+            0.17,
+            0.4
+          ],
+          "grade": "C",
+          "weight": 0.3,
+          "note": "top 5 wallets = 46% of volume"
+        },
+        {
+          "name": "Kalshi",
+          "kind": "venue",
+          "price": 0.43,
+          "interval": [
+            0.34,
+            0.52
+          ],
+          "grade": "B",
+          "weight": 0.4,
+          "note": "defined as 2 negative GDP quarters"
+        },
+        {
+          "name": "Gemini",
+          "kind": "venue",
+          "price": 0.18,
+          "interval": [
+            0.04,
+            0.41
+          ],
+          "grade": "D",
+          "weight": 0.1,
+          "note": "very thin"
+        },
+        {
+          "name": "Good Judgment Open",
+          "kind": "forecast",
+          "price": 0.33,
+          "interval": null,
+          "grade": null,
+          "weight": 0.2,
+          "note": "no interval published"
+        }
+      ],
+      "consensus": {
+        "price": 0.34,
+        "interval": [
+          0.26,
+          0.43
+        ]
+      },
+      "disagreement": {
+        "value": 0.25,
+        "level": "high"
+      },
+      "as_of": "2026-12-14T09:00:00Z",
+      "warnings": [
+        "Venues define \"recession\" differently (NBER call vs two negative GDP quarters)"
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bars import phase0   # noqa: E402
+from bars import jsonsafe, phase0   # noqa: E402
 
 
 def main():
@@ -17,9 +17,12 @@ def main():
     df = phase0.build_dataset(Path("data/election2024"))
     out = phase0.evaluate_frozen(df, models)
     Path("reports").mkdir(exist_ok=True)
-    Path("reports/election2024.json").write_text(json.dumps(out, indent=2, default=float))
+    Path("reports/election2024.json").write_text(jsonsafe.dumps(out, indent=2))
+    pub = Path("frontend/public/data")          # the Evidence page reads this copy
+    if pub.exists():
+        (pub / "election2024.json").write_text(Path("reports/election2024.json").read_text())
     lines = ["", "## Second out-of-sample check: 2024 US election (Polymarket politics, frozen grade)", "",
-             f"{out['n']} eligible markets from {out['events']} events. Grade counts: "
+             f"{out['n']} eligible markets from {out['events']} independent days (clusters). Grade counts: "
              + ", ".join(f"{g} {n}" for g, n in out["grade_counts"].items()) + ".", "",
              "| | Test | Estimate | 95% interval | Smallest detectable | Result |", "|---|---|---|---|---|---|"]
     for h in out["hypotheses"]:

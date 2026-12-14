@@ -1,6 +1,6 @@
 {
   "status": "final",
-  "generated_at": "2026-12-14T06:08:32+00:00",
+  "generated_at": "2026-12-14T06:12:59+00:00",
   "preregistration": "docs/PREREGISTRATION.md",
   "n_markets": {
     "eligible": 1660,
@@ -8,6 +8,7 @@
     "test": 523,
     "focus_test": 485,
     "focus_test_events": 51,
+    "focus_test_market_events": 359,
     "by_venue": {
       "kalshi": 225,
       "polymarket": 298
@@ -598,7 +599,7 @@
         -0.363358102913784,
         0.1060089000668449
       ],
-      "matched_gap": NaN,
+      "matched_gap": null,
       "matched_ci": [
         -0.22879000106140004,
         0.10601273974867728
@@ -716,9 +717,26 @@
   },
   "notes": [
     "Aggregate statistics only; raw Kalshi data is not stored in the repo (docs/DATA_POLICY.md).",
-    "Bootstrap CIs resample whole events, because markets within one event move together.",
+    "Bootstrap CIs resample whole days (clusters = calendar day of the scheduled close), because markets resolving the same day share shocks (D6).",
     "Excess Brier rewards timid prices (deviation D2), so H1b and H1c are reported next to H1."
   ],
-  "runtime_s": 230.5,
-  "exploratory": {}
+  "runtime_s": 237.5,
+  "exploratory": {
+    "flags": {
+      "n_flagged": 18,
+      "n": 485,
+      "thresholds": {
+        "kalshi": {
+          "final_hour_share": 0.15042437427199581,
+          "last_vs_vwap": 0.1641847170635445
+        },
+        "polymarket": {
+          "final_hour_share": 0.07470999048714294,
+          "last_vs_vwap": 0.16505387853001835,
+          "new_wallet_share": 1.0
+        }
+      },
+      "note": "exploratory: flags were designed after the plan was registered; too few flagged markets for a gap estimate (need 20)"
+    }
+  }
 }

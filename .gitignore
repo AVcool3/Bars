@@ -7,8 +7,10 @@ __pycache__/
 
 # Raw downloaded data stays local (see docs/DATA_POLICY.md).
 # Kalshi's Developer Agreement restricts storing/sharing API data.
-data/
-!data/.gitkeep
+# Leading slash = only the top-level data/ folder. (Plain "data/" also hid
+# frontend/public/data/, so the site's JSON was never committed.)
+/data/*
+!/data/.gitkeep
 
 # Frontend
 frontend/node_modules/

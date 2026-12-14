@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bars.data import polymarket as pm                      # noqa: E402
 from bars.data.kalshi import RestClient                     # noqa: E402
 from bars.sources import event_map as EM                    # noqa: E402
+from bars import jsonsafe                                    # noqa: E402
 
 OUT = Path("data/recordings/cross_venue.jsonl")
 TOP_BOOKS = 5          # book depth for the 5 most-likely candidates per event
@@ -148,7 +149,7 @@ def summarize(path: Path = OUT, reports: Path = Path("reports")) -> dict:
                   "Aggregates only; raw snapshots stay in data/recordings (git-ignored)."],
     }
     reports.mkdir(exist_ok=True)
-    (reports / "cross_venue.json").write_text(json.dumps(out, indent=2))
+    (reports / "cross_venue.json").write_text(jsonsafe.dumps(out, indent=2))
     lines = ["# Cross-venue disagreement: Kalshi vs Polymarket, same political questions", "",
              f"{out['snapshots']} snapshots over {out['hours']} h, {out['pairs']} candidate pairs "
              f"(politics: 2028 winner and both nominations; macro: Jan and Mar 2027 FOMC decisions).", "",

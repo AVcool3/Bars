@@ -1,8 +1,8 @@
 # Phase 0 results: does the grade predict how wrong a price turns out to be?
 
-Generated 2026-12-14T06:08:32+00:00 by `scripts/run_phase0.py`, following [docs/PREREGISTRATION.md](../docs/PREREGISTRATION.md) (deviations D1–D3 listed there).
+Generated 2026-12-14T06:12:59+00:00 by `scripts/run_phase0.py`, following [docs/PREREGISTRATION.md](../docs/PREREGISTRATION.md) (deviations D1–D6 listed there).
 
-**Sample:** 1660 eligible resolved markets (1137 train / 523 test). Decisions use the **485 politics + macro test markets** (51 events). Test markets by venue: {'kalshi': 225, 'polymarket': 298}.
+**Sample:** 1660 eligible resolved markets (1137 train / 523 test). Decisions use the **485 politics + macro test markets** (51 independent days; 359 events). Test markets by venue: {'kalshi': 225, 'polymarket': 298}.
 
 ## Hypotheses
 
@@ -26,7 +26,7 @@ In plain English:
 
 ## By grade (politics + macro test markets, grade v0)
 
-| Grade | Markets | Events | Mean excess Brier | 95% CI | Brier | Calibration slope | Median $ volume (7 d) |
+| Grade | Markets | Days | Mean excess Brier | 95% CI | Brier | Calibration slope | Median $ volume (7 d) |
 |---|---|---|---|---|---|---|---|
 | A | 83 | 14 | -0.0486 | -0.0694 to +0.0164 | 0.1086 | 1.79 | $153,918 |
 | B | 93 | 30 | -0.0280 | -0.0513 to +0.0001 | 0.1274 | 1.37 | $9,685 |
@@ -98,8 +98,30 @@ With ~100 markets per grade, coverage moves ±3 points by chance, so the registe
 | roll_spread | -0.007 | 485 |
 | thin_hours_share | -0.001 | 485 |
 
+## Exploratory (not pre-registered): manipulation flags
+
+18 of 485 focus test markets tripped at least one flag (final-hour volume, last trade vs 24 h average, fresh wallets; thresholds = training 95th pct).
+exploratory: flags were designed after the plan was registered; too few flagged markets for a gap estimate (need 20).
+
 ## Notes
 
 - Aggregate statistics only; raw Kalshi data is not stored in the repo (docs/DATA_POLICY.md).
-- Bootstrap CIs resample whole events, because markets within one event move together.
+- Bootstrap CIs resample whole days (clusters = calendar day of the scheduled close), because markets resolving the same day share shocks (D6).
 - Excess Brier rewards timid prices (deviation D2), so H1b and H1c are reported next to H1.
+
+## Second out-of-sample check: 2024 US election (Polymarket politics, frozen grade)
+
+237 eligible markets from 26 independent days (clusters). Grade counts: A 32, B 44, C 82, D 79.
+
+| | Test | Estimate | 95% interval | Smallest detectable | Result |
+|---|---|---|---|---|---|
+| H1 | D − A excess Brier (frozen grade) | -0.0399 | -0.2317 to +0.0595 | 0.2080 | fail |
+| H1b | D − A Brier at the same price (frozen grade) | -0.1043 | -0.5194 to +0.0142 | 0.3811 | fail |
+| H1c | Calibration slope A − D (frozen grade) | -0.2038 | -0.4718 to +0.1031 | 0.4106 | fail |
+
+| Grade | n | mean excess Brier | 95% CI | calibration slope |
+|---|---|---|---|---|
+| A | 32 | +0.0408 | -0.1037 to +0.1738 | 0.63 |
+| B | 44 | -0.0508 | -0.0825 to -0.0172 | 1.70 |
+| C | 82 | -0.0273 | -0.0802 to +0.0060 | 1.20 |
+| D | 79 | +0.0010 | -0.0702 to +0.0415 | 0.84 |

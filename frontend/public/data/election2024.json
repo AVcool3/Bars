@@ -1,0 +1,128 @@
+{
+  "n": 237,
+  "events": 26,
+  "grade_counts": {
+    "A": 32,
+    "B": 44,
+    "C": 82,
+    "D": 79
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "title": "D \u2212 A excess Brier (frozen grade)",
+      "estimate": -0.03985019962628605,
+      "ci": [
+        -0.23167167556490248,
+        0.059467535385382644
+      ],
+      "passed": false,
+      "plain": "",
+      "mde": 0.20795657925020364
+    },
+    {
+      "id": "H1b",
+      "title": "D \u2212 A Brier at the same price (frozen grade)",
+      "estimate": -0.10432176683184956,
+      "ci": [
+        -0.519353776256148,
+        0.014191769396490089
+      ],
+      "passed": false,
+      "plain": "",
+      "mde": 0.3811039611804558
+    },
+    {
+      "id": "H1c",
+      "title": "Calibration slope A \u2212 D (frozen grade)",
+      "estimate": -0.2037549775917341,
+      "ci": [
+        -0.47178475979863727,
+        0.10309889779469857
+      ],
+      "passed": false,
+      "plain": "",
+      "mde": 0.41063118399523985
+    }
+  ],
+  "by_grade": [
+    {
+      "grade": "A",
+      "n": 32,
+      "events": 7,
+      "mean_excess_brier": 0.040827670114363036,
+      "ci": [
+        -0.1036576202137519,
+        0.17378421238810335
+      ],
+      "brier": 0.21939866655561902,
+      "calibration_slope": 0.6313917067184645,
+      "median_dollar_volume": 388956.37855929125
+    },
+    {
+      "grade": "B",
+      "n": 44,
+      "events": 10,
+      "mean_excess_brier": -0.05078576383402669,
+      "ci": [
+        -0.08245990579506315,
+        -0.017229777924303222
+      ],
+      "brier": 0.0971537734534412,
+      "calibration_slope": 1.70026313001976,
+      "median_dollar_volume": 43349.97110994473
+    },
+    {
+      "grade": "C",
+      "n": 82,
+      "events": 19,
+      "mean_excess_brier": -0.027270568227361767,
+      "ci": [
+        -0.08018668076379912,
+        0.006015577701577979
+      ],
+      "brier": 0.12260946842351422,
+      "calibration_slope": 1.201357687301035,
+      "median_dollar_volume": 3950.8574529065927
+    },
+    {
+      "grade": "D",
+      "n": 79,
+      "events": 14,
+      "mean_excess_brier": 0.0009774704880769899,
+      "ci": [
+        -0.07023720087486186,
+        0.04147470271777596
+      ],
+      "brier": 0.14627377306302583,
+      "calibration_slope": 0.8351466843101986,
+      "median_dollar_volume": 897.8795879914599
+    }
+  ],
+  "coverage": [
+    {
+      "grade": "A",
+      "coverage": 1.0,
+      "half_width": 0.649,
+      "n": 32
+    },
+    {
+      "grade": "B",
+      "coverage": 1.0,
+      "half_width": 0.49999999999999994,
+      "n": 44
+    },
+    {
+      "grade": "C",
+      "coverage": 0.975609756097561,
+      "half_width": 0.5,
+      "n": 82
+    },
+    {
+      "grade": "D",
+      "coverage": 0.9873417721518988,
+      "half_width": 0.46699999999999997,
+      "n": 79
+    }
+  ]
+}
