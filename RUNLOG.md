@@ -55,3 +55,7 @@ compaction. Newest entries at the bottom of each section.
 - 05:26 Frontend: live API box, Cross-venue page, MDE + 2024 sections (58 frontend tests, build clean).
 - 05:40 Independent review (separate agent, no results computed) found 10 defects; the largest: early-closing markets make the snapshot depend on the outcome. All fixed before any real result (D6). Scheduled-close fields being fetched for every market (data/kalshi/schedule.csv, data/polymarket/schedule.csv).
 - 05:45 All downloads complete: Kalshi 3,982 markets (1,055 main + 2,927 politics), Polymarket 3,201, 2024 election 529.
+
+## Final (10:50 UTC)
+- Cross-venue recorder stopped after its 06:18 snapshot (cloud container paused while the session was idle), not at 10:45 as planned. Final summary: 6 snapshots over 1.2 h, 108 pairs; mean gap 0.41 pts; crossed 52.9%; crossed >2¢ 0.9%.
+- Final checks: 96 Python tests passed (1 network test deselected); 79 frontend tests passed; build clean; screenshots regenerated.

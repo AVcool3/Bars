@@ -87,7 +87,7 @@ export function CrossVenueView({ data }) {
         Kalshi and Polymarket both list some of the same questions. In <strong>politics</strong>: who will win the
         2028 US presidential election, and who will be each party’s nominee. In <strong>macro</strong>: what the Fed
         will decide at its January and March 2027 FOMC meetings. We record both exchanges’ prices for every matched
-        outcome <strong>at the same moment</strong>, many times over several hours, and measure how far apart they
+        outcome <strong>at the same moment</strong>, every 15 minutes over the recording window shown below, and measure how far apart they
         are. If prices were perfectly reliable, the two would almost always agree.{' '}
         {isExampleData(data) && <ExampleTag>example data, not real results</ExampleTag>}
       </p>
