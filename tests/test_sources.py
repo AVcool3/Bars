@@ -137,3 +137,30 @@ def test_best_match_picks_one_closest_contract():
     payload, r = best_match(a, cands)
     assert payload == 57_750
     assert best_match(a, [(from_gemini(GEM_EVENT, gem(57_900)), 1)]) is None   # 0.26% away: refused
+
+
+# --- political event map ---------------------------------------------------
+
+def test_name_normalisation():
+    from bars.sources.event_map import norm_name
+    assert norm_name("J.D. Vance") == norm_name("JD Vance") == "jd vance"
+    assert norm_name("Éric Zemmour") == "eric zemmour"
+    assert norm_name("Alexandria Ocasio-Cortez") == norm_name("alexandria ocasio cortez".replace(" cortez", "-cortez"))
+    assert norm_name(None) == ""
+
+
+def test_pair_outcomes_matches_by_name_and_skips_ambiguous():
+    from bars.sources.event_map import pair_outcomes
+    k = [{"yes_sub_title": "J.D. Vance", "t": 1}, {"yes_sub_title": "Gavin Newsom", "t": 2},
+         {"yes_sub_title": "Josh Shapiro", "t": 3}, {"yes_sub_title": "Josh Shapiro", "t": 4}]
+    p = [{"groupItemTitle": "JD Vance", "c": "a"}, {"groupItemTitle": "Gavin Newsom", "c": "b"},
+         {"groupItemTitle": "Josh Shapiro", "c": "c"}, {"groupItemTitle": "Someone Else", "c": "d"}]
+    pairs = pair_outcomes(k, p)
+    assert [(a["t"], b["c"]) for a, b in pairs] == [(2, "b"), (1, "a")]   # Shapiro is ambiguous on Kalshi
+
+
+def test_event_map_lookup():
+    from bars.sources.event_map import event_for_kalshi, event_for_polymarket
+    assert event_for_kalshi("KXPRESNOMD-28-GNEW")["id"] == "us-pres-2028-dem-nominee"
+    assert event_for_kalshi("KXPRESNOMD-280-X") is None          # prefix must end at a dash
+    assert event_for_polymarket("presidential-election-winner-2028")["category"] == "politics"

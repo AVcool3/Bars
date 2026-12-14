@@ -8,8 +8,9 @@ Venues:
 Extra sources (``sources``):
 * Kalshi/Gemini BTC & ETH price thresholds -> the matching contract on the
   other venue + Deribit options-implied probability.
-* Everything else -> none yet (Polymarket<->Kalshi political matching is the
-  next item in docs/ROADMAP.md; it needs a reviewed mapping table).
+* Political events in the reviewed table bars/sources/event_map.py (2028
+  winner and nominees) -> the same candidate on the other venue.
+* Everything else -> none (we never guess a match).
 
 Results are cached for 60 s so a page with many badges does not hammer venues.
 """
@@ -26,6 +27,7 @@ from ..data import polymarket as pm
 from ..data.kalshi import RestClient
 from ..live import Fetchers
 from ..sources import deribit as D
+from ..sources import event_map as EM
 from ..sources.match import best_match, from_gemini, from_kalshi
 
 GEMINI = "https://api.gemini.com/v1/prediction-markets/events"
@@ -124,8 +126,63 @@ def _kalshi_crypto(series):
     return d.get("markets", [])
 
 
+@cached
+def _poly_event(slug):
+    e = pm.get_json(f"{pm.GAMMA}/events", {"slug": slug}) or []
+    return e[0].get("markets", []) if e else []
+
+
+@cached
+def _kalshi_event(event_ticker):
+    d = _client.get("/markets", {"event_ticker": event_ticker, "status": "open", "limit": 1000}) or {}
+    return d.get("markets", [])
+
+
+def _mid(bid, ask, last=None):
+    """Midpoint of a two-sided quote; last trade if the book is one-sided."""
+    try:
+        bid, ask = float(bid), float(ask)
+        if 0 < bid <= ask < 1:
+            return (bid + ask) / 2, [bid, ask]
+    except (TypeError, ValueError):
+        pass
+    return (float(last), None) if last not in (None, "") else (None, None)
+
+
+def political_sources(venue, mid, m):
+    """Same candidate on the other venue, for events in the reviewed table."""
+    raw = (m or {}).get("raw") or {}
+    if venue == "kalshi":
+        ev = EM.event_for_kalshi(mid)
+        if not ev:
+            return []
+        pairs = EM.pair_outcomes([raw], _poly_event(ev["polymarket_event"]))
+        if not pairs:
+            return []
+        pmk = pairs[0][1]
+        price, iv = _mid(pmk.get("bestBid"), pmk.get("bestAsk"), pmk.get("lastTradePrice"))
+        return [{"name": "Polymarket", "kind": "venue", "grade": None, "price": price, "interval": iv,
+                 "note": f"same candidate; {ev['rules_note']}"}] if price is not None else []
+    if venue == "polymarket":
+        slug = ((raw.get("events") or [{}])[0]).get("slug")
+        ev = EM.event_for_polymarket(slug)
+        if not ev:
+            return []
+        pairs = EM.pair_outcomes(_kalshi_event(ev["kalshi_event"]), [raw])
+        if not pairs:
+            return []
+        km = pairs[0][0]
+        price, iv = _mid(km.get("yes_bid_dollars"), km.get("yes_ask_dollars"), km.get("last_price_dollars"))
+        return [{"name": "Kalshi", "kind": "venue", "grade": None, "price": price, "interval": iv,
+                 "note": f"same candidate; {ev['rules_note']}"}] if price is not None else []
+    return []
+
+
 def sources(venue, mid, m):
     """Independent prices for the same question (see bars/sources/match.py)."""
+    pol = political_sources(venue, mid, m)
+    if pol:
+        return pol
     raw = (m or {}).get("raw") or {}
     spec = from_kalshi(raw) if venue == "kalshi" else (
         from_gemini(raw.get("event", {}), raw.get("contract", {})) if venue == "gemini" else None)
