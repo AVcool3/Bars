@@ -28,23 +28,26 @@ compaction. Newest entries at the bottom of each section.
 10. Independent review, TESTING.md, MORNING-REPORT.md
 
 ## Decisions
-- 04:40 Primary price = last trade before s (both venues); Kalshi mid is a robustness check.
-- 04:40 Wash measure = round-trip heuristic, because v2 trades carry only the taker wallet.
+- ~04:35 Primary price = last trade before s (both venues); Kalshi mid is a robustness check.
+- ~04:35 Wash measure = round-trip heuristic, because v2 trades carry only the taker wallet.
 
 ## Status / blockers
-- (filled in as the run goes)
-- 05:15 USER: prioritise politics/elections, then economic/macro. Logged as pre-registration deviation D1 (before any results). Samplers changed accordingly; 2024 election added as a second out-of-sample check.
-- 05:15 Kalshi historical candles use `close`/`volume`, live ones `close_dollars`/`volume_fp` — parser accepts both.
-- 05:15 Polymarket Gamma pages are 100 rows max; v2 trades ignore time filters and return newest first, so we page back and stop past the window.
-- 05:20 Full downloads started in background: logs in data/logs/{kalshi,polymarket}.log (resumable: re-run the same scripts).
-- 05:50 Metrics library + 37 tests passing (liquidity, wallets incl. ring detection, calibration, conformal, consensus, time-travel test, synthetic end-to-end).
-- 06:00 FINDING: excess Brier E = (p-q)(2p-1) — penalises over-extreme prices but rewards timid ones. Kept H1 as registered; added H1b (price-matched Brier gap) and H1c (calibration-slope gap) as deviation D2, validated on synthetic data first.
-- 06:05 Kalshi main sample = 1,055 markets but only 102 politics. Supplementary politics sampler running (D3), log data/logs/kalshi_politics.log. Polymarket sample = 3,201 (1,600 politics, 1,121 macro, 480 other).
-- 05:35 Frontend delegated to a background agent (works only in frontend/, no git).
-- 06:30 Synthetic pipeline test was underpowered at the default noise (effect right direction, CIs crossing 0 with ~900 test markets). Test now plants a clear effect (noise_scale 1.6) so it checks plumbing; every hypothesis now also reports a minimum detectable effect (MDE ≈ 2.8 SE) so a real-data "fail" can be read as "no effect" vs "not enough data". **Power is the main risk for real data.**
-- 06:35 Kalshi downloads crashed on a 404 from candles (market in the other store near the historical cutoff). Fixed: try the other store, skip a bad market instead of stopping. Restarted; main Kalshi sample finished.
-- 06:50 Multi-source bars live: Kalshi + Gemini + Deribit options-implied for BTC thresholds. Options maths checked against call-spread finite differences (skew term included). Live check: BTC > $47,750 tonight — Kalshi 0.53, Gemini 0.53, Deribit 0.538.
-- 07:00 `/v1/reliability` FastAPI service + offline contract tests (fake fetchers, model trained on synthetic data, reloaded from JSON exactly as in production).
-- 07:15 Politics first: reviewed Kalshi↔Polymarket event table (2028 winner, Dem nominee, Rep nominee; 129 candidate pairs). First snapshot: quotes **cross** for several candidates (e.g. Ossoff Kalshi 0.15/0.16 vs Polymarket 0.172/0.173). Recorder running every 15 min for 6 h → reports/CROSS_VENUE.md.
-- 07:25 2024 election check (D1): 529 Polymarket politics markets (Oct–Dec 2024) downloading; frozen-grade evaluator + transfer test added.
-- 07:30 Frontend follow-up delegated (live API hook, Cross-venue page, MDE + 2024 sections on Evidence).
+- Times are UTC on 2026-12-14, taken from commit times (entries marked ~ are approximate).
+- ~04:38 USER: prioritise politics/elections, then economic/macro. Logged as pre-registration deviation D1 (before any results). Samplers changed accordingly; 2024 election added as a second out-of-sample check.
+- ~04:39 Kalshi historical candles use `close`/`volume`, live ones `close_dollars`/`volume_fp` — parser accepts both.
+- ~04:39 Polymarket Gamma pages are 100 rows max; v2 trades ignore time filters and return newest first, so we page back and stop past the window.
+- ~04:40 Full downloads started in background: logs in data/logs/{kalshi,polymarket}.log (resumable: re-run the same scripts).
+- 04:46 Metrics library + 37 tests passing (liquidity, wallets incl. ring detection, calibration, conformal, consensus, time-travel test, synthetic end-to-end).
+- ~04:46 FINDING: excess Brier E = (p-q)(2p-1) — penalises over-extreme prices but rewards timid ones. Kept H1 as registered; added H1b (price-matched Brier gap) and H1c (calibration-slope gap) as deviation D2, validated on synthetic data first.
+- ~04:48 Kalshi main sample = 1,055 markets but only 102 politics. Supplementary politics sampler running (D3), log data/logs/kalshi_politics.log. Polymarket sample = 3,201 (1,600 politics, 1,121 macro, 480 other).
+- ~04:45 Frontend delegated to a background agent (works only in frontend/, no git).
+- 05:01 Synthetic pipeline test was underpowered at the default noise (effect right direction, CIs crossing 0 with ~900 test markets). Test now plants a clear effect (noise_scale 1.6) so it checks plumbing; every hypothesis now also reports a minimum detectable effect (MDE ≈ 2.8 SE) so a real-data "fail" can be read as "no effect" vs "not enough data". **Power is the main risk for real data.**
+- 05:01 Kalshi downloads crashed on a 404 from candles (market in the other store near the historical cutoff). Fixed: try the other store, skip a bad market instead of stopping. Restarted; main Kalshi sample finished.
+- 05:07 Multi-source bars live: Kalshi + Gemini + Deribit options-implied for BTC thresholds. Options maths checked against call-spread finite differences (skew term included). Live check: BTC > $47,750 tonight — Kalshi 0.53, Gemini 0.53, Deribit 0.538.
+- 05:07 `/v1/reliability` FastAPI service + offline contract tests (fake fetchers, model trained on synthetic data, reloaded from JSON exactly as in production).
+- 05:11 Politics first: reviewed Kalshi↔Polymarket event table (2028 winner, Dem nominee, Rep nominee; 129 candidate pairs). First snapshot: quotes **cross** for several candidates (e.g. Ossoff Kalshi 0.15/0.16 vs Polymarket 0.172/0.173). Recorder running every 15 min for 6 h → reports/CROSS_VENUE.md.
+- 05:16 2024 election check (D1): 529 Polymarket politics markets (Oct–Dec 2024) downloading; frozen-grade evaluator + transfer test added.
+- 05:17 Frontend follow-up delegated (live API hook, Cross-venue page, MDE + 2024 sections on Evidence).
+- 05:20 Macro: Jan + Mar 2027 FOMC decisions matched Kalshi↔Polymarket (outcome codes C26/C25/H0/H25/H26). Recorder restarted (detached) to include them.
+- 05:21 MCP server (`python -m bars.mcp_server`): `check_odds`, `explain_grades`. Live: Fed Jan-2027 +25bp — Kalshi 76%, Polymarket 78%.
+- 05:22 Real-data build check (Kalshi only, no results looked at): 3,080 markets built, 763 eligible (430 politics, 234 macro). Most exclusions are prices already decided (<5% or >95%) a day before close.

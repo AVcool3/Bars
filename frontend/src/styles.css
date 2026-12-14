@@ -8,6 +8,7 @@
  * 3. Shared bits (badges, tags, notices, tables)
  * 4. OddsBars card
  * 5. Evidence / Attack lab pages and SVG chart styles
+ * 6. Live box (Home page) and Cross-venue page
  *
  * Grade colours were checked for colour-blind separation (deuteranopia etc.)
  * and contrast. Grades always print their letter too, so colour is never the
@@ -44,6 +45,7 @@
   --series-grade: #257de0; /* grade v0 bars (blue) */
   --series-baseline: #a3a3a3; /* volume-only baseline bars (grey) */
   --series-null: #b9c4d0; /* permutation-test histogram bars */
+  --series-p90: #9cc5f2; /* cross-venue 90th-percentile gap bars (light blue) */
   --grid: #e6e6e3; /* hairline gridlines */
   --grid-strong: #c9c9c4; /* zero line, 50% line */
 
@@ -85,6 +87,7 @@
     --series-grade: #338ced;
     --series-baseline: #7a7a7a;
     --series-null: #4b5866;
+    --series-p90: #2b5f99;
     --grid: #2c2c2c;
     --grid-strong: #474747;
 
@@ -847,6 +850,19 @@ tbody tr:last-child td {
 .bar.series-null {
   fill: var(--series-null);
 }
+.bar.series-p90 {
+  fill: var(--series-p90);
+}
+.swatch.series-p90 {
+  background: var(--series-p90);
+}
+/* legend key for a dashed reference line (e.g. the spread on the Cross-venue chart) */
+.swatch.swatch-dash {
+  height: 0;
+  width: 16px;
+  border-radius: 0;
+  border-top: 2px dashed var(--text-2);
+}
 .whisker line {
   stroke: var(--text);
   stroke-width: 1.5;
@@ -936,6 +952,11 @@ tbody tr:last-child td {
   font-size: 0.82rem;
   color: var(--text-2);
 }
+.stat-note {
+  font-size: 0.75rem;
+  color: var(--text-2);
+  opacity: 0.85;
+}
 .grade-change {
   display: inline-flex;
   align-items: center;
@@ -959,6 +980,108 @@ tbody tr:last-child td {
 }
 .prose li {
   margin-bottom: 4px;
+}
+
+/* evidence: "smallest detectable effect" note + 2024 grade counts */
+.mde-note {
+  max-width: 80ch;
+  margin: 10px 0 0;
+}
+.ev-section .mde-note {
+  margin: 0 0 10px;
+}
+.grade-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+.grade-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ===================== 6. LIVE BOX + CROSS-VENUE ===================== */
+
+/* Live box on the Home page: a card holding the lookup form and its result */
+.live-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px 12px;
+  margin: 22px 0 8px;
+  max-width: 760px;
+}
+.live-title {
+  font-size: 1.05rem;
+  margin: 0 0 10px;
+}
+.live-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+}
+.live-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+.live-form .live-id {
+  flex: 1 1 220px;
+}
+.live-form select,
+.live-form input[type='text'],
+.live-form button {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.live-form input[type='text'] {
+  font-family: var(--mono);
+  width: 100%;
+}
+.live-form button {
+  background: var(--text);
+  color: var(--surface);
+  border-color: var(--text);
+  font-weight: 600;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.live-form button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.live-form .live-refresh {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 7px;
+}
+.live-result {
+  margin-top: 12px;
+}
+.live-result p {
+  margin: 0;
+}
+.live-result .odds-card {
+  box-shadow: none;
+}
+.live-status {
+  margin-top: 6px !important;
+}
+.live-error {
+  font-size: 0.85rem;
+  color: var(--status-critical);
 }
 
 /* phones */

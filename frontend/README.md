@@ -19,8 +19,23 @@ npm run screenshots  # full-page PNGs of every page -> screenshots/
 `npm run screenshots` uses the **globally installed** `playwright` package and
 its Chromium, not a project dependency. If `dist/` is missing it builds first,
 starts `vite preview` on a free port, and writes PNGs at deviceScaleFactor 2:
-`home`, `evidence`, `attacks`, `method`, plus `home-dark`, `evidence-dark` and
+`home`, `evidence`, `cross-venue`, `attacks`, `method`, plus `home-dark`, `evidence-dark` and
 `home-mobile`. To add a shot, add a row to `SHOTS` in `scripts/screenshots.mjs`.
+
+## Live API box (Home page)
+
+The "Live: look up a market" box on the Home page asks the running backend for
+one market (`GET /v1/reliability?venue=…&id=…`) and draws it with `<OddsBars>`.
+It only works when `VITE_API_URL` is set; otherwise it shows a one-line how-to:
+
+```bash
+uvicorn bars.api.app:app --port 8000                 # repo root
+VITE_API_URL=http://localhost:8000 npm run dev       # frontend/
+```
+
+The hook is `useReliability(venue, id, { refreshMs })` in `src/lib/live.js`
+(never throws; returns `loading` / `ok` / `missing` like `useJson`). The form's
+starting market is `DEFAULT_QUERY` in `src/components/LiveBox.jsx`.
 
 ## Where things live
 
@@ -31,12 +46,15 @@ public/data/                   the JSON the site reads (example fixtures for now
   examples.json                Home page markets          { example, markets: [RELIABILITY] }
   phase0_results.json          Evidence page backtest     { status, hypotheses, by_grade, ... }
   attacks.json                 Attack lab simulations     { status, attacks: [...], notes }
+  cross_venue.json             Cross-venue page           { example, snapshots, pairs, by_price_band, ... }
+  (election2024.json)          optional Evidence section  not shipped; section hidden when absent
 src/
   main.jsx                     mounts <App>, loads styles.css
-  App.jsx                      header, tabs, hash routing (#/evidence, #/attacks, #/method)
+  App.jsx                      header, tabs, hash routing (#/evidence, #/cross-venue, #/attacks, #/method)
   styles.css                   ALL styles; colour tokens at the top
   lib/
     data.js                    loadJson() + useJson() hook: ok / pending / missing
+    live.js                    useReliability() hook for the live API (VITE_API_URL)
     format.js                  pct(), plusMinusText(), safeInterval() (clamping), dollars()...
     grades.js                  grade order, labels, gradeColor()
   components/
@@ -45,6 +63,8 @@ src/
     DisagreementBadge.jsx      low / medium / high pill
     ExampleTag.jsx             "example data" pill + isExampleData()
     LoadState.jsx              loading / "results not yet computed" panels
+    LiveBox.jsx                Home page live lookup form + <OddsBars>
+    Stat.jsx                   big-number stat card (Attack lab, Cross-venue)
     charts/
       scale.js                 linear/log scales and nice ticks
       ExcessBrierChart.jsx     bars by grade with CI whiskers (grade v0 vs volume-only)
@@ -52,9 +72,10 @@ src/
       PermutationHistogram.jsx null distribution + observed line + 95th percentile
       CostDepthChart.jsx       attack cost per point vs market depth (log-log)
       CiStrip.jsx              tiny estimate + CI strip for table cells
+      GapByBandChart.jsx       Kalshi vs Polymarket gap by price band (mean, p90, spread line)
   pages/
-    Home.jsx  Evidence.jsx  AttackLab.jsx  Method.jsx
-  __tests__/                   Vitest tests (OddsBars, Evidence, AttackLab, data loader)
+    Home.jsx  Evidence.jsx  CrossVenue.jsx  AttackLab.jsx  Method.jsx
+  __tests__/                   Vitest tests (OddsBars, Evidence, CrossVenue, AttackLab, live hook, data loader)
 scripts/screenshots.mjs        Playwright screenshot script
 screenshots/                   committed PNGs of every page
 ```
@@ -73,6 +94,12 @@ and the other two have `"status": "example"`.
    `{"status": "pending"}` and the page shows "results not yet computed". If the
    file is missing the page shows the same panel.
 2. **Attack lab**: same for `public/data/attacks.json` (`"status": "final"`).
+   **Cross-venue**: `scripts/record_cross_venue.py --summarize` writes
+   `reports/cross_venue.json`; copy it over `public/data/cross_venue.json`
+   (it has no `"example": true`, so the tag disappears). **2024 election**:
+   copy `reports/election2024.json` to `public/data/election2024.json` and the
+   Evidence page adds a "Second check" section. Phase 0 hypotheses with an
+   `mde` field get a "smallest detectable effect" line automatically.
 3. **Home markets**: write `examples.json` as `{"markets": [RELIABILITY, ...]}`
    (each item is exactly what the API's `/v1/reliability` returns). Leave out
    `"example": true` and the tags disappear.

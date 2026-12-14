@@ -82,12 +82,13 @@ def phase0_dataset(n_markets: int = 2500, seed: int = 3, noise_scale: float = 1.
     Close times are spread out so the time-ordered train/test split has work to do.
     """
     from ..features import price_at, snapshot_features   # local import: avoids a cycle
+    from ..flags import flag_features
     meta, tapes = panel(n_markets, seed=seed, noise_scale=noise_scale)
     rng = np.random.default_rng(seed)
     rows = []
     for r in meta.to_dict("records"):
         t = tapes[r["ticker"]]
-        f = snapshot_features(t, r["s"], r["venue"])
+        f = {**snapshot_features(t, r["s"], r["venue"]), **flag_features(t, r["s"])}
         rows.append({"venue": r["venue"], "ticker": r["ticker"],
                      "category": rng.choice(["politics", "macro"]),
                      "cluster": r["event"], "close": r["close_time"] + rng.uniform(0, 1e6), "s": r["s"],

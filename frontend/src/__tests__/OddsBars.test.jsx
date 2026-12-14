@@ -102,6 +102,38 @@ describe('<OddsBars>', () => {
     expect(screen.getByRole('heading', { name: long })).toBeInTheDocument();
   });
 
+  it('renders every nullable field as null without crashing or printing NaN', () => {
+    // Everything the live API is allowed to send as null, all at once.
+    const m = makeMarket({
+      grade: null,
+      score: null,
+      interval_90: null,
+      move_interval_24h: null,
+      consensus: null,
+      disagreement: null,
+      as_of: 'not a date',
+      features: { dollar_volume_7d: null, trades_7d: null, hours_since_last_trade: null, amihud: null },
+      sources: [
+        { name: 'Kalshi', kind: 'venue', price: 0.4, interval: null, grade: null, weight: null, note: null },
+        { name: 'Polymarket', kind: 'venue', price: null, interval: [null, 0.5], grade: null },
+        null,
+      ],
+      warnings: ['Polymarket book is one-sided'],
+    });
+    const { container } = render(<OddsBars market={m} />);
+    // text AND attributes (x="NaN%", data-lo, aria-labels) must be NaN-free
+    expect(container.textContent).not.toMatch(/NaN|undefined/);
+    expect(container.innerHTML).not.toMatch(/NaN/);
+    expect(screen.getAllByTestId('source-row')).toHaveLength(2); // the null entry is skipped
+    expect(screen.queryByTestId('consensus-row')).not.toBeInTheDocument();
+    expect(screen.queryAllByTestId('interval-bar')).toHaveLength(0);
+    expect(screen.getAllByLabelText('Not graded')).toHaveLength(3); // headline + 2 sources
+    expect(screen.getByTestId('headline')).toHaveTextContent(/^62%$/); // price only, no "±"
+    expect(screen.getByText(/no calibration band/)).toBeInTheDocument();
+    expect(screen.getByText(/Disagreement: not available/)).toBeInTheDocument();
+    expect(screen.getByText(/one-sided/)).toBeInTheDocument();
+  });
+
   it('shows the example-data tag when asked', () => {
     render(<OddsBars market={makeMarket()} showExampleTag />);
     expect(screen.getByText('example data')).toBeInTheDocument();

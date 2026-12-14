@@ -92,6 +92,13 @@ def md_report(r: dict) -> str:
               "| Input | ρ | n |", "|---|---|---|"]
     for f, v in sorted(r["feature_correlations"].items(), key=lambda kv: -abs(kv[1]["spearman_with_excess_brier"])):
         lines.append(f"| {f} | {v['spearman_with_excess_brier']:+.3f} | {v['n']} |")
+    fl = (r.get("exploratory") or {}).get("flags")
+    if fl:
+        lines += ["", "## Exploratory (not pre-registered): manipulation flags", "",
+                  f"{fl['n_flagged']} of {fl['n']} focus test markets tripped at least one flag "
+                  "(final-hour volume, last trade vs 24 h average, fresh wallets; thresholds = training 95th pct).",
+                  f"Price-matched Brier gap, flagged − clean: **{fl['matched_gap_flagged_minus_clean']:+.4f}** "
+                  f"(95% CI {fl['ci'][0]:+.4f} to {fl['ci'][1]:+.4f}). {fl['note']}."]
     lines += ["", "## Notes", ""] + [f"- {x}" for x in r["notes"]]
     return "\n".join(lines) + "\n"
 

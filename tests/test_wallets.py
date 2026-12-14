@@ -41,3 +41,13 @@ def test_wash_rings_finds_a_planted_closed_ring_and_ignores_normal_trading():
     assert len(rings) == 1
     assert rings[0]["wallets"] == ring
     assert rings[0]["internal_share"] == pytest.approx(1.0)
+
+
+def test_wash_rings_ignores_several_market_makers_with_one_off_customers():
+    """Regression: 3 market makers each serving 10 one-off takers is not a ring."""
+    fills = pd.DataFrame([{"maker": f"mm{i % 3}", "taker": f"t{i}", "size": 10.0} for i in range(30)])
+    assert W.wash_rings(fills) == []
+    # ...but a real ring hidden among them is still found
+    ring = pd.DataFrame([{"maker": f"r{i % 4}", "taker": f"r{(i + 1) % 4}", "size": 50.0} for i in range(40)])
+    found = W.wash_rings(pd.concat([fills, ring], ignore_index=True))
+    assert len(found) == 1 and set(found[0]["wallets"]) == {"r0", "r1", "r2", "r3"}

@@ -31,6 +31,7 @@ import numpy as np
 import pandas as pd
 
 from .features import snapshot_features
+from .flags import flag_features, warnings_for
 from .grade import GradeV0
 from .metrics.conformal import CalibrationBands, MondrianConformal
 from .metrics.consensus import disagreement, logit_pool
@@ -64,6 +65,7 @@ class Models:
     bands: CalibrationBands | None = None
     move: MondrianConformal | None = None
     meta: dict = field(default_factory=dict)
+    flag_thresholds: dict = field(default_factory=dict)
 
     @classmethod
     def load(cls, path: Path = MODEL_PATH) -> "Models":
@@ -74,7 +76,7 @@ class Models:
         return cls(GradeV0.from_dict(d["grade_v0"]),
                    CalibrationBands.from_dict(d["bands"]) if "bands" in d else None,
                    MondrianConformal.from_dict(d["conformal"]) if "conformal" in d else None,
-                   d.get("trained_on", {}))
+                   d.get("trained_on", {}), d.get("flag_thresholds", {}))
 
 
 def _clean(x):
@@ -124,6 +126,9 @@ def reliability(venue: str, market_id: str, fetch: Fetchers, models: Models,
         warnings.append("fewer than 5 trades in 7 days")
     if np.isfinite(f.get("top5_wallet_share", np.nan)) and f["top5_wallet_share"] > 0.8:
         warnings.append("over 80% of volume from 5 wallets")
+    # Manipulation signals from the attack lab (bars/flags.py): warnings, not grade inputs.
+    flagf = flag_features(trades, now)
+    warnings += warnings_for(flagf, models.flag_thresholds, venue)
 
     # --- sources: this market first, then independent ones -----------------
     sources = [{"name": venue.capitalize(), "kind": "venue", "price": _clean(price),
@@ -154,6 +159,7 @@ def reliability(venue: str, market_id: str, fetch: Fetchers, models: Models,
         "features": {k: _clean(f[k]) for k in (
             "dollar_volume", "n_trades", "hours_since_last_trade", "amihud", "roll_spread",
             "quoted_spread", "top5_wallet_share", "washlike_share", "thin_hours_share")},
+        "flags": {k: _clean(v) for k, v in flagf.items()},
         "why": {k: round(v, 2) for k, v in sorted(contributions.items(), key=lambda kv: kv[1])},
         "sources": sources,
         "consensus": _clean(consensus),

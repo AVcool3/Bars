@@ -78,6 +78,18 @@ describe('fixtures match the data contracts', () => {
     expect(p.permutation.null_hist.counts.length).toBe(p.permutation.null_hist.edges.length - 1);
   });
 
+  it('cross_venue.json has every key and well-formed price bands', () => {
+    const c = read('cross_venue.json');
+    for (const k of ['snapshots', 'pairs', 'hours', 'mean_abs_gap', 'crossed_share', 'gap_persistence_corr', 'by_price_band', 'notes']) {
+      expect(c).toHaveProperty(k);
+    }
+    for (const b of c.by_price_band) {
+      for (const k of ['band', 'n', 'mean_abs_gap', 'p90_abs_gap', 'crossed_share', 'k_spread', 'p_spread']) {
+        expect(b).toHaveProperty(k);
+      }
+    }
+  });
+
   it('attacks.json rows have every field', () => {
     const a = read('attacks.json');
     for (const row of a.attacks) {

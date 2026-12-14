@@ -104,7 +104,7 @@ which features carry signal before building more product.
 
 ## Deviations
 
-**D1 — 2026-12-14 ~05:15 UTC, before any full download had finished or any
+**D1 — 2026-12-14 ~04:38 UTC, before any full download had finished or any
 result was computed. Topic priority (user direction).**
 * Sampling now favours **politics/elections** (first) and **economic/macro**
   (second). Kalshi: Politics + Elections + Economics + Financials get up to 20
@@ -121,7 +121,7 @@ result was computed. Topic priority (user direction).**
 * Polymarket listing is capped at 1,500 markets per tag and volume band
   (Gamma's paging), sampled at random from what was listed.
 
-**D2 — 2026-12-14 ~06:00 UTC, found on synthetic data before any real result.
+**D2 — 2026-12-14 ~04:46 UTC, found on synthetic data before any real result.
 Excess Brier has a blind spot.** Its expectation is (p − q)(2p − 1) for a
 price p and true probability q: positive when a price is too extreme,
 negative when it is too timid. Noisy prices still score worse on average
@@ -134,8 +134,31 @@ measures are now reported next to it, with the same bootstrap:
 Both were checked on synthetic markets (tests/test_grade_synthetic.py) before
 being run on real data.
 
-**D3 — 2026-12-14 ~06:05 UTC, before results. More Kalshi politics.** The
+**D3 — 2026-12-14 ~04:48 UTC, before results. More Kalshi politics.** The
 main Kalshi sampler found only 102 politics/election markets, because the
 largest Kalshi politics series are long-dated. A supplementary sample scans
 up to 600 Politics + Elections series and draws up to 30 markets from each
 (`scripts/sample_kalshi_politics.py`, seed 11). Both samples are analysed together.
+
+*Timestamp note: D1–D3 originally carried estimated clock times; they were corrected
+to the matching commit times at 05:25 UTC. Their order relative to the data
+and results is unchanged.*
+
+**D4 — 2026-12-14 ~05:20 UTC, before any real-data result. 2024 election check
+uses Polymarket only.** Kalshi's 2024 election contracts are few and very
+large, so the frozen-grade check runs on a seeded sample of 529 resolved
+Polymarket politics markets that stopped trading 2024-10-01 to 2024-12-15
+(`scripts/download_election2024.py`, seed 2024), not on hand-picked headline contracts.
+
+**D5 — 2026-12-14 ~05:30 UTC, before any real-data result. Exploratory
+manipulation flags.** The attack simulation showed that GradeV0 rewards
+activity, so wash trading can *raise* a grade. GradeV0 is **unchanged** and
+H1–H4 are unaffected. Three warning signals (`bars/flags.py`: final-hour
+volume share, last trade vs 24 h VWAP, fresh-wallet share) are computed,
+thresholded at each venue's training 95th percentile, and reported as an
+**exploratory** result (price-matched Brier gap, flagged − clean). They are
+labelled exploratory everywhere because they were designed after registration.
+
+**Reporting addition (no decision rule changed).** Every hypothesis also reports
+a minimum detectable effect (≈ 2.8 × bootstrap standard error), so a failed
+test can be read as "no effect" vs "not enough data".

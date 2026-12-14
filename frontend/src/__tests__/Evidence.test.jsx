@@ -46,7 +46,82 @@ describe('<EvidenceView>', () => {
   });
 });
 
+/** A minimal election2024.json in the shape scripts/run_election2024.py writes. */
+const election = {
+  n: 412,
+  events: 37,
+  grade_counts: { A: 160, B: 120, C: 82, D: 50 },
+  hypotheses: [
+    { id: 'H1', title: 'D − A excess Brier (frozen grade)', estimate: 0.018, ci: [0.002, 0.034], passed: true, plain: '', mde: 0.023 },
+    { id: 'H1b', title: 'D − A Brier at the same price (frozen grade)', estimate: 0.006, ci: [-0.02, 0.032], passed: false, plain: '', mde: 0.0371 },
+  ],
+  by_grade: [{ grade: 'A', n: 160, mean_excess_brier: -0.002, ci: [-0.01, 0.006], brier: 0.12, calibration_slope: 1.01 }],
+  coverage: [{ grade: 'A', coverage: 0.912, half_width: 0.04, n: 150 }],
+};
+
+describe('smallest detectable effect (mde)', () => {
+  it('shows mde on each card plus the one-sentence explanation', () => {
+    render(<EvidenceView data={fixture} />);
+    const mdes = screen.getAllByTestId('mde');
+    expect(mdes).toHaveLength(fixture.hypotheses.filter((h) => typeof h.mde === 'number').length);
+    expect(mdes[0]).toHaveTextContent(/Smallest detectable effect/);
+    expect(screen.getByTestId('mde-note')).toHaveTextContent(/not enough data yet/);
+  });
+
+  it('leaves mde out when the file has none', () => {
+    const noMde = { ...fixture, hypotheses: fixture.hypotheses.map(({ mde, ...h }) => h) };
+    render(<EvidenceView data={noMde} />);
+    expect(screen.queryAllByTestId('mde')).toHaveLength(0);
+    expect(screen.queryByTestId('mde-note')).not.toBeInTheDocument();
+  });
+});
+
+describe('second check: 2024 election', () => {
+  it('renders the section with its hypotheses when election data is given', () => {
+    render(<EvidenceView data={fixture} election={election} />);
+    const section = screen.getByTestId('election2024');
+    expect(within(section).getByRole('heading', { name: 'Second check: 2024 US election (frozen grade)' })).toBeInTheDocument();
+    const table = within(section).getByTestId('election-table');
+    expect(within(table).getAllByRole('row')).toHaveLength(election.hypotheses.length + 1);
+    expect(within(table).getByText(/same price/)).toBeInTheDocument();
+    expect(within(table).getByText('0.037')).toBeInTheDocument(); // H1b mde
+    expect(within(table).getByText(/Passed/)).toBeInTheDocument();
+    expect(within(table).getByText(/Failed/)).toBeInTheDocument();
+    expect(within(section).getByText('412')).toBeInTheDocument();
+    // coverage row: half_width 0.04 -> 8.0 pts wide, target defaults to 90%
+    expect(within(section).getByText('8.0 pts')).toBeInTheDocument();
+  });
+
+  it('renders nothing for a missing or wrong-shaped file', () => {
+    const { rerender } = render(<EvidenceView data={fixture} election={null} />);
+    expect(screen.queryByTestId('election2024')).not.toBeInTheDocument();
+    rerender(<EvidenceView data={fixture} election={fixture} />); // phase0 shape, not election shape
+    expect(screen.queryByTestId('election2024')).not.toBeInTheDocument();
+  });
+});
+
+/** Fake fetch that answers by file name; anything unknown is a 404. */
+function fakeFetch(files) {
+  return vi.fn(async (url) => {
+    const name = Object.keys(files).find((f) => String(url).endsWith(f));
+    return name ? { ok: true, status: 200, json: async () => files[name] } : { ok: false, status: 404, json: async () => ({}) };
+  });
+}
+
 describe('<Evidence> loading', () => {
+  it('loads election2024.json when present and skips it when missing', async () => {
+    vi.stubGlobal('fetch', fakeFetch({ 'phase0_results.json': fixture, 'election2024.json': election }));
+    const { unmount } = render(<Evidence />);
+    expect(await screen.findByTestId('election2024')).toBeInTheDocument();
+    unmount();
+
+    vi.stubGlobal('fetch', fakeFetch({ 'phase0_results.json': fixture }));
+    const { container } = render(<Evidence />);
+    await waitFor(() => expect(container.querySelector('[data-ready="true"]')).not.toBeNull());
+    expect(screen.getAllByTestId('hypothesis')).toHaveLength(4);
+    expect(screen.queryByTestId('election2024')).not.toBeInTheDocument();
+  });
+
   it('shows the not-computed state when the file is missing (404)', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404, json: async () => ({}) })));
     render(<Evidence />);

@@ -24,6 +24,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .flags import SIGNALS, any_flag, fit_thresholds, flag_features
 from .features import price_at, snapshot_features
 from .grade import GRADES, GradeV0, GradeV1, VolumeOnly
 from .metrics.calibration import (brier, calibration_slope, cluster_bootstrap, excess_brier,
@@ -72,6 +73,7 @@ def build_dataset(data_dir: Path = Path("data"), horizon_h: float = HORIZON_H, l
             close = _close_ts(r["close_time"])
             s = close - horizon_h * 3600
             f = snapshot_features(trades, s, venue, candles)
+            f.update(flag_features(trades, s))   # warning signals (not used by GradeV0)
             mid = np.nan
             if candles is not None and len(candles):
                 c = candles[candles.ts <= s].dropna(subset=["bid", "ask"])
@@ -310,7 +312,22 @@ def evaluate(df: pd.DataFrame, n_boot: int = 5000, n_perm: int = 1000, seed: int
         ],
         "runtime_s": round(time.time() - t0, 1),
     }
-    models = {"grade_v0": v0.to_dict(), "volume_only_cuts": vol.cuts, "conformal": conf.to_dict(),
+    # Exploratory (NOT pre-registered; added after the attack lab): do markets
+    # that trip a manipulation flag end up less accurate at the same price?
+    exploratory = {}
+    if all(k in train for k in SIGNALS):
+        thresholds = fit_thresholds(train)
+        flagged = any_flag(focus, thresholds)
+        f2 = focus.assign(flag=np.where(flagged, "D", "A"))      # reuse the D-vs-A helpers
+        if flagged.sum() >= 20 and (~flagged).sum() >= 20:
+            b = cluster_bootstrap(f2, "cluster", lambda d: price_matched_gap(d, "flag"), n_boot=2000, seed=seed)
+            exploratory["flags"] = {"n_flagged": int(flagged.sum()), "n": int(len(focus)),
+                                    "matched_gap_flagged_minus_clean": b["estimate"], "ci": b["ci"],
+                                    "note": "exploratory: flags were designed after the plan was registered"}
+    else:
+        thresholds = {}
+    results["exploratory"] = exploratory
+    models = {"flag_thresholds": thresholds, "grade_v0": v0.to_dict(), "volume_only_cuts": vol.cuts, "conformal": conf.to_dict(),
               "bands": bands.to_dict(), "trained_on": {"n": int(len(train)),
                                                          "close_max": float(train.close.max())}}
     return results, models

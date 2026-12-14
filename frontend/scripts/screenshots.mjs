@@ -31,6 +31,7 @@ const OUT = path.join(ROOT, 'screenshots');
 const SHOTS = [
   ['home', '#/', {}],
   ['evidence', '#/evidence', {}],
+  ['cross-venue', '#/cross-venue', {}],
   ['attacks', '#/attacks', {}],
   ['method', '#/method', {}],
   ['home-dark', '#/', { colorScheme: 'dark' }],
