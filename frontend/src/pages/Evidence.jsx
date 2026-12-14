@@ -520,7 +520,7 @@ function Exploratory({ exploratory }) {
           {isNum(flags.n_flagged) && isNum(flags.n) ? (
             <>
               <strong>{int(flags.n_flagged)}</strong> of {int(flags.n)} test markets were flagged as possibly
-              manipulated (unusual final-hour volume or a last price far from the volume-weighted average).
+              manipulated by the exploratory flag rules. These rules are not part of the grade and were not tested.
             </>
           ) : (
             'Manipulation flags were computed for the test markets.'

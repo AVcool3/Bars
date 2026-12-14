@@ -76,6 +76,9 @@ src/
   pages/
     Home.jsx  Evidence.jsx  CrossVenue.jsx  AttackLab.jsx  Method.jsx
   __tests__/                   Vitest tests (OddsBars, Evidence, CrossVenue, AttackLab, live hook, data loader)
+    fixtures/                  EXAMPLE data the page tests use (never public/data/, which holds real results)
+    realData.test.js           contract check of the real public/data files (strict JSON, finite numbers, keys)
+    realPages.test.jsx         renders each page with the real files: no crash, no NaN
 scripts/screenshots.mjs        Playwright screenshot script
 screenshots/                   committed PNGs of every page
 ```
@@ -143,6 +146,10 @@ Intervals may be `null`; `grade` may be `null` for ungraded sources; `consensus`
 and `disagreement` may be `null` for single-source markets. Values outside
 [0, 1] are clamped onto the axis.
 
-`phase0_results.json` and `attacks.json` follow the shapes in the example files;
-`src/__tests__/data.test.js` checks every required key is present, so running
-`npm test` against a real file is a quick contract check.
+The other files follow the shapes of the example fixtures in
+`src/__tests__/fixtures/`. Page tests only use those fixtures, so new real
+results never break them. `src/__tests__/realData.test.js` and
+`realPages.test.jsx` check whatever is currently in `public/data/`: strict JSON
+(NaN must be written as `null`), every number finite, the required keys
+present, and every page renders it without "NaN". So running `npm test` after
+the backend writes new files is a quick contract check.

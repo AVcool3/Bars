@@ -5,7 +5,7 @@ Times are UTC.
 
 ## The short version
 
-1. **Everything for the product exists and is tested.** That covers the API (`/v1/reliability`), an MCP tool so AI agents can check odds before using them, the React site (badge, evidence, cross-venue, attack lab), multi-source bars (Kalshi, Polymarket, Gemini and Deribit options) and 96 offline Python tests (all passing on a fresh clone of the branch) plus the frontend suite.
+1. **Everything for the product exists and is tested.** That covers the API (`/v1/reliability`), an MCP tool so AI agents can check odds before using them, the React site (badge, evidence, cross-venue, attack lab), multi-source bars (Kalshi, Polymarket, Gemini and Deribit options) and 96 offline Python tests (all passing on a fresh clone of the branch) plus 79 frontend tests in 8 files (all passing; build clean).
 2. **The pre-registered backtest did NOT confirm that the v0 grade predicts accuracy.** The direction was right on 2026 data, but nothing was significant. The smallest effect the test could detect (0.22) is about 5× larger than any plausible effect, because 485 test markets fall into only **51 independent days**. Election night alone dominates. Read it as "not enough independent data yet", not "proven useless". The 2024 election check, using the grade frozen from 2026, is also null and points slightly the other way.
 3. **The attack simulation found a design flaw:** the v0 grade *rewards* activity. In the simulator, wash trading cost nothing and **improved** the grade in 56% of runs. Warning flags now sit next to the grade, and the grade itself needs redesigning (see "What to do next").
 4. **Matching the same question across venues works.** It covers the 2028 presidential winner and both party nominations (129 candidate pairs) plus the Jan and Mar 2027 Fed decisions (10 outcome pairs). Kalshi and Polymarket agree closely: the mean gap is under 1 point. Quotes "cross" in about half of snapshots, but **only ~1% cross by more than 2¢, which is less than Kalshi's fee.** I said earlier that the venues "already cross" for candidates like Ossoff; those crossings are within fees.
@@ -97,7 +97,7 @@ A separate agent audited the code and was told not to compute any results. Its f
 - The synthetic pipeline test had too little power to detect its planted effect, so it now plants a stronger one.
 - Report JSON contained `NaN`, which browsers reject, so the Evidence page would not have loaded. Reports are now written NaN-safe.
 - **`.gitignore` hid `bars/data/` (all the download code) and `frontend/public/data/` (all the site's JSON).** Both are now committed, and a fresh clone passes the tests.
-- Free (cost $0) attacks were missing from the attack chart because of the log axis. The fix was delegated to the frontend helper; check the Attack lab screenshot.
+- Free (cost $0) attacks were missing from the attack chart because of the log axis. Fixed: the chart now has a "$0" lane that shows free attacks as diamonds.
 
 ## What to do next (ranked)
 
