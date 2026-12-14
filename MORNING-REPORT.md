@@ -1,0 +1,117 @@
+# Morning report: Error Bars overnight build (2026-12-14)
+
+Branch `claude/magical-cori-82vv53` on AVcool3/Bars. Nothing was pushed to `main`.
+Times are UTC.
+
+## The short version
+
+1. **Everything for the product exists and is tested.** That covers the API (`/v1/reliability`), an MCP tool so AI agents can check odds before using them, the React site (badge, evidence, cross-venue, attack lab), multi-source bars (Kalshi, Polymarket, Gemini and Deribit options) and 100+ Python tests plus about 60 frontend tests.
+2. **The pre-registered backtest did NOT confirm that the v0 grade predicts accuracy.** The direction was right on 2026 data, but nothing was significant. The smallest effect the test could detect (0.22) is about 5× larger than any plausible effect, because 485 test markets fall into only **51 independent days**. Election night alone dominates. Read it as "not enough independent data yet", not "proven useless". The 2024 election check, using the grade frozen from 2026, is also null and points slightly the other way.
+3. **The attack simulation found a design flaw:** the v0 grade *rewards* activity. In the simulator, wash trading cost nothing and **improved** the grade in 56% of runs. Warning flags now sit next to the grade, and the grade itself needs redesigning (see "What to do next").
+4. **Matching the same question across venues works.** It covers the 2028 presidential winner and both party nominations (129 candidate pairs) plus the Jan and Mar 2027 Fed decisions (10 outcome pairs). Kalshi and Polymarket agree closely: the mean gap is under 1 point. Quotes "cross" in about half of snapshots, but **only ~1% cross by more than 2¢, which is less than Kalshi's fee.** I said earlier that the venues "already cross" for candidates like Ossoff; those crossings are within fees.
+5. **An independent code review caught 10 real defects before any result was computed.** The worst: early-closing markets made the snapshot depend on the outcome. All 10 are fixed and documented as deviation D6. Late in the night I also found that `.gitignore` had hidden the download code and the site's data files from git. That is fixed now, and a fresh clone passes the tests.
+
+## What was built (where to look)
+
+| Piece | Files | Tests |
+|---|---|---|
+| Pre-registration + 6 logged deviations | `docs/PREREGISTRATION.md` | — |
+| Data: Kalshi (3,982 markets), Polymarket (3,201), 2024 election (529) | `bars/data/`, `scripts/download_*.py` | resumable; raw data git-ignored |
+| Features (no look-ahead), grades v0/v1, volume baseline | `bars/features.py`, `bars/grade.py` | time-travel test, synthetic ordering |
+| Phase 0 engine | `bars/phase0.py`, `scripts/run_phase0.py` | planted-effect, frozen-transfer, split, review-fix regression tests |
+| Results | `reports/PHASE0.md`, `reports/phase0_results.json`, `reports/election2024.json` | — |
+| Multi-source bars | `bars/sources/` (Deribit options-implied with skew correction, contract matching, reviewed political/Fed event table) | options maths checked against call-spread finite differences |
+| API + MCP | `bars/api/app.py`, `bars/live.py`, `bars/mcp_server.py` | offline contract tests (fake fetchers) |
+| Manipulation flags | `bars/flags.py` | future-trade, push, threshold tests |
+| Attack lab (simulation only) | `bars/sim/`, `reports/ATTACKS.md` | order book, attacks, gym env |
+| Cross-venue recorder | `scripts/record_cross_venue.py`, `reports/CROSS_VENUE.md` | — |
+| React site | `frontend/` (see `frontend/screenshots/`) | Vitest + build |
+| Testing guide | `docs/TESTING.md` | what each test protects against |
+
+Run it:
+
+```bash
+. .venv/bin/activate && python -m pytest
+```
+
+```bash
+uvicorn bars.api.app:app --port 8000
+```
+
+```bash
+cd frontend && VITE_API_URL=http://localhost:8000 npm run dev
+```
+
+## Phase 0 results (real data, pre-registered)
+
+1,660 eligible markets: 1,137 in train and 523 in test. Decisions use the **485 politics + macro test markets**, which cover 359 events but only 51 independent days.
+
+| Test | Estimate | 95% CI | Smallest detectable | Result |
+|---|---|---|---|---|
+| H1: D − A excess Brier | +0.035 | −0.231 to +0.079 | 0.22 | fail |
+| H1b: same, at equal price | +0.023 | −0.054 to +0.138 | 0.14 | fail |
+| H1c: calibration slope A − D | +0.75 | −1.8 to +35 | — | fail |
+| H2: beats volume-only | +0.015 | −0.064 to +0.122 | 0.13 | fail |
+| H3: permutation (within day) | p = 0.065 | — | — | fail |
+| H4: 90% move intervals | 88–95% by grade | CIs include 90% | — | fail (rule) |
+
+What's worth following up. All of these are exploratory or secondary, and several comparisons were made, so treat them as leads rather than findings:
+- **The Kalshi quoted spread is the input that tracks error best** (Spearman +0.22). The v0 grade gives it only one vote out of seven.
+- **Kalshi on its own:** the price-matched gap was +0.068, with a CI from −0.001 to +0.136, so it sits right at the edge.
+- **Markets that did not close early:** D − A was +0.064, with a CI from +0.013 to +0.142.
+- **Excluding election nights:** the price-matched gap was +0.084 with a wide CI.
+- **2024 election, frozen grade (237 markets, 26 days):** H1 was −0.040, with a CI from −0.23 to +0.06, so null.
+
+**My read:** liquidity alone, combined the v0 way, is at best a weak predictor of accuracy one day before close. The current data can't tell "weak" apart from "none". The quoted spread and the cross-venue consensus are the more promising signals.
+
+## Attack lab (simulation only, never run against live markets)
+
+Over 1,100 attacked markets, the grade got *worse* in at most 2% of runs for any attack. Price pushes are cheap in thin books: roughly $2 per cent of move at $44 of depth, versus $85 at $11k. Spreading the buys across 20 new wallets moved a thin market about 52¢. A wash ring of 20 wallets cost $0 in the sim (no fees) and raised the grade in 56% of runs. Fixes that came out of this:
+- Warning flags: share of volume in the final hour, last trade far from the 24 h average price, and share of volume from new wallets.
+- A wash-ring detector bug (it flagged honest markets that had several market makers) is fixed and has a regression test.
+- Proposals for the next grade:
+  - Activity inputs can only lower a grade, never raise it.
+  - Add the final-hour volume share as an input.
+  - Show a robust 24 h price next to the last trade.
+
+## The independent review (why the numbers above can be trusted more than the first draft)
+
+A separate agent audited the code and was told not to compute any results. Its findings, all fixed before the real run (D6 in the pre-registration):
+1. The snapshot was anchored to the actual close, which moves earlier when an event happens, so the snapshot depended on the outcome. It now uses the scheduled close, and events where every market closes together keep the actual close.
+2. Kalshi and Polymarket gaps were pooled, which turned a venue difference into a fake grade effect. Gaps are now computed within each venue.
+3. Clusters were too fine. They are now calendar days, so election night counts as a single shock.
+4. The permutation test was too liberal; it now shuffles within venue × day.
+5. Kalshi volume treated NO-side buys at the YES price, which made the grade partly a price signal. It now counts the cash actually paid.
+6. Smaller issues: a tie-safe train/test split, a sampler bug, coverage CIs, one-sided books, and failed requests being marked as incomplete.
+
+## Live examples from the night
+
+| Market | Sources |
+|---|---|
+| BTC > $47,750 at 22:00 UTC Dec 14 | Kalshi 53%, Gemini 53%, Deribit options 53.8% |
+| Fed hike 25 bp, Jan 2027 | Kalshi 76%, Polymarket 78% |
+| 2028 winner, e.g. Ossoff | Kalshi 15–16¢, Polymarket 17.2–17.3¢ (crossed by 1.2¢, which is within fees) |
+
+## Bugs found and fixed during the night (beyond the review)
+- Kalshi candle 404s stopped the download partway; it now falls back to the other endpoint and skips the bad market.
+- The synthetic pipeline test had too little power to detect its planted effect, so it now plants a stronger one.
+- Report JSON contained `NaN`, which browsers reject, so the Evidence page would not have loaded. Reports are now written NaN-safe.
+- **`.gitignore` hid `bars/data/` (all the download code) and `frontend/public/data/` (all the site's JSON).** Both are now committed, and a fresh clone passes the tests.
+- Free (cost $0) attacks were missing from the attack chart because of the log axis. The fix was delegated to the frontend helper; check the Attack lab screenshot.
+
+## What to do next (ranked)
+
+1. **Get more independent days, not more markets.** Extend the window back to 2025 with Kalshi historical data and run the recorders continuously. By simple scaling (the smallest detectable effect shrinks with √days), detecting a 0.05 effect at today's mix needs on the order of (0.22/0.05)² × 51 ≈ 1,000 independent days, so the plan has to be long-running recording plus a design that relies less on one election night.
+2. **Pre-register grade v1 before looking at any more data:**
+   - quoted spread first;
+   - activity inputs capped so they can only lower a grade;
+   - final-hour share as an input;
+   - several horizons (1 h, 24 h, 7 d).
+3. **Lead the product with cross-venue consensus.** It is already useful and hard to fake: matching contracts across venues is the moat. Add more reviewed event rows (Senate 2028, CPI, payrolls).
+4. **Record order books going forward** (`scripts/record_cross_venue.py` already records Polymarket depth for the top candidates). Depth history can't be bought later.
+5. **Ship the MCP tool** (`claude mcp add error-bars -- python -m bars.mcp_server`). It is the fastest route to real users.
+
+## Things I could not do
+- CME FedWatch is blocked from this environment, so there is no FedWatch bar.
+- The Live box in the React site was tested against a mocked API. Run the two commands above to see it against the real backend.
+- The cross-venue recorder was still running when this report was written (until about 10:45). `reports/CROSS_VENUE.md` holds the latest summary.
