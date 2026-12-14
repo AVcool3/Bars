@@ -1,13 +1,14 @@
 /**
  * App shell: site header, tab navigation, and the current page.
  *
- * Routing is a plain URL hash (#/evidence, #/attacks, #/method), so the
+ * Routing is a plain URL hash (#/evidence, #/cross-venue, #/attacks, #/method), so the
  * site works from any static file server with no router library and no
  * server-side rewrites. To add a page: add an entry to PAGES below.
  */
 import { useEffect, useState } from 'react';
 import Home from './pages/Home.jsx';
 import Evidence from './pages/Evidence.jsx';
+import CrossVenue from './pages/CrossVenue.jsx';
 import AttackLab from './pages/AttackLab.jsx';
 import Method from './pages/Method.jsx';
 
@@ -15,6 +16,7 @@ import Method from './pages/Method.jsx';
 export const PAGES = [
   { path: '', label: 'Bars', Component: Home },
   { path: 'evidence', label: 'Evidence', Component: Evidence },
+  { path: 'cross-venue', label: 'Cross-venue', Component: CrossVenue },
   { path: 'attacks', label: 'Attack lab', Component: AttackLab },
   { path: 'method', label: 'Method', Component: Method },
 ];

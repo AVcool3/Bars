@@ -3,7 +3,7 @@ name = "bars"
 version = "0.1.0"
 description = "Error Bars: reliability grades and intervals for prediction-market prices"
 requires-python = ">=3.11"
-dependencies = ["numpy", "pandas", "scipy", "scikit-learn", "fastapi", "uvicorn", "httpx", "gymnasium", "pyarrow"]
+dependencies = ["numpy", "pandas", "scipy", "scikit-learn", "fastapi", "uvicorn", "httpx", "gymnasium", "pyarrow", "mcp>=2"]
 
 [project.optional-dependencies]
 dev = ["pytest", "hypothesis"]

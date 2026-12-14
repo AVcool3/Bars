@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
-      - run: pip install numpy pandas scipy scikit-learn fastapi uvicorn httpx pytest hypothesis gymnasium pyarrow
+      - run: pip install numpy pandas scipy scikit-learn fastapi uvicorn httpx pytest hypothesis gymnasium pyarrow "mcp>=2"
       - run: python -m pytest -q
   frontend:
     runs-on: ubuntu-latest
