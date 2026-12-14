@@ -1,0 +1,487 @@
+{
+  "plan": "docs/PREREGISTRATION.md, deviation D7",
+  "frozen_model": "models/grade_v0.json (unchanged; sha256 in reports/grade_v0.sha256)",
+  "overlap_dropped": 4,
+  "extension": {
+    "n": 1407,
+    "days": 265,
+    "venue_weights": {
+      "polymarket": 0.6169154228855721,
+      "kalshi": 0.38308457711442784
+    },
+    "grade_counts": {
+      "A": 304,
+      "B": 268,
+      "C": 402,
+      "D": 433
+    },
+    "by_venue_n": {
+      "kalshi": 539,
+      "polymarket": 868
+    },
+    "close_range": [
+      "2025-01-10",
+      "2026-04-01"
+    ],
+    "hypotheses": [
+      {
+        "id": "H1",
+        "title": "Grade-D markets end up further from the truth than grade-A (excess Brier, D \u2212 A)",
+        "estimate": -0.03233719132774264,
+        "ci": [
+          -0.0702525159661174,
+          0.0016443319378781503
+        ],
+        "passed": false,
+        "plain": "",
+        "mde": 0.05135489135999682
+      },
+      {
+        "id": "H1b",
+        "title": "Same check at the same displayed price (price-matched Brier gap, D \u2212 A)",
+        "estimate": -0.026000213458625642,
+        "ci": [
+          -0.0683894286831926,
+          0.008372035332879614
+        ],
+        "passed": false,
+        "plain": "",
+        "mde": 0.05482961715433729
+      },
+      {
+        "id": "H1c",
+        "title": "Grade-D prices are noisier (calibration slope A \u2212 D)",
+        "estimate": -0.32413884554162287,
+        "ci": [
+          -0.660423481572403,
+          0.03672987432949014
+        ],
+        "passed": false,
+        "plain": "",
+        "mde": 0.4979666827870666
+      },
+      {
+        "id": "H2",
+        "title": "The grade beats a volume-only check",
+        "estimate": 0.0008181803931662443,
+        "ci": [
+          -0.020897508069578664,
+          0.02304531229541261
+        ],
+        "passed": false,
+        "plain": "",
+        "mde": 0.03138772883213662
+      }
+    ],
+    "by_grade": [
+      {
+        "grade": "A",
+        "n": 304,
+        "events": 124,
+        "mean_excess_brier": 0.025895442293007997,
+        "ci": [
+          -0.0060682690295898335,
+          0.0634399296013239
+        ],
+        "brier": 0.17429926834979348,
+        "calibration_slope": 0.7886889994483455,
+        "median_dollar_volume": 91286.12186701217
+      },
+      {
+        "grade": "B",
+        "n": 268,
+        "events": 117,
+        "mean_excess_brier": 0.0014633605580828915,
+        "ci": [
+          -0.02113913987727377,
+          0.023683323704760652
+        ],
+        "brier": 0.14996636479975037,
+        "calibration_slope": 0.9900918542067508,
+        "median_dollar_volume": 9666.7936165334
+      },
+      {
+        "grade": "C",
+        "n": 402,
+        "events": 153,
+        "mean_excess_brier": -0.0008609100455011625,
+        "ci": [
+          -0.02109155622785079,
+          0.021309723686823562
+        ],
+        "brier": 0.15086314317874197,
+        "calibration_slope": 0.945955458643868,
+        "median_dollar_volume": 2359.4405715243565
+      },
+      {
+        "grade": "D",
+        "n": 433,
+        "events": 177,
+        "mean_excess_brier": -0.009902708165871198,
+        "ci": [
+          -0.02675237869651664,
+          0.007650641085473689
+        ],
+        "brier": 0.147753634179651,
+        "calibration_slope": 1.0773748940259331,
+        "median_dollar_volume": 456.2231930075648
+      }
+    ],
+    "by_venue": [
+      {
+        "venue": "kalshi",
+        "n": 539,
+        "days": 149,
+        "estimate": -0.05101528273809525,
+        "ci": [
+          -0.11359557985914827,
+          0.002705531609162827
+        ]
+      },
+      {
+        "venue": "polymarket",
+        "n": 868,
+        "days": 212,
+        "estimate": -0.02073869908099142,
+        "ci": [
+          -0.06510010222074754,
+          0.023094965397554543
+        ]
+      }
+    ],
+    "coverage": [
+      {
+        "grade": "A",
+        "coverage": 0.881578947368421,
+        "half_width": 0.649,
+        "n": 304
+      },
+      {
+        "grade": "B",
+        "coverage": 0.9291044776119403,
+        "half_width": 0.49999999999999994,
+        "n": 268
+      },
+      {
+        "grade": "C",
+        "coverage": 0.9626865671641791,
+        "half_width": 0.5,
+        "n": 402
+      },
+      {
+        "grade": "D",
+        "coverage": 0.9353348729792148,
+        "half_width": 0.46699999999999997,
+        "n": 433
+      }
+    ]
+  },
+  "original_test": {
+    "n": 485,
+    "days": 51,
+    "venue_weights": {
+      "polymarket": 0.5773195876288659,
+      "kalshi": 0.422680412371134
+    },
+    "grade_counts": {
+      "A": 83,
+      "B": 93,
+      "C": 124,
+      "D": 185
+    },
+    "by_venue_n": {
+      "kalshi": 205,
+      "polymarket": 280
+    },
+    "close_range": [
+      "2026-10-03",
+      "2026-12-10"
+    ],
+    "hypotheses": [
+      {
+        "id": "H1",
+        "title": "Grade-D markets end up further from the truth than grade-A (excess Brier, D \u2212 A)",
+        "estimate": 0.03487823302259319,
+        "ci": [
+          -0.23144169032624198,
+          0.07867323867268837
+        ],
+        "passed": false,
+        "plain": "",
+        "mde": 0.2215106635706645
+      },
+      {
+        "id": "H1b",
+        "title": "Same check at the same displayed price (price-matched Brier gap, D \u2212 A)",
+        "estimate": 0.022761370872946732,
+        "ci": [
+          -0.054244320665664154,
+          0.13769796608709256
+        ],
+        "passed": false,
+        "plain": "",
+        "mde": 0.1371016333948262
+      },
+      {
+        "id": "H1c",
+        "title": "Grade-D prices are noisier (calibration slope A \u2212 D)",
+        "estimate": 0.748899729521239,
+        "ci": [
+          -1.7580832531364217,
+          34.84485376603887
+        ],
+        "passed": false,
+        "plain": "",
+        "mde": 26.14495501369663
+      },
+      {
+        "id": "H2",
+        "title": "The grade beats a volume-only check",
+        "estimate": 0.01458232202989608,
+        "ci": [
+          -0.06423254666662798,
+          0.12201318294901306
+        ],
+        "passed": false,
+        "plain": "",
+        "mde": 0.13303266401117217
+      }
+    ],
+    "by_grade": [
+      {
+        "grade": "A",
+        "n": 83,
+        "events": 14,
+        "mean_excess_brier": -0.0486236048386923,
+        "ci": [
+          -0.06830219034627175,
+          0.01829563265545171
+        ],
+        "brier": 0.10857296471077435,
+        "calibration_slope": 1.7858278888521395,
+        "median_dollar_volume": 153917.7840620931
+      },
+      {
+        "grade": "B",
+        "n": 93,
+        "events": 30,
+        "mean_excess_brier": -0.027963189000278166,
+        "ci": [
+          -0.05217859565650212,
+          8.519701656157998e-05
+        ],
+        "brier": 0.1273642418960975,
+        "calibration_slope": 1.3667896851161396,
+        "median_dollar_volume": 9685.309797036027
+      },
+      {
+        "grade": "C",
+        "n": 124,
+        "events": 31,
+        "mean_excess_brier": 0.015007200291574818,
+        "ci": [
+          -0.020058593400641284,
+          0.11032759038666287
+        ],
+        "brier": 0.17033163216111,
+        "calibration_slope": 0.8951041061638718,
+        "median_dollar_volume": 2867.1067394946485
+      },
+      {
+        "grade": "D",
+        "n": 185,
+        "events": 26,
+        "mean_excess_brier": -0.006111068174072461,
+        "ci": [
+          -0.05471279900253302,
+          0.01628734979970297
+        ],
+        "brier": 0.1330993153575584,
+        "calibration_slope": 0.9885624896261814,
+        "median_dollar_volume": 361.9841
+      }
+    ],
+    "by_venue": [
+      {
+        "venue": "kalshi",
+        "n": 205,
+        "days": 41,
+        "estimate": 0.06657834259259258,
+        "ci": [
+          -0.014945974792879497,
+          0.12270675085502504
+        ]
+      },
+      {
+        "venue": "polymarket",
+        "n": 280,
+        "days": 21,
+        "estimate": 0.01166922423027221,
+        "ci": [
+          -0.43936798777783126,
+          0.05873884874832103
+        ]
+      }
+    ]
+  },
+  "pooled": {
+    "n": 1892,
+    "days": 316,
+    "venue_weights": {
+      "polymarket": 0.6067653276955602,
+      "kalshi": 0.39323467230443976
+    },
+    "grade_counts": {
+      "A": 387,
+      "B": 361,
+      "C": 526,
+      "D": 618
+    },
+    "by_venue_n": {
+      "kalshi": 744,
+      "polymarket": 1148
+    },
+    "close_range": [
+      "2025-01-10",
+      "2026-12-10"
+    ],
+    "hypotheses": [
+      {
+        "id": "H1",
+        "title": "Grade-D markets end up further from the truth than grade-A (excess Brier, D \u2212 A)",
+        "estimate": -0.017847642849153113,
+        "ci": [
+          -0.059083220111025805,
+          0.01446866375299088
+        ],
+        "passed": false,
+        "plain": "",
+        "mde": 0.05253705990286906
+      },
+      {
+        "id": "H1b",
+        "title": "Same check at the same displayed price (price-matched Brier gap, D \u2212 A)",
+        "estimate": -0.013905510037634905,
+        "ci": [
+          -0.05842763464729279,
+          0.01869575784899947
+        ],
+        "passed": false,
+        "plain": "",
+        "mde": 0.05508813749735161
+      },
+      {
+        "id": "H1c",
+        "title": "Grade-D prices are noisier (calibration slope A \u2212 D)",
+        "estimate": -0.1578009862051039,
+        "ci": [
+          -0.5946841481813845,
+          0.16976013947816057
+        ],
+        "passed": false,
+        "plain": "",
+        "mde": 0.5460316340425322
+      },
+      {
+        "id": "H2",
+        "title": "The grade beats a volume-only check",
+        "estimate": 0.0031546299784548683,
+        "ci": [
+          -0.016178748590288502,
+          0.02073208099342001
+        ],
+        "passed": false,
+        "plain": "",
+        "mde": 0.02636487827407751
+      }
+    ],
+    "by_grade": [
+      {
+        "grade": "A",
+        "n": 387,
+        "events": 138,
+        "mean_excess_brier": 0.009913321073547726,
+        "ci": [
+          -0.021441256511365518,
+          0.0443901176692231
+        ],
+        "brier": 0.16020292932643795,
+        "calibration_slope": 0.9099786898699916,
+        "median_dollar_volume": 97491.23381384759
+      },
+      {
+        "grade": "B",
+        "n": 361,
+        "events": 147,
+        "mean_excess_brier": -0.006117440297672174,
+        "ci": [
+          -0.02518882130225939,
+          0.014830056648953953
+        ],
+        "brier": 0.14414365723731348,
+        "calibration_slope": 1.0626231066194152,
+        "median_dollar_volume": 9680.7172330668
+      },
+      {
+        "grade": "C",
+        "n": 526,
+        "events": 184,
+        "mean_excess_brier": 0.0028798612126688427,
+        "ci": [
+          -0.015453552189997872,
+          0.024130986413936416
+        ],
+        "brier": 0.15545267290082113,
+        "calibration_slope": 0.9336788191489669,
+        "median_dollar_volume": 2433.67034100857
+      },
+      {
+        "grade": "D",
+        "n": 618,
+        "events": 203,
+        "mean_excess_brier": -0.008767670304248597,
+        "ci": [
+          -0.024493517689739133,
+          0.003588526569429632
+        ],
+        "brier": 0.14336682352902458,
+        "calibration_slope": 1.049308963509156,
+        "median_dollar_volume": 427.12009649509116
+      }
+    ],
+    "by_venue": [
+      {
+        "venue": "kalshi",
+        "n": 744,
+        "days": 190,
+        "estimate": -0.021892056306306314,
+        "ci": [
+          -0.07993067868014385,
+          0.028525827191580595
+        ]
+      },
+      {
+        "venue": "polymarket",
+        "n": 1148,
+        "days": 233,
+        "estimate": -0.015226524720126993,
+        "ci": [
+          -0.06440093078874964,
+          0.02059423438608504
+        ]
+      }
+    ]
+  },
+  "primary": {
+    "test": "Pooled H1 (D \u2212 A excess Brier)",
+    "estimate": -0.017847642849153113,
+    "ci": [
+      -0.059083220111025805,
+      0.01446866375299088
+    ],
+    "mde": 0.05253705990286906,
+    "passed": false
+  },
+  "primary_passed": false,
+  "model_sha256": "d3c3c632f5e0987e3fc5afcecc93b84b9250e209a5f25fbcb39efdbcb087073b"
+}

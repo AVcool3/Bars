@@ -125,3 +125,9 @@ exploratory: flags were designed after the plan was registered; too few flagged 
 | B | 44 | -0.0508 | -0.0825 to -0.0172 | 1.70 |
 | C | 82 | -0.0273 | -0.0802 to +0.0060 | 1.20 |
 | D | 79 | +0.0010 | -0.0702 to +0.0415 | 0.84 |
+
+<!-- D7 extension section -->
+## Third check: 2025 history extension (D7, frozen grade)
+
+Pooled H1 over 1892 markets on 316 independent days: -0.0178 (95% CI -0.0591 to +0.0145), smallest detectable effect 0.053: **fail**. Full report: `reports/EXTENSION2025.md`.
+<!-- D7 extension section -->

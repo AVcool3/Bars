@@ -3,7 +3,27 @@
 Branch `claude/magical-cori-82vv53` on AVcool3/Bars. Nothing was pushed to `main`.
 Times are UTC.
 
-## The short version
+## Update (afternoon, 2026-12-14): 2025 history extension (D7)
+
+The overnight test failed mostly for lack of independent days (51). So I extended the history back to Jan 2025 – Mar 2026 (politics + macro only), applied the **frozen** grade unchanged, and pooled it with the original test set. The plan was written and pushed before any 2025 data was downloaded (`docs/PREREGISTRATION.md`, D7).
+
+| Set | Markets | Independent days |
+|---|---|---|
+| 2025 extension | 1,407 | 265 |
+| Original Phase 0 test | 485 | 51 |
+| **Pooled** | **1,892** | **316** |
+
+**Pre-registered result (pooled H1, D − A excess Brier): fail.** Estimate −0.018, 95% CI −0.059 to +0.014. The smallest detectable effect dropped from 0.22 to **0.053**, so this time the test had real power. H1b, H1c and H2 also fail; on its own, the 2025 data points the *wrong* way (grade-D markets slightly more accurate than grade-A, CI −0.070 to +0.002).
+
+**What this means:** "not enough data" no longer explains the null. The v0 liquidity grade, measured one day before close, does **not** tell you which prices are wrong. The CI rules out grade-D markets being worse than grade-A by more than about 0.015 excess Brier. The 90% move intervals still roughly hold in 2025 (88–96% by grade), so the *size* of the bars is fine; the *grade letter* is what fails.
+
+**Exploratory (not pre-registered, leads only), `reports/EXTENSION2025_EXPLORATORY.md`:** the overnight lead that the Kalshi quoted spread tracks error (+0.22) **reversed** in 2025 (−0.14). The tightest-spread quarter of markets was the *least* accurate (+0.056 excess Brier, CI +0.001 to +0.114). One possible reading: money and tight quotes flow to the markets that are genuinely contested or news-heavy, so liquidity follows uncertainty instead of fixing it. That is a hypothesis to pre-register, not a finding.
+
+Also added since the morning: auto-start scripts that keep the recorder running on your own Mac, Windows or Linux machine (`scripts/autostart/README.md`), and a cloud recorder that has been running again since 17:30.
+
+Full report: `reports/EXTENSION2025.md`. The Evidence page now has a "2025 history extension" section.
+
+## The short version (from the overnight run; see the update above for the 2025 result)
 
 1. **Everything for the product exists and is tested.** That covers the API (`/v1/reliability`), an MCP tool so AI agents can check odds before using them, the React site (badge, evidence, cross-venue, attack lab), multi-source bars (Kalshi, Polymarket, Gemini and Deribit options) and 96 offline Python tests (all passing on a fresh clone of the branch) plus 79 frontend tests in 8 files (all passing; build clean).
 2. **The pre-registered backtest did NOT confirm that the v0 grade predicts accuracy.** The direction was right on 2026 data, but nothing was significant. The smallest effect the test could detect (0.22) is about 5× larger than any plausible effect, because 485 test markets fall into only **51 independent days**. Election night alone dominates. Read it as "not enough independent data yet", not "proven useless". The 2024 election check, using the grade frozen from 2026, is also null and points slightly the other way.
@@ -101,7 +121,7 @@ A separate agent audited the code and was told not to compute any results. Its f
 
 ## What to do next (ranked)
 
-1. **Get more independent days, not more markets.** Extend the window back to 2025 with Kalshi historical data and run the recorders continuously. By simple scaling (the smallest detectable effect shrinks with √days), detecting a 0.05 effect at today's mix needs on the order of (0.22/0.05)² × 51 ≈ 1,000 independent days, so the plan has to be long-running recording plus a design that relies less on one election night.
+1. ~~Get more independent days.~~ **Done (D7, afternoon):** 316 pooled days brought the smallest detectable effect to 0.053, and the grade still failed. The next step is a different grade, not more data for v0. Updated ranking after D7: lead with cross-venue consensus (3) and the error-bar *widths* (which hold up), and treat the grade letter as unproven.
 2. **Pre-register grade v1 before looking at any more data:**
    - quoted spread first;
    - activity inputs capped so they can only lower a grade;

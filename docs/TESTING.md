@@ -50,6 +50,17 @@ deviation (D1, D2, ...). Each hypothesis reports:
   "not enough data yet", not "the grade doesn't work"
 * a permutation test (grades shuffled within venue) as a second, assumption-light check
 
+### Third test of the frozen grade: 2025 history extension (D7)
+
+`scripts/run_extension2025.py` refuses to run unless `models/grade_v0.json` matches the
+fingerprint in `reports/grade_v0.sha256`, so nothing can be refit by accident. It pools the
+2025 markets with the original test set and reports H1/H1b/H1c/H2 (pooled, 2025 alone and
+original) plus 90% interval coverage. `tests/test_extension.py` checks that the frozen grade
+reproduces the original H1 exactly, that overlapping markets are dropped, that only politics and
+macro are used, and that a planted effect is detected. Result: `reports/EXTENSION2025.md` (fail,
+with enough power this time: MDE 0.053). `scripts/explore_extension2025.py` is the exploratory
+follow-up and is labelled as such.
+
 ## What is NOT tested yet (known gaps)
 
 * Live order-book depth features: history of books does not exist publicly; the recorders build it going forward.

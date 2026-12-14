@@ -59,3 +59,9 @@ compaction. Newest entries at the bottom of each section.
 ## Final (10:50 UTC)
 - Cross-venue recorder stopped after its 06:18 snapshot (cloud container paused while the session was idle), not at 10:45 as planned. Final summary: 6 snapshots over 1.2 h, 108 pairs; mean gap 0.41 pts; crossed 52.9%; crossed >2¢ 0.9%.
 - Final checks: 96 Python tests passed (1 network test deselected); 79 frontend tests passed; build clean; screenshots regenerated.
+
+## Afternoon: 2025 history extension (D7)
+- 17:36 D7 written into docs/PREREGISTRATION.md and pushed before any 2025 data was downloaded. Window 2025-01-01→2026-04-01, politics + macro, frozen grade, pooled H1 is the decision.
+- 17:40–18:47 Downloads (no failures): Kalshi 2,984 markets (main focus sample + politics sampler), Polymarket 2,909. Schedules fetched for all.
+- 18:53 `scripts/run_extension2025.py` (grade fingerprint checked first): 1,407 new markets over 265 days, 4 dropped as overlap. **Pooled H1 −0.018, CI −0.059 to +0.014, MDE 0.053: fail.** H1b/H1c/H2 fail. 2025 alone points the wrong way.
+- 18:54 Exploratory follow-up (`scripts/explore_extension2025.py`, not pre-registered): quoted-spread lead reversed; tightest-spread quartile was the least accurate.

@@ -1,0 +1,128 @@
+{
+  "status": "exploratory",
+  "not_preregistered": true,
+  "n": 1407,
+  "days": 265,
+  "by_grade": {
+    "A": {
+      "n": 304,
+      "days": 124,
+      "mean_excess_brier": 0.025895442293007997,
+      "ci": [
+        -0.0066692884856179545,
+        0.060806246084332966
+      ]
+    },
+    "B": {
+      "n": 268,
+      "days": 117,
+      "mean_excess_brier": 0.0014633605580828915,
+      "ci": [
+        -0.021951275575759058,
+        0.02519654344042737
+      ]
+    },
+    "C": {
+      "n": 402,
+      "days": 153,
+      "mean_excess_brier": -0.0008609100455011625,
+      "ci": [
+        -0.020843917406860573,
+        0.020261622957730544
+      ]
+    },
+    "D": {
+      "n": 433,
+      "days": 177,
+      "mean_excess_brier": -0.009902708165871198,
+      "ci": [
+        -0.02715818138863868,
+        0.007229502573212535
+      ]
+    }
+  },
+  "feature_correlations": {
+    "log_dollar_volume": {
+      "spearman_with_excess_brier": 0.060081787867773774,
+      "n": 1407
+    },
+    "log_trades": {
+      "spearman_with_excess_brier": 0.036676680752806896,
+      "n": 1407
+    },
+    "log_staleness": {
+      "spearman_with_excess_brier": -8.749267227950124e-05,
+      "n": 1407
+    },
+    "log_amihud": {
+      "spearman_with_excess_brier": 0.014214321243690375,
+      "n": 1404
+    },
+    "roll_spread": {
+      "spearman_with_excess_brier": -0.05581664654912643,
+      "n": 1407
+    },
+    "quoted_spread": {
+      "spearman_with_excess_brier": -0.13724519446786074,
+      "n": 503
+    },
+    "concentration": {
+      "spearman_with_excess_brier": -0.07441082877495359,
+      "n": 1407
+    },
+    "washlike_share": {
+      "spearman_with_excess_brier": 0.01291844375577487,
+      "n": 868
+    },
+    "thin_hours_share": {
+      "spearman_with_excess_brier": 0.01651434938953539,
+      "n": 1407
+    },
+    "volatility": {
+      "spearman_with_excess_brier": 0.021091432514512936,
+      "n": 1398
+    },
+    "dist_from_half": {
+      "spearman_with_excess_brier": 0.06031199987152189,
+      "n": 1407
+    }
+  },
+  "by_quoted_spread_quartile": {
+    "Q1 tightest": {
+      "n": 126,
+      "days": 56,
+      "mean_excess_brier": 0.05603366666666667,
+      "ci": [
+        0.0006786235281690184,
+        0.11436228678223186
+      ]
+    },
+    "Q2": {
+      "n": 126,
+      "days": 58,
+      "mean_excess_brier": 0.005258174603174611,
+      "ci": [
+        -0.029164409474854127,
+        0.0463125763157894
+      ]
+    },
+    "Q3": {
+      "n": 125,
+      "days": 68,
+      "mean_excess_brier": -0.019506863999999992,
+      "ci": [
+        -0.042551456491228073,
+        0.00822166104146577
+      ]
+    },
+    "Q4 widest": {
+      "n": 126,
+      "days": 66,
+      "mean_excess_brier": -0.010242857142857139,
+      "ci": [
+        -0.03733417878560719,
+        0.015720871899495316
+      ]
+    }
+  }
+}
