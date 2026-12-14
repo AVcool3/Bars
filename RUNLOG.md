@@ -33,3 +33,7 @@ compaction. Newest entries at the bottom of each section.
 
 ## Status / blockers
 - (filled in as the run goes)
+- 05:15 USER: prioritise politics/elections, then economic/macro. Logged as pre-registration deviation D1 (before any results). Samplers changed accordingly; 2024 election added as a second out-of-sample check.
+- 05:15 Kalshi historical candles use `close`/`volume`, live ones `close_dollars`/`volume_fp` — parser accepts both.
+- 05:15 Polymarket Gamma pages are 100 rows max; v2 trades ignore time filters and return newest first, so we page back and stop past the window.
+- 05:20 Full downloads started in background: logs in data/logs/{kalshi,polymarket}.log (resumable: re-run the same scripts).

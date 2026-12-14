@@ -104,4 +104,19 @@ which features carry signal before building more product.
 
 ## Deviations
 
-(None yet. Any change after data is seen goes here with date and reason.)
+**D1 — 2026-12-14 ~05:15 UTC, before any full download had finished or any
+result was computed. Topic priority (user direction).**
+* Sampling now favours **politics/elections** (first) and **economic/macro**
+  (second). Kalshi: Politics + Elections + Economics + Financials get up to 20
+  series × 30 markets each; other categories 3 × 10. Polymarket: tag groups
+  politics (tags 2, 144, 102289) and macro (100328, 159, 702, 100201, 370),
+  400 markets per volume band each; an untagged "other" group, 120 per band.
+* **H1–H4 are now evaluated on the politics + macro markets** (the "focus"
+  set). The "other" group is reported separately as a comparison, not used for
+  the pass/fail decision.
+* **Added: a second out-of-sample check on the 2024 US election.** The grade
+  frozen from the 2026 training period is applied, unchanged, to the largest
+  2024 election contracts on both venues (presidential, swing states, Senate).
+  Reported as a secondary result and as case studies.
+* Polymarket listing is capped at 1,500 markets per tag and volume band
+  (Gamma's paging), sampled at random from what was listed.
