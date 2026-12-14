@@ -73,3 +73,23 @@ def panel(n_markets: int = 400, seed: int = 0, venue: str = "polymarket",
                      "p_true": p_true, "depth": depth, "y": int(rng.random() < p_true),
                      "close_time": T0 + 8 * 86400, "s": T0 + 7 * 86400})
     return pd.DataFrame(rows), tapes
+
+
+def phase0_dataset(n_markets: int = 2500, seed: int = 3, noise_scale: float = 1.6) -> pd.DataFrame:
+    """A synthetic panel turned into exactly the table ``phase0.evaluate`` expects.
+
+    Used by the pipeline test and the API test, so both train on the same thing.
+    Close times are spread out so the time-ordered train/test split has work to do.
+    """
+    from ..features import price_at, snapshot_features   # local import: avoids a cycle
+    meta, tapes = panel(n_markets, seed=seed, noise_scale=noise_scale)
+    rng = np.random.default_rng(seed)
+    rows = []
+    for r in meta.to_dict("records"):
+        t = tapes[r["ticker"]]
+        f = snapshot_features(t, r["s"], r["venue"])
+        rows.append({"venue": r["venue"], "ticker": r["ticker"],
+                     "category": rng.choice(["politics", "macro"]),
+                     "cluster": r["event"], "close": r["close_time"] + rng.uniform(0, 1e6), "s": r["s"],
+                     "y": r["y"], "price_next": price_at(t, r["close_time"]), "mid": np.nan, **f})
+    return pd.DataFrame(rows)

@@ -121,7 +121,8 @@ def cem(env_kwargs: dict, kind: str = "table", iters: int = 15, pop: int = 32, n
         mean, sd = np.zeros((N_ACT, N_OBS + 1)), np.ones((N_ACT, N_OBS + 1))
     n_elite = max(2, int(round(pop * elite_frac)))
     history = []
-    ctx = mp.get_context("fork")
+    # "spawn" = fresh worker processes (safe even if the parent has threads running).
+    ctx = mp.get_context("spawn")
     with ProcessPoolExecutor(max_workers=workers, mp_context=ctx, initializer=_init,
                              initargs=(env_kwargs,)) as ex:
         for it in range(iters):

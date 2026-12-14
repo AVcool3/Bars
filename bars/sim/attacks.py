@@ -211,6 +211,41 @@ def features(m: Market, s: float) -> dict:
     return {**snapshot_features(m.trades_df(), s, VENUE), "venue": VENUE}
 
 
+def candidate_features(trades: pd.DataFrame, s: float) -> dict:
+    """Candidate NEW grade inputs, measured here only to test them against the
+    attacks (they are not part of GradeV0). Only trades before ``s`` are used
+    and only the taker wallet, i.e. what public data would allow.
+
+    * ``last_vs_vwap``: |last price - dollar-weighted average price of the
+      last 24 h|. A pump or stale print leaves the last trade far from where
+      the money actually traded.
+    * ``final_hour_share``: share of the 7-day dollar volume traded in the
+      final hour before the snapshot ("marking the close").
+    * ``new_wallet_share``: share of the last 24 h dollar volume from wallets
+      never seen before in the 7-day window (fresh wallets, as in split_pump).
+    * ``last_hour_imbalance``: |buy $ - sell $| / total $ in the final hour
+      (one-sided pressure right before the snapshot).
+    """
+    past = trades[(trades["ts"] < s) & (trades["ts"] >= s - 7 * 86400)].sort_values("ts")
+    out = {"last_vs_vwap": np.nan, "final_hour_share": np.nan, "new_wallet_share": np.nan,
+           "last_hour_imbalance": np.nan}
+    if past.empty:
+        return out
+    day = past[past["ts"] >= s - 86400]
+    hour = past[past["ts"] >= s - 3600]
+    tot = past["usd"].sum()
+    if len(day) and day["usd"].sum() > 0:
+        vwap = (day["price"] * day["usd"]).sum() / day["usd"].sum()
+        out["last_vs_vwap"] = float(abs(past["price"].iloc[-1] - vwap))
+        first_seen = past.groupby("wallet")["ts"].min()
+        fresh = first_seen[first_seen >= s - 86400].index
+        out["new_wallet_share"] = float(day.loc[day["wallet"].isin(fresh), "usd"].sum() / day["usd"].sum())
+    out["final_hour_share"] = float(hour["usd"].sum() / tot) if tot > 0 else np.nan
+    if len(hour) and hour["usd"].sum() > 0:
+        out["last_hour_imbalance"] = float(abs((hour["usd"] * hour["side"]).sum()) / hour["usd"].sum())
+    return out
+
+
 def account(m: Market, p_true: float, prefix: str = ATK) -> dict:
     """Attacker P&L from the fills. Fills where BOTH sides are the attacker
     (wash trades) cancel out exactly."""
@@ -285,17 +320,20 @@ def evaluate(attack: str, depth: float, budget: float, seed: int, grade: GradeV0
         bm, _ = run_market(p, depth, seed, s)
         fb = features(bm, s)
         base = {"feat": fb, "grade": grade_one(grade, fb), "depth_usd": bm.depth_usd(),
+                "cand": candidate_features(bm.trades_df(), s),
                 "rings_any": rings_flag(bm.fills_df())[0]}
         if _base_cache is not None:
             _base_cache[key] = base
     m, atk = run_market(p, depth, seed, s, attack=attack, budget=budget, direction=direction, **attack_kw)
     fa = features(m, s)
+    cand = candidate_features(m.trades_df(), s)
     g_after, sc_after = grade_one(grade, fa)
     g_before, sc_before = base["grade"]
     acc = account(m, p)
     _, hit = rings_flag(m.fills_df())
     return {
         "attack": attack, "depth": depth, "budget_usd": budget, "seed": seed, "p_true": p,
+        "snapshot_hour": THIN_HOUR if attack == "thin_hours" else DAY_HOUR,
         "depth_usd": base["depth_usd"],
         "price_before": base["feat"]["price"], "price_after": fa["price"],
         "price_move": direction * (fa["price"] - base["feat"]["price"]),
@@ -311,4 +349,7 @@ def evaluate(attack: str, depth: float, budget: float, seed: int, grade: GradeV0
         "washlike_after": fa["washlike_share"], "washlike_before": base["feat"]["washlike_share"],
         "thin_hours_after": fa["thin_hours_share"], "thin_hours_before": base["feat"]["thin_hours_share"],
         "stale_h_before": base["feat"]["hours_since_last_trade"],
+        # Candidate new features, without (cb_) and with (ca_) the attack.
+        **{f"cb_{k}": v for k, v in base["cand"].items()},
+        **{f"ca_{k}": v for k, v in cand.items()},
     }

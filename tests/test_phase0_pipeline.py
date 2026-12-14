@@ -11,24 +11,13 @@ import pandas as pd
 import pytest
 
 from bars import phase0
-from bars.features import price_at, snapshot_features
-from bars.sim.synthetic import panel
+from bars.sim.synthetic import phase0_dataset
 
 
 @pytest.fixture(scope="module")
 def synthetic_dataset():
     # noise_scale=1.6: a strong planted effect, so this tests the plumbing, not statistical luck.
-    meta, tapes = panel(2500, seed=3, noise_scale=1.6)
-    rng = np.random.default_rng(3)
-    rows = []
-    for r in meta.to_dict("records"):
-        t = tapes[r["ticker"]]
-        f = snapshot_features(t, r["s"], r["venue"])
-        rows.append({"venue": r["venue"], "ticker": r["ticker"],
-                     "category": rng.choice(["politics", "macro"]),
-                     "cluster": r["event"], "close": r["close_time"] + rng.uniform(0, 1e6), "s": r["s"],
-                     "y": r["y"], "price_next": price_at(t, r["close_time"]), "mid": np.nan, **f})
-    return pd.DataFrame(rows)
+    return phase0_dataset(2500, seed=3, noise_scale=1.6)
 
 
 def test_pipeline_finds_the_planted_effect_and_writes_the_contract(synthetic_dataset, tmp_path):
