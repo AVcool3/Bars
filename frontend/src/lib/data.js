@@ -28,6 +28,12 @@ export const FILES = {
   examples: 'examples.json',
   phase0: 'phase0_results.json',
   attacks: 'attacks.json',
+  // Cross-venue page: Kalshi vs Polymarket on the same questions
+  // (written by scripts/record_cross_venue.py --summarize).
+  crossVenue: 'cross_venue.json',
+  // Optional second check on the Evidence page (scripts/run_election2024.py).
+  // Often absent; the page then simply leaves that section out.
+  election2024: 'election2024.json',
 };
 
 /**

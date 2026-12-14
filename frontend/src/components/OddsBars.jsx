@@ -19,7 +19,11 @@
  *   - a single source is fine (no consensus row needed, disagreement says "single source");
  *   - a missing interval draws only the dot and says "no interval";
  *   - prices / intervals at or beyond 0 and 1 are clamped onto the axis;
- *   - long titles wrap instead of overflowing.
+ *   - long titles wrap instead of overflowing;
+ *   - null grade / interval_90 / consensus / disagreement / score / price, a
+ *     source with no interval or grade, and an unparseable as_of all render
+ *     as "n/a", "–" or nothing, never "NaN" and never a crash (the live API
+ *     can send any of these).
  *
  * Drawing: every row's track is a tiny SVG that uses PERCENT coordinates
  * (x="62%"), so the axis stretches to any card width without a resize
@@ -68,7 +72,8 @@ export default function OddsBars({ market: rel, showExampleTag = false }) {
   if (!rel || typeof rel !== 'object') return null;
 
   const m = rel.market ?? {};
-  const sources = Array.isArray(rel.sources) ? rel.sources : [];
+  // drop null / non-object entries so one bad source cannot break the card
+  const sources = Array.isArray(rel.sources) ? rel.sources.filter((s) => s && typeof s === 'object') : [];
   const headlineIv = safeInterval(rel.interval_90);
   const move24 = safeInterval(rel.move_interval_24h);
 
@@ -130,7 +135,8 @@ export default function OddsBars({ market: rel, showExampleTag = false }) {
           <ul className="odds-warnings" aria-label="Warnings">
             {rel.warnings.map((w, i) => (
               <li key={i}>
-                <WarnIcon /> {w}
+                {/* String(): a non-text warning must not crash React */}
+                <WarnIcon /> {String(w)}
               </li>
             ))}
           </ul>
@@ -149,9 +155,10 @@ export default function OddsBars({ market: rel, showExampleTag = false }) {
 function SourceRow({ source: s }) {
   const iv = safeInterval(s.interval);
   const kind = KIND_LABEL[s.kind] ?? s.kind;
+  const name = s.name ?? 'Unnamed source';
   // Everything a screen reader (or hover tooltip) needs, in one sentence.
   const description = [
-    `${s.name}: ${pct(s.price)}`,
+    `${name}: ${pct(s.price)}`,
     iv ? `90% interval ${rangeText(iv)}` : 'no interval reported',
     isGrade(s.grade) ? `grade ${s.grade}` : 'not graded',
     isNum(s.weight) ? `weight in consensus ${Math.round(s.weight * 100)}%` : null,
@@ -162,7 +169,7 @@ function SourceRow({ source: s }) {
   return (
     <div className="odds-row" role="listitem" data-testid="source-row">
       <div className="odds-label">
-        <span className="odds-name">{s.name}</span>
+        <span className="odds-name">{name}</span>
         <span className="odds-note">
           {kind && <span className="odds-kind">{kind}</span>}
           {s.note && <span>{s.note}</span>}
@@ -323,9 +330,19 @@ function FeatureDetails({ features, score, asOf }) {
           </div>
         )}
       </dl>
-      {asOf && <p className="muted small">As of {new Date(asOf).toISOString().slice(0, 16).replace('T', ' ')} UTC</p>}
+      {asOfText(asOf) && <p className="muted small">As of {asOfText(asOf)} UTC</p>}
     </details>
   );
+}
+
+/**
+ * "2026-12-14T09:00:00Z" -> "2026-12-14 09:00", or '' when missing/unparseable.
+ * (A bad date would otherwise make toISOString() throw and blank the page.)
+ */
+function asOfText(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 16).replace('T', ' ');
 }
 
 /* ------------------------------------------------------------------------ */

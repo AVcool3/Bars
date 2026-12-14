@@ -1,14 +1,20 @@
 /**
- * Home ("Bars"): a one-paragraph explanation, then a grid of example markets,
- * each drawn with <OddsBars>.
+ * Home ("Bars"): a one-paragraph explanation, the "Live" lookup box, then a
+ * grid of example markets, each drawn with <OddsBars>.
  *
  * Data: public/data/examples.json  ->  { example: true, markets: [RELIABILITY, ...] }
  * To show real markets, replace that file with the same shape (or point
  * VITE_DATA_BASE at the API, see src/lib/data.js). When `example` is not
  * true the "example data" tags disappear.
+ *
+ * The Live box (src/components/LiveBox.jsx) is separate: it asks the running
+ * API for one market chosen in a form, and only works when VITE_API_URL is
+ * set (otherwise it shows a one-line how-to). Delete <LiveBox /> below to
+ * remove it.
  */
 import OddsBars, { OddsBadge } from '../components/OddsBars.jsx';
 import LoadState from '../components/LoadState.jsx';
+import LiveBox from '../components/LiveBox.jsx';
 import ExampleTag, { isExampleData } from '../components/ExampleTag.jsx';
 import { FILES, useJson } from '../lib/data.js';
 
@@ -37,6 +43,8 @@ export default function Home() {
           </>
         )}
       </p>
+
+      <LiveBox />
 
       <div className="section-head">
         <h2>Example markets</h2>

@@ -83,6 +83,19 @@ export function rangeText(iv) {
   return `${points(s[0])}–${points(s[1])}%`;
 }
 
+/**
+ * A probability GAP as percentage points, with enough decimals for small
+ * gaps: 0.0038 -> "0.38 pts", 0.027 -> "2.7 pts", 0.31 -> "31 pts".
+ * Used on the Cross-venue page, where most gaps are well under one point.
+ */
+export function gapPts(x) {
+  if (!isNum(x)) return '–';
+  const v = x * 100;
+  const a = Math.abs(v);
+  const digits = a < 1 ? 2 : a < 10 ? 1 : 0;
+  return `${v.toFixed(digits).replace('-', '−')} pts`;
+}
+
 /** Compact dollars: 1400 -> "$1.4k", 182000 -> "$182k", 2.5e6 -> "$2.5M". */
 export function dollars(x) {
   if (!isNum(x)) return '–';

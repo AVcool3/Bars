@@ -47,8 +47,8 @@ and all depths.)
 1. **The grade never catches a price push.** Over 1,100 attacked markets the
    letter grade got worse in at most 2% of runs for any attack, and in 0%
    for pump, split_pump, wash_ring, wash_wide and stale_print. A $2,500 pump
-   moves the v0 score by only -0.06 to +0.17 (the quartile gaps are about
-   0.3 to 0.6). One big trade raises concentration and Amihud, but it also
+   moves the v0 score by only -0.06 to +0.17 (each letter band is about
+   0.7 wide). One big trade raises concentration and Amihud, but it also
    adds volume, trades and freshness, and those count for the market.
 2. **Several attacks raise the grade.** This is the most important finding.
    - `wash_wide` costs nothing (no fees). Twenty wallets print to each other

@@ -13,6 +13,7 @@
 import LoadState from '../components/LoadState.jsx';
 import ExampleTag, { isExampleData } from '../components/ExampleTag.jsx';
 import GradeBadge from '../components/GradeBadge.jsx';
+import Stat from '../components/Stat.jsx';
 import CostDepthChart, { costPerPoint } from '../components/charts/CostDepthChart.jsx';
 import { FILES, useJson } from '../lib/data.js';
 import { dollars, isNum } from '../lib/format.js';
@@ -120,14 +121,4 @@ export function AttackView({ data }) {
 function ptsText(move) {
   const n = Math.round(move * 100);
   return `${n} ${Math.abs(n) === 1 ? 'pt' : 'pts'}`;
-}
-
-/** Big number + small label. */
-function Stat({ label, value }) {
-  return (
-    <div className="stat">
-      <div className="stat-value">{value}</div>
-      <div className="stat-label">{label}</div>
-    </div>
-  );
 }

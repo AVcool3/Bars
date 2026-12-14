@@ -156,25 +156,25 @@ def political_sources(venue, mid, m):
         ev = EM.event_for_kalshi(mid)
         if not ev:
             return []
-        pairs = EM.pair_outcomes([raw], _poly_event(ev["polymarket_event"]))
+        pairs = EM.pair_outcomes([raw], _poly_event(ev["polymarket_event"]), ev)
         if not pairs:
             return []
         pmk = pairs[0][1]
         price, iv = _mid(pmk.get("bestBid"), pmk.get("bestAsk"), pmk.get("lastTradePrice"))
         return [{"name": "Polymarket", "kind": "venue", "grade": None, "price": price, "interval": iv,
-                 "note": f"same candidate; {ev['rules_note']}"}] if price is not None else []
+                 "note": f"same outcome; {ev['rules_note']}"}] if price is not None else []
     if venue == "polymarket":
         slug = ((raw.get("events") or [{}])[0]).get("slug")
         ev = EM.event_for_polymarket(slug)
         if not ev:
             return []
-        pairs = EM.pair_outcomes(_kalshi_event(ev["kalshi_event"]), [raw])
+        pairs = EM.pair_outcomes(_kalshi_event(ev["kalshi_event"]), [raw], ev)
         if not pairs:
             return []
         km = pairs[0][0]
         price, iv = _mid(km.get("yes_bid_dollars"), km.get("yes_ask_dollars"), km.get("last_price_dollars"))
         return [{"name": "Kalshi", "kind": "venue", "grade": None, "price": price, "interval": iv,
-                 "note": f"same candidate; {ev['rules_note']}"}] if price is not None else []
+                 "note": f"same outcome; {ev['rules_note']}"}] if price is not None else []
     return []
 
 
@@ -187,7 +187,7 @@ def sources(venue, mid, m):
     spec = from_kalshi(raw) if venue == "kalshi" else (
         from_gemini(raw.get("event", {}), raw.get("contract", {})) if venue == "gemini" else None)
     if spec is None or spec.kind != "price_above":
-        return []
+        return []   # Fed meetings are handled by the reviewed table above
     out = []
     if venue == "kalshi":
         cands = [(from_gemini(e, c), c) for e in _gemini_events() for c in e.get("contracts", [])]

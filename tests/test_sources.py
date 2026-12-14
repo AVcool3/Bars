@@ -164,3 +164,17 @@ def test_event_map_lookup():
     assert event_for_kalshi("KXPRESNOMD-28-GNEW")["id"] == "us-pres-2028-dem-nominee"
     assert event_for_kalshi("KXPRESNOMD-280-X") is None          # prefix must end at a dash
     assert event_for_polymarket("presidential-election-winner-2028")["category"] == "politics"
+
+
+def test_fed_outcomes_pair_across_venues():
+    from bars.sources.event_map import EVENTS, fed_outcome, pair_outcomes
+    assert fed_outcome("C26") == fed_outcome("50+ bps decrease") == fed_outcome("Cut >25bps") == "C26"
+    assert fed_outcome("No change") == fed_outcome("Fed maintains rate") == "H0"
+    assert fed_outcome("25 bps increase") == "H25" and fed_outcome("banana") == ""
+    ev = next(e for e in EVENTS if e["id"] == "fomc-2027-01")
+    k = [{"ticker": f"KXFEDDECISION-27JAN-{c}"} for c in ("C26", "C25", "H0", "H25", "H26")]
+    p = [{"groupItemTitle": t} for t in ("50+ bps decrease", "25 bps decrease", "No change",
+                                          "25 bps increase", "50+ bps increase")]
+    pairs = pair_outcomes(k, p, ev)
+    assert len(pairs) == 5
+    assert all(a["ticker"].endswith(fed_outcome(b["groupItemTitle"])) for a, b in pairs)

@@ -65,10 +65,10 @@ def snapshot(client: RestClient) -> list[dict]:
               or {}).get("markets", [])
         pe = pm.get_json(f"{pm.GAMMA}/events", {"slug": ev["polymarket_event"]}) or []
         pms = [m for m in (pe[0].get("markets", []) if pe else []) if not m.get("closed")]
-        pairs = EM.pair_outcomes(km, pms)
+        pairs = EM.pair_outcomes(km, pms, ev)
         pairs.sort(key=lambda kp: -(f(kp[1].get("lastTradePrice")) or 0))
         for i, (k, p) in enumerate(pairs):
-            r = {"ts": now, "event": ev["id"], "candidate": EM.norm_name(k.get("yes_sub_title")),
+            r = {"ts": now, "event": ev["id"], "candidate": EM.outcome_key(ev, k, "kalshi"), "category": ev["category"],
                  "k_bid": f(k.get("yes_bid_dollars")), "k_ask": f(k.get("yes_ask_dollars")),
                  "k_last": f(k.get("last_price_dollars")), "k_vol24": f(k.get("volume_24h_fp")),
                  "p_bid": f(p.get("bestBid")), "p_ask": f(p.get("bestAsk")),
@@ -111,6 +111,8 @@ def summarize(path: Path = OUT, reports: Path = Path("reports")) -> dict:
     # gap cannot be explained by either venue's own spread.
     df["crossed"] = (df.k_bid > df.p_ask) | (df.p_bid > df.k_ask)
     df["k_spread"], df["p_spread"] = df.k_ask - df.k_bid, df.p_ask - df.p_bid
+    # rows recorded before macro events were added have no category: they are all politics
+    df["category"] = df["category"].fillna("politics") if "category" in df else "politics"
     df["band"] = pd.cut(df[["k_mid", "p_mid"]].mean(axis=1), [0, 0.02, 0.1, 0.3, 1.0],
                         labels=["<2%", "2-10%", "10-30%", ">30%"])
     by_band = (df.groupby("band", observed=True)
@@ -124,7 +126,10 @@ def summarize(path: Path = OUT, reports: Path = Path("reports")) -> dict:
     df["gap_next"] = df.groupby(["event", "candidate"]).gap.shift(-1)
     pers = df.dropna(subset=["gap_next"])
     persistence = float(np.corrcoef(pers.gap, pers.gap_next)[0, 1]) if len(pers) > 10 else None
+    by_cat = (df.groupby("category").agg(n=("gap", "size"), mean_abs_gap=("gap", lambda g: g.abs().mean()),
+                                         crossed_share=("crossed", "mean")).reset_index())
     out = {
+        "by_category": json.loads(by_cat.to_json(orient="records")),
         "snapshots": int(df.ts.nunique()), "pairs": int(df.groupby(["event", "candidate"]).ngroups),
         "hours": round((df.ts.max() - df.ts.min()) / 3600, 2) if len(df) else 0,
         "mean_abs_gap": float(df.gap.abs().mean()) if len(df) else None,
@@ -139,7 +144,7 @@ def summarize(path: Path = OUT, reports: Path = Path("reports")) -> dict:
     (reports / "cross_venue.json").write_text(json.dumps(out, indent=2))
     lines = ["# Cross-venue disagreement: Kalshi vs Polymarket, same political questions", "",
              f"{out['snapshots']} snapshots over {out['hours']} h, {out['pairs']} candidate pairs "
-             f"(2028 winner and both nominations).", "",
+             f"(politics: 2028 winner and both nominations; macro: Jan and Mar 2027 FOMC decisions).", "",
              f"* Mean absolute gap between venues: **{out['mean_abs_gap']:.4f}** (probability points / 100)"
              if out["mean_abs_gap"] is not None else "* no two-sided pairs yet",
              f"* Share of snapshots where the venues' quotes **cross** (bid on one > ask on the other): "
@@ -151,6 +156,9 @@ def summarize(path: Path = OUT, reports: Path = Path("reports")) -> dict:
     for r in out["by_price_band"]:
         lines.append(f"| {r['band']} | {r['n']} | {r['mean_abs_gap']:.4f} | {r['p90_abs_gap']:.4f} | "
                      f"{r['crossed_share']:.1%} | {r['k_spread']:.3f} | {r['p_spread']:.3f} |")
+    lines += ["", "| Category | n | mean abs gap | crossed |", "|---|---|---|---|"]
+    lines += [f"| {r['category']} | {r['n']} | {r['mean_abs_gap']:.4f} | {r['crossed_share']:.1%} |"
+              for r in out["by_category"]]
     lines += ["", *[f"* {n}" for n in out["notes"]]]
     (reports / "CROSS_VENUE.md").write_text("\n".join(lines) + "\n")
     return out
