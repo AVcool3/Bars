@@ -46,6 +46,9 @@ def quoted_spread_at(candles: pd.DataFrame | None, t: float) -> float:
     if c.empty:
         return float("nan")
     last = c.sort_values("ts").iloc[-1]
+    # bid 0 or ask 1 means one side of the book was empty: no real spread.
+    if not (0 < last["bid"] and last["ask"] < 1):
+        return float("nan")
     s = float(last["ask"] - last["bid"])
     return s if 0 <= s <= 1 else float("nan")
 

@@ -24,6 +24,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from .metrics.liquidity import trade_usd
+
 SIGNALS = ["final_hour_share", "last_vs_vwap", "new_wallet_share"]
 MESSAGES = {
     "final_hour_share": "{v:.0%} of the week's volume traded in the last hour (possible push before display)",
@@ -38,8 +40,7 @@ def flag_features(trades: pd.DataFrame, s: float) -> dict:
     past = trades[(trades["ts"] < s) & (trades["ts"] >= s - 7 * 86400)].sort_values("ts")
     if past.empty:
         return out
-    usd = past["usd"] if "usd" in past else past["price"] * past["size"]
-    past = past.assign(usd=usd.astype(float))
+    past = past.assign(usd=trade_usd(past))
     day, hour = past[past["ts"] >= s - 86400], past[past["ts"] >= s - 3600]
     tot = past["usd"].sum()
     if tot > 0:

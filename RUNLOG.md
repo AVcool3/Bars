@@ -51,3 +51,7 @@ compaction. Newest entries at the bottom of each section.
 - 05:20 Macro: Jan + Mar 2027 FOMC decisions matched Kalshi↔Polymarket (outcome codes C26/C25/H0/H25/H26). Recorder restarted (detached) to include them.
 - 05:21 MCP server (`python -m bars.mcp_server`): `check_odds`, `explain_grades`. Live: Fed Jan-2027 +25bp — Kalshi 76%, Polymarket 78%.
 - 05:22 Real-data build check (Kalshi only, no results looked at): 3,080 markets built, 763 eligible (430 politics, 234 macro). Most exclusions are prices already decided (<5% or >95%) a day before close.
+- 05:24 Attack lab finished: GradeV0 almost never worsens under attack, and wash trading / split pumps can *raise* it (volume, trade count, freshness are what wash trades fake). Manipulation warning flags added as exploratory (D5). Wash-ring false alarm with several market makers confirmed and fixed.
+- 05:26 Frontend: live API box, Cross-venue page, MDE + 2024 sections (58 frontend tests, build clean).
+- 05:40 Independent review (separate agent, no results computed) found 10 defects; the largest: early-closing markets make the snapshot depend on the outcome. All fixed before any real result (D6). Scheduled-close fields being fetched for every market (data/kalshi/schedule.csv, data/polymarket/schedule.csv).
+- 05:45 All downloads complete: Kalshi 3,982 markets (1,055 main + 2,927 politics), Polymarket 3,201, 2024 election 529.

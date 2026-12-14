@@ -139,6 +139,10 @@ main Kalshi sampler found only 102 politics/election markets, because the
 largest Kalshi politics series are long-dated. A supplementary sample scans
 up to 600 Politics + Elections series and draws up to 30 markets from each
 (`scripts/sample_kalshi_politics.py`, seed 11). Both samples are analysed together.
+*Correction (D6): the review found the real cause of the shortfall was a
+sampler bug (each category after the first was capped at 3 series), not
+long-dated series. The bug is fixed for future samples; the drawn sample is
+kept as is, so the Kalshi politics set comes mostly from the supplementary sampler.*
 
 *Timestamp note: D1–D3 originally carried estimated clock times; they were corrected
 to the matching commit times at 05:25 UTC. Their order relative to the data
@@ -162,3 +166,38 @@ labelled exploratory everywhere because they were designed after registration.
 **Reporting addition (no decision rule changed).** Every hypothesis also reports
 a minimum detectable effect (≈ 2.8 × bootstrap standard error), so a failed
 test can be read as "no effect" vs "not enough data".
+
+**D6 — 2026-12-14 ~05:45 UTC, after an independent code review and BEFORE any
+grade-vs-accuracy result was computed on real data.** The reviewer (a separate
+agent, told not to compute results) found defects that would bias the test.
+Changes:
+1. **Snapshot anchored to the scheduled close.** s = scheduled close − 24 h.
+   Kalshi: `expected_expiration_time` for markets that may close early,
+   otherwise `close_time`; Polymarket: `endDate`. Markets that had stopped
+   trading before s are dropped. Reason: a market's own close moves earlier
+   when the event happens, so the old rule selected on the outcome (on
+   synthetic, perfectly calibrated "by date" markets it produced excess Brier
+   up to +0.6 instead of 0).
+2. **Polymarket close** = `endDate` (scheduled) and `closedTime` (actual),
+   replacing min(closedTime, endDate), which did not match this document.
+3. **D − A is computed within each venue** and averaged with weights equal to
+   each venue's share of the focus test set (fixed before resampling). Pooled
+   D − A mixed a venue-level offset into the "grade effect".
+4. **Clusters = calendar day of the scheduled close (UTC), across venues**,
+   instead of events: markets resolving the same day share shocks (e.g. one
+   polling miss on election night). Sensitivity: results without the US
+   election nights; results on markets that did not close early.
+5. **H3 permutation shuffles grades within (venue, day) blocks** (the
+   venue-wide shuffle rejected ~7% of true nulls at 5% in simulation).
+6. **Kalshi dollar volume = cash the taker paid** (price for YES buys,
+   1 − price for NO buys), not YES-price × contracts, which partly encoded the
+   price into the grade.
+7. **Train/test split by a time cut-off per venue**, so markets closing at the
+   same instant stay on one side.
+8. H4 reports 95% CIs on coverage; the 87–93% rule is unchanged but is likely
+   to fail by chance at ~100 markets per grade.
+9. Minor: one-sided Kalshi books give no quoted spread; failed Polymarket
+   requests mark a market incomplete.
+Known and not fixed: the Polymarket $1k lifetime-volume sampling floor admits
+~3.5% of eligible markets only because of post-snapshot trading (small
+positive bias in D − A); stated here as a limitation.

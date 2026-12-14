@@ -3,9 +3,12 @@
 Implements docs/PREREGISTRATION.md step by step:
 
 1. ``build_dataset``: one row per resolved market: price at the snapshot
-   (24 h before close), outcome, every grade input (computed only from data
-   before the snapshot), and the price 24 h later (for the move interval).
-2. ``split``: earliest 70% of each venue's markets (by close time) = train.
+   (24 h before the *scheduled* close, deviation D6), outcome, every grade
+   input (computed only from data before the snapshot), and the price 24 h
+   later (for the move interval). Markets that had already stopped trading
+   at the snapshot (closed early because the event happened) are dropped.
+2. ``split``: per venue, markets whose scheduled close is before the 70%
+   time cut-off = train; everything at or after it = test (ties stay together).
 3. ``evaluate``: fits grade v0 / volume-only / v1, the conformal intervals and
    calibration bands on train, then computes every hypothesis on the
    politics + macro ("focus") test markets, with cluster-bootstrap CIs that
@@ -28,7 +31,7 @@ from .flags import SIGNALS, any_flag, fit_thresholds, flag_features
 from .features import price_at, snapshot_features
 from .grade import GRADES, GradeV0, GradeV1, VolumeOnly
 from .metrics.calibration import (brier, calibration_slope, cluster_bootstrap, excess_brier,
-                                  price_matched_gap, reliability_bins)
+                                  price_matched_gap, reliability_bins, wilson_interval)
 from .metrics.conformal import CalibrationBands, MondrianConformal
 
 FOCUS = ("politics", "macro")
@@ -53,8 +56,46 @@ def _load(path: Path) -> pd.DataFrame | None:
         return None
 
 
+def _schedule(vd: Path, venue: str) -> dict:
+    """{ticker: (scheduled_close, actual_close)} from <venue>/schedule.csv.
+
+    Kalshi: scheduled = expected_expiration_time if the market may close early,
+    else close_time (fixed in advance). Polymarket: scheduled = endDate,
+    actual = closedTime (when trading stopped). Missing file -> {}.
+    """
+    sc = _load(vd / "schedule.csv")
+    if sc is None:
+        return {}
+    sc = sc.drop_duplicates("ticker", keep="last")
+    out = {}
+    for r in sc.to_dict("records"):
+        if venue == "kalshi":
+            if not r.get("found", True) or not isinstance(r.get("close_time"), str):
+                continue
+            actual = _close_ts(r["close_time"])
+            early = str(r.get("can_close_early")).lower() == "true"
+            exp = r.get("expected_expiration_time")
+            sched = _close_ts(exp) if (early and isinstance(exp, str)) else actual
+            out[r["ticker"]] = (max(sched, actual) if early else sched, actual)
+        else:
+            if pd.isna(r.get("end_date")):
+                continue
+            actual = float(r["closed_time"]) if not pd.isna(r.get("closed_time")) else float(r["end_date"])
+            out[r["ticker"]] = (float(r["end_date"]), actual)
+    return out
+
+
 def build_dataset(data_dir: Path = Path("data"), horizon_h: float = HORIZON_H, log=print) -> pd.DataFrame:
-    """One row per market, all venues. Markets with no data file are skipped."""
+    """One row per market, all venues. Markets with no data file are skipped.
+
+    Snapshot (deviation D6, after the independent review): ``s`` = scheduled
+    close - 24 h, where the scheduled close is fixed when the market is
+    created. A market's own close time moves earlier when the event happens
+    ("closes early"), so anchoring ``s`` to it would select on the outcome.
+    Markets that stopped trading before ``s`` are dropped (their answer was
+    already known at the snapshot). If no schedule file exists the old rule
+    (actual close) is used and ``schedule_known`` is False.
+    """
     rows = []
     for venue in ("kalshi", "polymarket"):
         vd = Path(data_dir) / venue
@@ -63,15 +104,25 @@ def build_dataset(data_dir: Path = Path("data"), horizon_h: float = HORIZON_H, l
             continue
         meta = pd.concat(frames, ignore_index=True).drop_duplicates("ticker")
         incomplete = set((vd / "incomplete.txt").read_text().split()) if (vd / "incomplete.txt").exists() else set()
-        n_missing = 0
+        sched = _schedule(vd, venue)
+        n_missing = n_early = n_nosched = 0
         for r in meta.to_dict("records"):
             trades = _load(vd / "trades" / f"{r['ticker']}.csv.gz")
             if trades is None or r["ticker"] in incomplete:
                 n_missing += 1
                 continue
+            if sched:
+                if r["ticker"] not in sched:
+                    n_nosched += 1
+                    continue
+                scheduled, actual = sched[r["ticker"]]
+            else:
+                scheduled = actual = _close_ts(r["close_time"])
+            s = scheduled - horizon_h * 3600
+            if actual < s:            # already over at the snapshot: not a forecast
+                n_early += 1
+                continue
             candles = _load(vd / "candles" / f"{r['ticker']}.csv.gz") if venue == "kalshi" else None
-            close = _close_ts(r["close_time"])
-            s = close - horizon_h * 3600
             f = snapshot_features(trades, s, venue, candles)
             f.update(flag_features(trades, s))   # warning signals (not used by GradeV0)
             mid = np.nan
@@ -81,14 +132,22 @@ def build_dataset(data_dir: Path = Path("data"), horizon_h: float = HORIZON_H, l
                     last = c.sort_values("ts").iloc[-1]
                     if 0 < last.bid <= last.ask < 1:
                         mid = (last.bid + last.ask) / 2
+            end = min(actual, scheduled)
             rows.append({
                 "venue": venue, "ticker": r["ticker"], "category": r["category"],
-                "cluster": f"{venue}:{r.get('event') or r['ticker']}", "close": close, "s": s,
+                "event": f"{venue}:{r.get('event') or r['ticker']}",
+                # Cluster = calendar day of the scheduled close, across venues: markets
+                # resolving the same day share shocks (e.g. one national polling miss
+                # on election night). Coarser than events, so CIs are wider and honest.
+                "cluster": "day:" + datetime.fromtimestamp(scheduled, timezone.utc).strftime("%Y-%m-%d"),
+                "close": scheduled, "actual_close": actual, "s": s,
+                "closed_early": bool(actual < scheduled - 60), "schedule_known": bool(sched),
                 "y": 1 if r["result"] == "yes" else 0, "volume_lifetime": r.get("volume"),
-                "price_next": price_at(trades, close),          # last trade before close
+                "price_next": price_at(trades, end),          # last trade before trading stopped (<= s + 24 h)
                 "mid": mid, **f,
             })
-        log(f"{venue}: {len(meta)} sampled, {n_missing} without usable trade data")
+        log(f"{venue}: {len(meta)} sampled, {n_missing} without usable trade data, "
+            f"{n_nosched} without a schedule, {n_early} already over at the snapshot")
     return pd.DataFrame(rows)
 
 
@@ -98,27 +157,62 @@ def eligible(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def split(df: pd.DataFrame, train_frac: float = 0.7) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Per venue, earliest 70% by close time = train, latest 30% = test."""
+    """Per venue: scheduled close before the 70% time cut-off = train, the rest = test.
+
+    Using a cut-off time (not a row count) keeps markets that close at the same
+    moment, e.g. 221 markets on election night, on the same side (review finding 9).
+    """
     tr, te = [], []
     for _, g in df.groupby("venue"):
-        g = g.sort_values("close")
-        k = int(round(train_frac * len(g)))
-        tr.append(g.iloc[:k])
-        te.append(g.iloc[k:])
+        cut = np.sort(g["close"].values)[int(round(train_frac * (len(g) - 1)))]
+        tr.append(g[g["close"] < cut])
+        te.append(g[g["close"] >= cut])
     return pd.concat(tr, ignore_index=True), pd.concat(te, ignore_index=True)
 
 
 # ---------------------------------------------------------------------------
 # 2. Statistics used by the hypotheses
 # ---------------------------------------------------------------------------
-def gap(d: pd.DataFrame, col: str = "grade_v0", value: str = "eb") -> float:
-    """mean(value | D) - mean(value | A)."""
-    a, z = d.loc[d[col] == "A", value], d.loc[d[col] == "D", value]
-    return float(z.mean() - a.mean()) if len(a) and len(z) else float("nan")
+def gap(d: pd.DataFrame, col: str = "grade_v0", value: str = "eb", weights: dict | None = None) -> float:
+    """mean(value | D) - mean(value | A), computed **within each venue** and averaged.
+
+    ``weights`` = {venue: weight}, fixed before resampling (share of the focus
+    test set). Pooling venues directly would turn any venue-level difference
+    into a fake "grade effect", because D is mostly one venue and A the other
+    (review finding 3). One venue -> the plain D - A.
+    """
+    if weights is None or len(weights) <= 1:
+        a, z = d.loc[d[col] == "A", value], d.loc[d[col] == "D", value]
+        return float(z.mean() - a.mean()) if len(a) and len(z) else float("nan")
+    num = den = 0.0
+    for v, w in weights.items():
+        x = gap(d[d["venue"] == v], col, value)
+        if np.isfinite(x):
+            num, den = num + w * x, den + w
+    return num / den if den else float("nan")
 
 
-def slope_gap(d: pd.DataFrame, col: str = "grade_v0") -> float:
-    """Calibration slope of A minus slope of D (positive = D noisier)."""
+def matched_gap(d: pd.DataFrame, col: str = "grade_v0", weights: dict | None = None) -> float:
+    """Price-matched Brier gap (H1b), within venue and averaged like ``gap``."""
+    if weights is None or len(weights) <= 1:
+        return price_matched_gap(d, col)
+    num = den = 0.0
+    for v, w in weights.items():
+        x = price_matched_gap(d[d["venue"] == v], col)
+        if np.isfinite(x):
+            num, den = num + w * x, den + w
+    return num / den if den else float("nan")
+
+
+def slope_gap(d: pd.DataFrame, col: str = "grade_v0", weights: dict | None = None) -> float:
+    """Calibration slope of A minus slope of D (positive = D noisier), within venue."""
+    if weights is not None and len(weights) > 1:
+        num = den = 0.0
+        for v, w in weights.items():
+            x = slope_gap(d[d["venue"] == v], col)
+            if np.isfinite(x):
+                num, den = num + w * x, den + w
+        return num / den if den else float("nan")
     a, z = d[d[col] == "A"], d[d[col] == "D"]
     if len(a) < 20 or len(z) < 20 or a.y.nunique() < 2 or z.y.nunique() < 2:
         return float("nan")
@@ -175,29 +269,48 @@ def evaluate(df: pd.DataFrame, n_boot: int = 5000, n_perm: int = 1000, seed: int
     log(f"eligible={len(df)} train={len(train)} test={len(test)} focus_test={len(focus)} "
         f"({time.time()-t0:.0f}s)")
 
-    # H1: D - A excess Brier, grade v0.
-    h1 = cluster_bootstrap(focus, "cluster", lambda d: gap(d), n_boot=n_boot, seed=seed)
+    # Venue weights for every D - A comparison: each venue's share of the focus
+    # test set, fixed here (before any resampling, and without outcomes).
+    W = (focus["venue"].value_counts(normalize=True)).to_dict()
+    # H1: D - A excess Brier, grade v0 (within venue, averaged with W).
+    h1 = cluster_bootstrap(focus, "cluster", lambda d: gap(d, weights=W), n_boot=n_boot, seed=seed)
     # H1b: price-matched Brier gap.
-    h1b = cluster_bootstrap(focus, "cluster", lambda d: price_matched_gap(d, "grade_v0"), n_boot=n_boot, seed=seed)
+    h1b = cluster_bootstrap(focus, "cluster", lambda d: matched_gap(d, "grade_v0", W), n_boot=n_boot, seed=seed)
     # H1c: calibration-slope gap (slower: fewer draws).
-    h1c = cluster_bootstrap(focus, "cluster", slope_gap, n_boot=min(n_boot, 1000), seed=seed)
+    h1c = cluster_bootstrap(focus, "cluster", lambda d: slope_gap(d, weights=W), n_boot=min(n_boot, 1000), seed=seed)
     # H2: v0 gap minus volume-only gap, from the SAME resamples.
-    h2 = cluster_bootstrap(focus, "cluster", lambda d: gap(d) - gap(d, "volume_only"), n_boot=n_boot, seed=seed)
+    h2 = cluster_bootstrap(focus, "cluster", lambda d: gap(d, weights=W) - gap(d, "volume_only", weights=W),
+                           n_boot=n_boot, seed=seed)
     log(f"bootstraps done ({time.time()-t0:.0f}s)")
 
     # H3: permutation test, grades shuffled within venue.
     rng = np.random.default_rng(seed)
     grades = focus["grade_v0"].values
     eb = focus["eb"].values
-    venue_idx = [np.flatnonzero(focus.venue.values == v) for v in focus.venue.unique()]
+    # Shuffle grades only WITHIN each (venue, cluster) block. A shock shared by
+    # a whole day (election night) then hits real and shuffled grades alike,
+    # so it cannot create a fake effect; the first version shuffled across the
+    # whole venue and rejected 7% of true nulls at 5% (review finding 5).
+    blocks = [ix for _, ix in focus.groupby(["venue", "cluster"]).indices.items() if len(ix) > 1]
+    vmask = {v: (focus.venue.values == v) for v in W}
+
+    def wgap(gr):
+        num = den = 0.0
+        for v, w in W.items():
+            m = vmask[v]
+            a, z = eb[m & (gr == "A")], eb[m & (gr == "D")]
+            if len(a) and len(z):
+                num, den = num + w * (z.mean() - a.mean()), den + w
+        return num / den if den else np.nan
+
     null = []
     for _ in range(n_perm):
         sh = grades.copy()
-        for ix in venue_idx:                      # shuffle grades within each venue
+        for ix in blocks:
             sh[ix] = rng.permutation(sh[ix])
-        null.append(eb[sh == "D"].mean() - eb[sh == "A"].mean())
-    null = np.array(null)
-    obs = gap(focus)
+        null.append(wgap(sh))
+    null = np.array([x for x in null if np.isfinite(x)])
+    obs = gap(focus, weights=W)
     p_perm = float((np.sum(null >= obs) + 1) / (len(null) + 1))
     counts, edges = np.histogram(null, bins=30)
 
@@ -213,7 +326,11 @@ def evaluate(df: pd.DataFrame, n_boot: int = 5000, n_perm: int = 1000, seed: int
         if not len(s):
             continue
         q = conf.q.get(g, np.inf)
-        cov.append({"grade": g, "target": 0.9, "coverage": float((resid(s) <= q).mean()),
+        hit = int((resid(s) <= q).sum())
+        cov.append({"grade": g, "target": 0.9, "coverage": hit / len(s),
+                    # Wilson 95% interval: with ~100 markets per grade, coverage alone
+                    # moves +-3 points by chance (review finding 10).
+                    "coverage_ci": list(wilson_interval(hit, len(s), 0.95)),
                     "mean_width": float(np.mean([min(1, p + q) - max(0, p - q) for p in s.price])),
                     "half_width": q, "n": int(len(s))})
     h4_pass = all(0.87 <= c["coverage"] <= 0.93 for c in cov) and \
@@ -256,8 +373,9 @@ def evaluate(df: pd.DataFrame, n_boot: int = 5000, n_perm: int = 1000, seed: int
         if len(s) < 40:
             by_cat.append({"category": cat, "n": int(len(s))})
             continue
-        b = cluster_bootstrap(s, "cluster", lambda d: gap(d), n_boot=2000, seed=seed)
-        bm = cluster_bootstrap(s, "cluster", lambda d: price_matched_gap(d, "grade_v0"), n_boot=2000, seed=seed)
+        Wc = s["venue"].value_counts(normalize=True).to_dict()
+        b = cluster_bootstrap(s, "cluster", lambda d: gap(d, weights=Wc), n_boot=2000, seed=seed)
+        bm = cluster_bootstrap(s, "cluster", lambda d: matched_gap(d, "grade_v0", Wc), n_boot=2000, seed=seed)
         by_cat.append({"category": cat, "n": int(len(s)), "events": int(s.cluster.nunique()),
                        "gap_D_minus_A": b["estimate"], "ci": b["ci"],
                        "matched_gap": bm["estimate"], "matched_ci": bm["ci"]})
@@ -280,6 +398,24 @@ def evaluate(df: pd.DataFrame, n_boot: int = 5000, n_perm: int = 1000, seed: int
         km["eb"] = excess_brier(km.mid, km.y)
         b = cluster_bootstrap(km, "cluster", lambda d: gap(d), n_boot=2000, seed=seed)
         robust["kalshi_mid_price"] = {"n": int(len(km)), "gap_D_minus_A": b["estimate"], "ci": b["ci"]}
+
+    # Sensitivity (review finding 4): drop the US election nights, the biggest
+    # single shared shock, and recompute H1/H1b.
+    nights = {"day:2026-11-03", "day:2026-11-04", "day:2024-11-05", "day:2024-11-06"}
+    ne = focus[~focus.cluster.isin(nights)]
+    if len(ne) >= 40:
+        Wn = ne["venue"].value_counts(normalize=True).to_dict()
+        b = cluster_bootstrap(ne, "cluster", lambda d: gap(d, weights=Wn), n_boot=2000, seed=seed)
+        bm = cluster_bootstrap(ne, "cluster", lambda d: matched_gap(d, "grade_v0", Wn), n_boot=2000, seed=seed)
+        robust["without_election_nights"] = {"n": int(len(ne)), "gap_D_minus_A": b["estimate"], "ci": b["ci"],
+                                             "matched_gap": bm["estimate"], "matched_ci": bm["ci"]}
+    # Sensitivity: markets that did not close early only.
+    if "closed_early" in focus:
+        oc = focus[~focus.closed_early]
+        if len(oc) >= 40:
+            Wo = oc["venue"].value_counts(normalize=True).to_dict()
+            b = cluster_bootstrap(oc, "cluster", lambda d: gap(d, weights=Wo), n_boot=2000, seed=seed)
+            robust["not_closed_early"] = {"n": int(len(oc)), "gap_D_minus_A": b["estimate"], "ci": b["ci"]}
 
     # Which inputs matter: Spearman correlation of each feature with squared error, test set.
     feat_corr = {}
@@ -320,7 +456,7 @@ def evaluate(df: pd.DataFrame, n_boot: int = 5000, n_perm: int = 1000, seed: int
         flagged = any_flag(focus, thresholds)
         f2 = focus.assign(flag=np.where(flagged, "D", "A"))      # reuse the D-vs-A helpers
         if flagged.sum() >= 20 and (~flagged).sum() >= 20:
-            b = cluster_bootstrap(f2, "cluster", lambda d: price_matched_gap(d, "flag"), n_boot=2000, seed=seed)
+            b = cluster_bootstrap(f2, "cluster", lambda d: matched_gap(d, "flag", W), n_boot=2000, seed=seed)
             exploratory["flags"] = {"n_flagged": int(flagged.sum()), "n": int(len(focus)),
                                     "matched_gap_flagged_minus_clean": b["estimate"], "ci": b["ci"],
                                     "note": "exploratory: flags were designed after the plan was registered"}
@@ -355,9 +491,10 @@ def evaluate_frozen(df: pd.DataFrame, models: dict, n_boot: int = 2000, seed: in
     df["eb"], df["brier"] = excess_brier(df.price, df.y), brier(df.price, df.y)
     v0 = GradeV0.from_dict(models["grade_v0"])
     df["grade_v0"] = v0.grade(df)
-    h1 = cluster_bootstrap(df, "cluster", lambda d: gap(d), n_boot=n_boot, seed=seed)
-    h1b = cluster_bootstrap(df, "cluster", lambda d: price_matched_gap(d, "grade_v0"), n_boot=n_boot, seed=seed)
-    h1c = cluster_bootstrap(df, "cluster", slope_gap, n_boot=min(n_boot, 1000), seed=seed)
+    W = df["venue"].value_counts(normalize=True).to_dict()
+    h1 = cluster_bootstrap(df, "cluster", lambda d: gap(d, weights=W), n_boot=n_boot, seed=seed)
+    h1b = cluster_bootstrap(df, "cluster", lambda d: matched_gap(d, "grade_v0", W), n_boot=n_boot, seed=seed)
+    h1c = cluster_bootstrap(df, "cluster", lambda d: slope_gap(d, weights=W), n_boot=min(n_boot, 1000), seed=seed)
     conf = MondrianConformal.from_dict(models["conformal"])
     cov = []
     s_all = df.dropna(subset=["price_next"])

@@ -31,14 +31,28 @@ def logit(p):
     return np.log(p / (1 - p))
 
 
+def trade_usd(trades: pd.DataFrame) -> pd.Series:
+    """Dollars the taker actually paid for each trade.
+
+    Polymarket gives this directly (``usd``). On Kalshi a taker who buys YES
+    pays ``price`` per contract and one who buys NO (side -1) pays
+    ``1 - price``. Using YES-price x contracts for both (the first version)
+    made a cheap-YES market look thin even when lots of money traded on NO,
+    so the grade partly encoded the price itself (independent review, D6).
+    """
+    if "usd" in trades and trades["usd"].notna().all():
+        return trades["usd"].astype(float)
+    if "side" in trades:
+        per = np.where(trades["side"].values > 0, trades["price"].values, 1.0 - trades["price"].values)
+        return pd.Series(per * trades["size"].values, index=trades.index, dtype=float)
+    return (trades["price"] * trades["size"]).astype(float)
+
+
 def dollar_volume(trades: pd.DataFrame) -> float:
-    """Total dollars traded. Uses a ``usd`` column if the venue provides one
-    (Polymarket), otherwise price × size in YES terms (Kalshi)."""
+    """Total dollars traded (see ``trade_usd``)."""
     if trades.empty:
         return 0.0
-    if "usd" in trades and trades["usd"].notna().all():
-        return float(trades["usd"].sum())
-    return float((trades["price"] * trades["size"]).sum())
+    return float(trade_usd(trades).sum())
 
 
 def hourly_bars(trades: pd.DataFrame) -> pd.DataFrame:
@@ -47,7 +61,7 @@ def hourly_bars(trades: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame(columns=["hour", "price", "usd"])
     t = trades.copy()
     t["hour"] = (t["ts"] // 3600).astype(np.int64)
-    t["usd_"] = t["usd"] if "usd" in t else t["price"] * t["size"]
+    t["usd_"] = trade_usd(t)
     g = t.sort_values("ts").groupby("hour")
     return pd.DataFrame({"hour": g.size().index, "price": g["price"].last().values,
                          "usd": g["usd_"].sum().values})

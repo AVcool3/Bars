@@ -80,14 +80,20 @@ def md_report(r: dict) -> str:
         else:
             lines.append(f"| {c['venue']} | {c['n']} | too few | | | |")
     lines += ["", "## Error bars (H4): 90% interval for the price 24 h later", "",
-              "| Grade | Test markets | Coverage | Half-width |", "|---|---|---|---|"]
+              "| Grade | Test markets | Coverage | 95% CI of coverage | Half-width |", "|---|---|---|---|---|"]
     for c in r["coverage"]:
-        lines.append(f"| {c['grade']} | {c['n']} | {c['coverage']:.1%} | ±{c['half_width']:.3f} |")
+        ci = c.get("coverage_ci") or [float("nan")] * 2
+        lines.append(f"| {c['grade']} | {c['n']} | {c['coverage']:.1%} | {ci[0]:.1%} to {ci[1]:.1%} | "
+                     f"±{c['half_width']:.3f} |")
+    lines += ["", "With ~100 markets per grade, coverage moves ±3 points by chance, so the registered "
+              "87–93% band can fail even for valid intervals; read the CIs."]
     if r.get("robustness"):
         lines += ["", "## Robustness", ""]
         for k, v in r["robustness"].items():
+            extra = (f"; price-matched {v['matched_gap']:+.4f} ({v['matched_ci'][0]:+.4f} to "
+                     f"{v['matched_ci'][1]:+.4f})") if "matched_gap" in v else ""
             lines.append(f"- **{k}** (n={v['n']}): D − A = {v['gap_D_minus_A']:+.4f} "
-                         f"(95% CI {v['ci'][0]:+.4f} to {v['ci'][1]:+.4f})")
+                         f"(95% CI {v['ci'][0]:+.4f} to {v['ci'][1]:+.4f}){extra}")
     lines += ["", "## Which inputs track error (Spearman ρ with excess Brier, focus test set)", "",
               "| Input | ρ | n |", "|---|---|---|"]
     for f, v in sorted(r["feature_correlations"].items(), key=lambda kv: -abs(kv[1]["spearman_with_excess_brier"])):
