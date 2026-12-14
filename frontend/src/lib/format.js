@@ -96,12 +96,17 @@ export function gapPts(x) {
   return `${v.toFixed(digits).replace('-', '−')} pts`;
 }
 
-/** Compact dollars: 1400 -> "$1.4k", 182000 -> "$182k", 2.5e6 -> "$2.5M". */
+/**
+ * Compact dollars: 1400 -> "$1.4k", 182000 -> "$182k", 2.5e6 -> "$2.5M".
+ * Amounts under $1 keep cents (0.4 -> "$0.40") so a tiny cost is never shown
+ * as "$0", which on the Attack lab would look the same as a free attack.
+ */
 export function dollars(x) {
   if (!isNum(x)) return '–';
   const a = Math.abs(x);
   if (a >= 1e6) return `$${trim(x / 1e6)}M`;
   if (a >= 1e3) return `$${trim(x / 1e3)}k`;
+  if (a > 0 && a < 1) return `$${x.toFixed(2)}`;
   return `$${Math.round(x)}`;
 }
 function trim(v) {

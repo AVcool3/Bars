@@ -7,8 +7,10 @@ import path from 'node:path';
 import CrossVenue, { CrossVenueView } from '../pages/CrossVenue.jsx';
 import { PAGES, routeFromHash } from '../App.jsx';
 
-// The shipped example fixture, so this also checks the file matches the page.
-const fixture = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../public/data/cross_venue.json'), 'utf8'));
+// Tests read EXAMPLE fixtures from src/__tests__/fixtures/, never public/data/
+// (the backend overwrites public/data/ with real results). The real files are
+// checked separately, for their data contract only, in realData.test.js.
+const fixture = JSON.parse(fs.readFileSync(path.resolve(__dirname, './fixtures/cross_venue.json'), 'utf8'));
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -32,7 +34,30 @@ describe('<CrossVenueView>', () => {
   it('explains the comparison and "crossed" in plain words', () => {
     render(<CrossVenueView data={fixture} />);
     expect(screen.getByText(/2028 US presidential election/)).toBeInTheDocument();
+    expect(screen.getByText(/January and March 2027 FOMC/)).toBeInTheDocument();
     expect(screen.getByText(/one exchange’s bid is above the other exchange’s ask/)).toBeInTheDocument();
+    expect(screen.getByText(/within Kalshi’s trading fee of about 1–2¢/)).toBeInTheDocument();
+  });
+
+  it('shows "crossed by more than 2¢ (beyond fees)" and the politics vs macro table', () => {
+    render(<CrossVenueView data={fixture} />);
+    const stats = screen.getByTestId('cross-stats');
+    expect(within(stats).getByText('Crossed by more than 2¢ (beyond fees)')).toBeInTheDocument();
+    expect(within(stats).getByText('1.2%')).toBeInTheDocument(); // crossed_2c_share 0.012
+    const cats = screen.getByTestId('category-table');
+    expect(within(cats).getAllByRole('row')).toHaveLength(fixture.by_category.length + 1);
+    expect(within(cats).getByText(/Politics/)).toBeInTheDocument();
+    expect(within(cats).getByText(/FOMC/)).toBeInTheDocument();
+    expect(within(screen.getByTestId('band-table')).getByText('Crossed by >2¢')).toBeInTheDocument();
+  });
+
+  it('hides the 2¢ stat, column and category table for older files without them', () => {
+    const { crossed_2c_share, by_category, ...old } = fixture;
+    const bands = old.by_price_band.map(({ crossed_2c_share: _, ...b }) => b);
+    render(<CrossVenueView data={{ ...old, by_price_band: bands }} />);
+    expect(screen.queryByText('Crossed by more than 2¢ (beyond fees)')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('category-table')).not.toBeInTheDocument();
+    expect(screen.queryByText('Crossed by >2¢')).not.toBeInTheDocument();
   });
 
   it('labels example data', () => {

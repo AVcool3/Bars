@@ -1,253 +1,175 @@
 {
-  "status": "final",
-  "generated_at": "2026-12-14T06:12:59+00:00",
+  "status": "example",
+  "generated_at": "2026-12-14T09:00:00Z",
   "preregistration": "docs/PREREGISTRATION.md",
   "n_markets": {
-    "eligible": 1660,
-    "train": 1137,
-    "test": 523,
-    "focus_test": 485,
-    "focus_test_events": 51,
-    "focus_test_market_events": 359,
+    "eligible": 3058,
+    "train": 2140,
+    "test": 918,
+    "focus_test": 612,
+    "focus_test_events": 64,
+    "focus_test_market_events": 410,
     "by_venue": {
-      "kalshi": 225,
-      "polymarket": 298
+      "kalshi": 1720,
+      "polymarket": 1338
     }
   },
   "hypotheses": [
     {
       "id": "H1",
-      "title": "Grade-D markets end up further from the truth than grade-A (excess Brier, D \u2212 A)",
-      "estimate": 0.03487823302259319,
+      "title": "Grade D prices are worse than grade A",
+      "estimate": 0.031,
       "ci": [
-        -0.23144169032624198,
-        0.07867323867268837
+        0.012,
+        0.05
       ],
-      "passed": false,
-      "plain": "After adjusting for price, grade-D markets scored +0.0349 worse than grade-A (95% CI -0.2314 to +0.0787).",
-      "mde": 0.2215106635706645
-    },
-    {
-      "id": "H1b",
-      "title": "Same check at the same displayed price (price-matched Brier gap, D \u2212 A)",
-      "estimate": 0.022761370872946732,
-      "ci": [
-        -0.054244320665664154,
-        0.13769796608709256
-      ],
-      "passed": false,
-      "plain": "At the same displayed price, grade-D markets had Brier scores +0.0228 higher (95% CI -0.0542 to +0.1377).",
-      "mde": 0.1371016333948262
-    },
-    {
-      "id": "H1c",
-      "title": "Grade-D prices are noisier (calibration slope A \u2212 D)",
-      "estimate": 0.748899729521239,
-      "ci": [
-        -1.7580832531364217,
-        34.84485376603887
-      ],
-      "passed": false,
-      "plain": "Calibration slope of A minus D = +0.75 (95% CI -1.76 to +34.84); positive means D prices are too extreme/noisy.",
-      "mde": 26.14495501369663
+      "passed": true,
+      "plain": "Grade-D markets were 3.1 Brier points worse than grade-A markets after adjusting for price, and the whole confidence interval is above zero.",
+      "mde": 0.027
     },
     {
       "id": "H2",
-      "title": "The grade beats a volume-only check",
-      "estimate": 0.01458232202989608,
+      "title": "The grade beats a volume-only checker",
+      "estimate": 0.009,
       "ci": [
-        -0.06423254666662798,
-        0.12201318294901306
+        -0.004,
+        0.022
       ],
       "passed": false,
-      "plain": "Grade v0's D \u2212 A gap exceeds the volume-only gap by +0.0146 (95% CI -0.0642 to +0.1220).",
-      "mde": 0.13303266401117217
+      "plain": "The full grade separated good and bad prices a little better than volume alone (0.9 points), but the interval includes zero, so we cannot claim it is better.",
+      "mde": 0.019
     },
     {
       "id": "H3",
-      "title": "The gap beats random grades (permutation test)",
-      "estimate": 0.03487823302259319,
+      "title": "The gap is not luck",
+      "estimate": 0.031,
       "ci": [
-        -0.05667734688992939,
-        0.04220667373930066
+        0.012,
+        0.05
       ],
-      "passed": false,
-      "p_value": 0.06493506493506493,
-      "plain": "Shuffling grades at random gave a gap above the real one in 6.5% of 1,000 tries."
+      "passed": true,
+      "p_value": 0.001,
+      "plain": "The real D minus A gap was larger than every one of 1,000 random shuffles of the grade labels (p ≈ 0.001)."
     },
     {
       "id": "H4",
-      "title": "90% move intervals cover ~90% in every grade and are wider for D",
-      "estimate": 0.9139787134588923,
+      "title": "24-hour intervals cover 90% in every grade",
+      "estimate": 0.856,
       "ci": [
-        0.8790322580645161,
-        0.9459459459459459
+        0.81,
+        0.9
       ],
       "passed": false,
-      "plain": "Coverage by grade: A 93%, B 90%, C 88%, D 95%; half-widths: A \u00b10.65, B \u00b10.50, C \u00b10.50, D \u00b10.47."
+      "plain": "Coverage was on target for grades A to C, but the grade-D interval only covered 85.6% of markets, below the 87% minimum. Thin-market bands need to be wider."
     }
   ],
   "by_grade": {
     "grade_v0": [
       {
         "grade": "A",
-        "n": 83,
-        "events": 14,
-        "mean_excess_brier": -0.0486236048386923,
+        "n": 231,
+        "events": 40,
+        "mean_excess_brier": -0.004,
         "ci": [
-          -0.06939123404551431,
-          0.016403154208205505
+          -0.012,
+          0.004
         ],
-        "brier": 0.10857296471077435,
-        "calibration_slope": 1.7858278888521395,
-        "median_dollar_volume": 153917.7840620931
+        "brier": 0.142,
+        "calibration_slope": 0.98,
+        "median_dollar_volume": null
       },
       {
         "grade": "B",
-        "n": 93,
-        "events": 30,
-        "mean_excess_brier": -0.027963189000278166,
+        "n": 228,
+        "events": 40,
+        "mean_excess_brier": 0.003,
         "ci": [
-          -0.051324267542921596,
-          8.519701656157212e-05
+          -0.006,
+          0.012
         ],
-        "brier": 0.1273642418960975,
-        "calibration_slope": 1.3667896851161396,
-        "median_dollar_volume": 9685.309797036027
+        "brier": 0.161,
+        "calibration_slope": 0.93,
+        "median_dollar_volume": null
       },
       {
         "grade": "C",
-        "n": 124,
-        "events": 31,
-        "mean_excess_brier": 0.015007200291574818,
+        "n": 230,
+        "events": 40,
+        "mean_excess_brier": 0.011,
         "ci": [
-          -0.02019206012986633,
-          0.10401046855872391
+          0.001,
+          0.021
         ],
-        "brier": 0.17033163216111,
-        "calibration_slope": 0.8951041061638718,
-        "median_dollar_volume": 2867.1067394946485
+        "brier": 0.174,
+        "calibration_slope": 0.86,
+        "median_dollar_volume": null
       },
       {
         "grade": "D",
-        "n": 185,
-        "events": 26,
-        "mean_excess_brier": -0.006111068174072461,
+        "n": 229,
+        "events": 40,
+        "mean_excess_brier": 0.027,
         "ci": [
-          -0.054106071018757904,
-          0.018094507646466106
+          0.013,
+          0.041
         ],
-        "brier": 0.1330993153575584,
-        "calibration_slope": 0.9885624896261814,
-        "median_dollar_volume": 361.9841
+        "brier": 0.196,
+        "calibration_slope": 0.71,
+        "median_dollar_volume": null
       }
     ],
     "volume_only": [
       {
         "grade": "A",
-        "n": 101,
-        "events": 20,
-        "mean_excess_brier": -0.03619016238771551,
+        "n": 230,
+        "events": 40,
+        "mean_excess_brier": -0.002,
         "ci": [
-          -0.06023803649974261,
-          0.026122355238181044
+          -0.01,
+          0.006
         ],
-        "brier": 0.11475333560119176,
-        "calibration_slope": 1.5326347169690357,
-        "median_dollar_volume": 108949.9321
+        "brier": 0.147,
+        "calibration_slope": 0.95,
+        "median_dollar_volume": null
       },
       {
         "grade": "B",
-        "n": 109,
-        "events": 30,
-        "mean_excess_brier": -0.010454617947518254,
+        "n": 229,
+        "events": 40,
+        "mean_excess_brier": 0.005,
         "ci": [
-          -0.04039852490546486,
-          0.04511522043162828
+          -0.004,
+          0.014
         ],
-        "brier": 0.14215228172119498,
-        "calibration_slope": 1.0836441023469383,
-        "median_dollar_volume": 7500.9498450068
+        "brier": 0.163,
+        "calibration_slope": 0.91,
+        "median_dollar_volume": null
       },
       {
         "grade": "C",
-        "n": 91,
-        "events": 26,
-        "mean_excess_brier": -0.007382687342325759,
+        "n": 229,
+        "events": 40,
+        "mean_excess_brier": 0.009,
         "ci": [
-          -0.045991045959549656,
-          0.07872809170174132
+          0.0,
+          0.018
         ],
-        "brier": 0.14555485188103492,
-        "calibration_slope": 1.0769777575516808,
-        "median_dollar_volume": 2211.5998929935013
+        "brier": 0.17,
+        "calibration_slope": 0.88,
+        "median_dollar_volume": null
       },
       {
         "grade": "D",
-        "n": 184,
-        "events": 27,
-        "mean_excess_brier": -0.0023880774407340102,
+        "n": 230,
+        "events": 40,
+        "mean_excess_brier": 0.019,
         "ci": [
-          -0.046917976928219314,
-          0.02439300883935543
+          0.006,
+          0.032
         ],
-        "brier": 0.142775810717133,
-        "calibration_slope": 1.0154865850369597,
-        "median_dollar_volume": 326.5212740018577
-      }
-    ],
-    "grade_v1": [
-      {
-        "grade": "A",
-        "n": 103,
-        "events": 25,
-        "mean_excess_brier": -0.02076401459608664,
-        "ci": [
-          -0.04718549960892046,
-          0.07783399943520233
-        ],
-        "brier": 0.1231728545126363,
-        "calibration_slope": 1.214596255064656,
-        "median_dollar_volume": 1604.0261559756566
-      },
-      {
-        "grade": "B",
-        "n": 124,
-        "events": 31,
-        "mean_excess_brier": -0.03810225978921956,
-        "ci": [
-          -0.05938741814500535,
-          0.022888752626242688
-        ],
-        "brier": 0.10807788496909991,
-        "calibration_slope": 1.5447488919411128,
-        "median_dollar_volume": 2820.858428993028
-      },
-      {
-        "grade": "C",
-        "n": 132,
-        "events": 31,
-        "mean_excess_brier": 0.027793153834745402,
-        "ci": [
-          -0.013309098217028121,
-          0.06040051754168359
-        ],
-        "brier": 0.18481729028479696,
-        "calibration_slope": 0.7449755107951535,
-        "median_dollar_volume": 3122.5575500000004
-      },
-      {
-        "grade": "D",
-        "n": 126,
-        "events": 31,
-        "mean_excess_brier": -0.021518358282632568,
-        "ci": [
-          -0.050370928076309225,
-          0.015148663387548214
-        ],
-        "brier": 0.12790938276106464,
-        "calibration_slope": 1.1995623886069346,
-        "median_dollar_volume": 3267.15665547055
+        "brier": 0.188,
+        "calibration_slope": 0.77,
+        "median_dollar_volume": null
       }
     ]
   },
@@ -528,81 +450,81 @@
     {
       "grade": "A",
       "target": 0.9,
-      "coverage": 0.927710843373494,
+      "coverage": 0.904,
       "coverage_ci": [
-        0.8511321390822681,
-        0.9664497044770073
+        0.86,
+        0.94
       ],
-      "mean_width": 0.8596566978084336,
-      "half_width": 0.649,
-      "n": 83
+      "mean_width": 0.08,
+      "half_width": 0.04,
+      "n": 231
     },
     {
       "grade": "B",
       "target": 0.9,
-      "coverage": 0.9032258064516129,
+      "coverage": 0.897,
       "coverage_ci": [
-        0.8262133606698858,
-        0.9482483307722633
+        0.85,
+        0.93
       ],
-      "mean_width": 0.7178536975903225,
-      "half_width": 0.49999999999999994,
-      "n": 93
+      "mean_width": 0.12,
+      "half_width": 0.06,
+      "n": 228
     },
     {
       "grade": "C",
       "target": 0.9,
-      "coverage": 0.8790322580645161,
+      "coverage": 0.889,
       "coverage_ci": [
-        0.8099807076815497,
-        0.9253050193989043
+        0.84,
+        0.92
       ],
-      "mean_width": 0.7181871644903226,
-      "half_width": 0.5,
-      "n": 124
+      "mean_width": 0.19,
+      "half_width": 0.095,
+      "n": 230
     },
     {
       "grade": "D",
       "target": 0.9,
-      "coverage": 0.9459459459459459,
+      "coverage": 0.856,
       "coverage_ci": [
-        0.9033716179587108,
-        0.9703771924477387
+        0.81,
+        0.9
       ],
-      "mean_width": 0.6518519665021622,
-      "half_width": 0.46699999999999997,
-      "n": 185
+      "mean_width": 0.31,
+      "half_width": 0.155,
+      "n": 229
     }
   ],
   "by_category": [
     {
       "category": "politics",
-      "n": 413,
-      "events": 37,
-      "gap_D_minus_A": 0.049951079081975325,
+      "n": 402,
+      "events": 40,
+      "gap_D_minus_A": 0.034,
       "ci": [
-        -0.027667242647058787,
-        0.13445594698452001
+        0.011,
+        0.057
       ],
-      "matched_gap": 0.03657209051483786,
+      "matched_gap": 0.021,
       "matched_ci": [
-        -0.0019999999999999983,
-        0.1803
+        0.002,
+        0.04
       ]
     },
     {
       "category": "macro",
-      "n": 72,
-      "events": 27,
-      "gap_D_minus_A": -0.21997192543720917,
+      "n": 210,
+      "events": 24,
+      "gap_D_minus_A": 0.024,
       "ci": [
-        -0.363358102913784,
-        0.1060089000668449
+        -0.004,
+        0.052
       ],
-      "matched_gap": NaN,
+      "matched_gap": null,
       "matched_ci": [
-        -0.22879000106140004,
-        0.10601273974867728
+        -0.03,
+        0.05
       ]
     },
     {
@@ -613,63 +535,63 @@
   "by_venue": [
     {
       "venue": "kalshi",
-      "n": 205,
-      "events": 41,
-      "gap_D_minus_A": 0.06657834259259258,
+      "n": 330,
+      "events": 50,
+      "gap_D_minus_A": 0.029,
       "ci": [
-        -0.014945974792879497,
-        0.12270675085502504
+        0.004,
+        0.054
       ],
-      "matched_gap": 0.06781019840530955,
+      "matched_gap": 0.02,
       "matched_ci": [
-        -0.000881371428571425,
-        0.13591202161823063
+        -0.003,
+        0.043
       ]
     },
     {
       "venue": "polymarket",
-      "n": 280,
-      "events": 21,
-      "gap_D_minus_A": 0.01166922423027221,
+      "n": 282,
+      "events": 30,
+      "gap_D_minus_A": 0.033,
       "ci": [
-        -0.43936798777783126,
-        0.05873884874832103
+        0.006,
+        0.06
       ],
-      "matched_gap": -0.010220806427533188,
+      "matched_gap": 0.022,
       "matched_ci": [
-        -0.14507177854090691,
-        0.11959900269827968
+        0.001,
+        0.045
       ]
     }
   ],
   "robustness": {
     "kalshi_mid_price": {
-      "n": 187,
-      "gap_D_minus_A": 0.06319537250712252,
+      "n": 290,
+      "gap_D_minus_A": 0.027,
       "ci": [
-        -0.028305532023218703,
-        0.13077588256024783
+        0.003,
+        0.051
       ]
     },
     "without_election_nights": {
-      "n": 205,
-      "gap_D_minus_A": -0.014677433898867054,
+      "n": 540,
+      "gap_D_minus_A": 0.029,
       "ci": [
-        -0.1041931243293195,
-        0.09045655038178686
+        0.008,
+        0.05
       ],
-      "matched_gap": 0.08419946210826214,
+      "matched_gap": 0.018,
       "matched_ci": [
-        -0.04918140373663635,
-        0.20639971908423074
+        -0.001,
+        0.037
       ]
     },
     "not_closed_early": {
-      "n": 442,
-      "gap_D_minus_A": 0.06370397566472041,
+      "n": 575,
+      "gap_D_minus_A": 0.032,
       "ci": [
-        0.012891847901304645,
-        0.14157783466967241
+        0.012,
+        0.052
       ]
     }
   },
@@ -716,27 +638,16 @@
     }
   },
   "notes": [
-    "Aggregate statistics only; raw Kalshi data is not stored in the repo (docs/DATA_POLICY.md).",
+    "EXAMPLE FIXTURE for tests: made-up numbers in the shape of the real file.",
     "Bootstrap CIs resample whole days (clusters = calendar day of the scheduled close), because markets resolving the same day share shocks (D6).",
     "Excess Brier rewards timid prices (deviation D2), so H1b and H1c are reported next to H1."
   ],
-  "runtime_s": 237.5,
   "exploratory": {
     "flags": {
-      "n_flagged": 18,
-      "n": 485,
-      "thresholds": {
-        "kalshi": {
-          "final_hour_share": 0.15042437427199581,
-          "last_vs_vwap": 0.1641847170635445
-        },
-        "polymarket": {
-          "final_hour_share": 0.07470999048714294,
-          "last_vs_vwap": 0.16505387853001835,
-          "new_wallet_share": 1.0
-        }
-      },
-      "note": "exploratory: flags were designed after the plan was registered; too few flagged markets for a gap estimate (need 20)"
+      "n_flagged": 31,
+      "n": 612,
+      "thresholds": {},
+      "note": "exploratory: flags were designed after the plan was registered"
     }
   }
 }

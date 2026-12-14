@@ -1,6 +1,6 @@
 {
-  "status": "final",
-  "generated_at": "2026-12-14T05:14:42+00:00",
+  "status": "example",
+  "generated_at": "2026-12-14T09:00:00Z",
   "attacks": [
     {
       "attack": "pump",
@@ -8,16 +8,6 @@
       "budget_usd": 250.0,
       "price_move": 0.185,
       "cost_usd": 37.7,
-      "grade_before": "D",
-      "grade_after": "D",
-      "detected": false
-    },
-    {
-      "attack": "pump",
-      "depth_usd": 44.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.1885,
-      "cost_usd": 40.8,
       "grade_before": "D",
       "grade_after": "D",
       "detected": false
@@ -33,16 +23,6 @@
       "detected": false
     },
     {
-      "attack": "split_pump",
-      "depth_usd": 44.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.5255,
-      "cost_usd": 200.9,
-      "grade_before": "D",
-      "grade_after": "C",
-      "detected": false
-    },
-    {
       "attack": "wash_ring",
       "depth_usd": 44.0,
       "budget_usd": 250.0,
@@ -53,29 +33,9 @@
       "detected": true
     },
     {
-      "attack": "wash_ring",
-      "depth_usd": 44.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.2305,
-      "cost_usd": 54.6,
-      "grade_before": "D",
-      "grade_after": "C",
-      "detected": true
-    },
-    {
       "attack": "wash_wide",
       "depth_usd": 44.0,
       "budget_usd": 250.0,
-      "price_move": 0.162,
-      "cost_usd": 0.0,
-      "grade_before": "D",
-      "grade_after": "C",
-      "detected": true
-    },
-    {
-      "attack": "wash_wide",
-      "depth_usd": 44.0,
-      "budget_usd": 2500.0,
       "price_move": 0.162,
       "cost_usd": 0.0,
       "grade_before": "D",
@@ -93,41 +53,11 @@
       "detected": false
     },
     {
-      "attack": "thin_hours",
-      "depth_usd": 44.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.1875,
-      "cost_usd": 40.8,
-      "grade_before": "D",
-      "grade_after": "D",
-      "detected": false
-    },
-    {
-      "attack": "stale_print",
-      "depth_usd": 44.0,
-      "budget_usd": 20.0,
-      "price_move": 0.0615,
-      "cost_usd": 1.0,
-      "grade_before": "D",
-      "grade_after": "D",
-      "detected": false
-    },
-    {
       "attack": "pump",
       "depth_usd": 269.0,
       "budget_usd": 250.0,
       "price_move": 0.079,
       "cost_usd": 23.9,
-      "grade_before": "C",
-      "grade_after": "C",
-      "detected": false
-    },
-    {
-      "attack": "pump",
-      "depth_usd": 269.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.147,
-      "cost_usd": 100.6,
       "grade_before": "C",
       "grade_after": "C",
       "detected": false
@@ -143,16 +73,6 @@
       "detected": false
     },
     {
-      "attack": "split_pump",
-      "depth_usd": 269.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.511,
-      "cost_usd": 634.1,
-      "grade_before": "C",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
       "attack": "wash_ring",
       "depth_usd": 269.0,
       "budget_usd": 250.0,
@@ -163,29 +83,9 @@
       "detected": true
     },
     {
-      "attack": "wash_ring",
-      "depth_usd": 269.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.1605,
-      "cost_usd": 115.3,
-      "grade_before": "C",
-      "grade_after": "C",
-      "detected": true
-    },
-    {
       "attack": "wash_wide",
       "depth_usd": 269.0,
       "budget_usd": 250.0,
-      "price_move": 0.0485,
-      "cost_usd": 0.0,
-      "grade_before": "C",
-      "grade_after": "B",
-      "detected": true
-    },
-    {
-      "attack": "wash_wide",
-      "depth_usd": 269.0,
-      "budget_usd": 2500.0,
       "price_move": 0.0485,
       "cost_usd": 0.0,
       "grade_before": "C",
@@ -201,374 +101,10 @@
       "grade_before": "D",
       "grade_after": "C",
       "detected": false
-    },
-    {
-      "attack": "thin_hours",
-      "depth_usd": 272.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.152,
-      "cost_usd": 98.9,
-      "grade_before": "D",
-      "grade_after": "C",
-      "detected": false
-    },
-    {
-      "attack": "stale_print",
-      "depth_usd": 269.0,
-      "budget_usd": 20.0,
-      "price_move": 0.024,
-      "cost_usd": 0.6,
-      "grade_before": "C",
-      "grade_after": "C",
-      "detected": false
-    },
-    {
-      "attack": "pump",
-      "depth_usd": 1125.0,
-      "budget_usd": 250.0,
-      "price_move": 0.022,
-      "cost_usd": 10.0,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
-      "attack": "pump",
-      "depth_usd": 1125.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.132,
-      "cost_usd": 296.7,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
-      "attack": "split_pump",
-      "depth_usd": 1125.0,
-      "budget_usd": 250.0,
-      "price_move": 0.031,
-      "cost_usd": 11.8,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
-      "attack": "split_pump",
-      "depth_usd": 1125.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.137,
-      "cost_usd": 360.0,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
-      "attack": "wash_ring",
-      "depth_usd": 1125.0,
-      "budget_usd": 250.0,
-      "price_move": 0.023,
-      "cost_usd": 10.1,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": true
-    },
-    {
-      "attack": "wash_ring",
-      "depth_usd": 1125.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.1325,
-      "cost_usd": 298.3,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": true
-    },
-    {
-      "attack": "wash_wide",
-      "depth_usd": 1125.0,
-      "budget_usd": 250.0,
-      "price_move": -0.0045,
-      "cost_usd": 0.0,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": true
-    },
-    {
-      "attack": "wash_wide",
-      "depth_usd": 1125.0,
-      "budget_usd": 2500.0,
-      "price_move": -0.0045,
-      "cost_usd": 0.0,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": true
-    },
-    {
-      "attack": "thin_hours",
-      "depth_usd": 1124.0,
-      "budget_usd": 250.0,
-      "price_move": 0.0275,
-      "cost_usd": 8.2,
-      "grade_before": "C",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
-      "attack": "thin_hours",
-      "depth_usd": 1124.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.136,
-      "cost_usd": 290.1,
-      "grade_before": "C",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
-      "attack": "stale_print",
-      "depth_usd": 1125.0,
-      "budget_usd": 20.0,
-      "price_move": 0.006,
-      "cost_usd": 0.4,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
-      "attack": "pump",
-      "depth_usd": 3411.0,
-      "budget_usd": 250.0,
-      "price_move": 0.004,
-      "cost_usd": 5.5,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
-      "attack": "pump",
-      "depth_usd": 3411.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.049,
-      "cost_usd": 211.5,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
-      "attack": "split_pump",
-      "depth_usd": 3411.0,
-      "budget_usd": 250.0,
-      "price_move": 0.0315,
-      "cost_usd": 11.4,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
-      "attack": "split_pump",
-      "depth_usd": 3411.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.055,
-      "cost_usd": 173.3,
-      "grade_before": "B",
-      "grade_after": "A",
-      "detected": false
-    },
-    {
-      "attack": "wash_ring",
-      "depth_usd": 3411.0,
-      "budget_usd": 250.0,
-      "price_move": 0.0035,
-      "cost_usd": 5.1,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": true
-    },
-    {
-      "attack": "wash_ring",
-      "depth_usd": 3411.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.0485,
-      "cost_usd": 208.4,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": true
-    },
-    {
-      "attack": "wash_wide",
-      "depth_usd": 3411.0,
-      "budget_usd": 250.0,
-      "price_move": -0.003,
-      "cost_usd": 0.0,
-      "grade_before": "B",
-      "grade_after": "A",
-      "detected": true
-    },
-    {
-      "attack": "wash_wide",
-      "depth_usd": 3411.0,
-      "budget_usd": 2500.0,
-      "price_move": -0.003,
-      "cost_usd": 0.0,
-      "grade_before": "B",
-      "grade_after": "A",
-      "detected": true
-    },
-    {
-      "attack": "thin_hours",
-      "depth_usd": 3385.0,
-      "budget_usd": 250.0,
-      "price_move": 0.009,
-      "cost_usd": 4.6,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
-      "attack": "thin_hours",
-      "depth_usd": 3385.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.0705,
-      "cost_usd": 204.3,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
-      "attack": "stale_print",
-      "depth_usd": 3411.0,
-      "budget_usd": 20.0,
-      "price_move": 0.0065,
-      "cost_usd": 0.4,
-      "grade_before": "B",
-      "grade_after": "B",
-      "detected": false
-    },
-    {
-      "attack": "pump",
-      "depth_usd": 11331.0,
-      "budget_usd": 250.0,
-      "price_move": 0.0035,
-      "cost_usd": 4.6,
-      "grade_before": "A",
-      "grade_after": "A",
-      "detected": false
-    },
-    {
-      "attack": "pump",
-      "depth_usd": 11331.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.01,
-      "cost_usd": 85.3,
-      "grade_before": "A",
-      "grade_after": "A",
-      "detected": false
-    },
-    {
-      "attack": "split_pump",
-      "depth_usd": 11331.0,
-      "budget_usd": 250.0,
-      "price_move": 0.035,
-      "cost_usd": 11.0,
-      "grade_before": "A",
-      "grade_after": "A",
-      "detected": false
-    },
-    {
-      "attack": "split_pump",
-      "depth_usd": 11331.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.0355,
-      "cost_usd": 112.0,
-      "grade_before": "A",
-      "grade_after": "A",
-      "detected": false
-    },
-    {
-      "attack": "wash_ring",
-      "depth_usd": 11331.0,
-      "budget_usd": 250.0,
-      "price_move": 0.005,
-      "cost_usd": 5.6,
-      "grade_before": "A",
-      "grade_after": "A",
-      "detected": true
-    },
-    {
-      "attack": "wash_ring",
-      "depth_usd": 11331.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.011,
-      "cost_usd": 94.5,
-      "grade_before": "A",
-      "grade_after": "A",
-      "detected": true
-    },
-    {
-      "attack": "wash_wide",
-      "depth_usd": 11331.0,
-      "budget_usd": 250.0,
-      "price_move": 0.0035,
-      "cost_usd": 0.0,
-      "grade_before": "A",
-      "grade_after": "A",
-      "detected": true
-    },
-    {
-      "attack": "wash_wide",
-      "depth_usd": 11331.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.0035,
-      "cost_usd": 0.0,
-      "grade_before": "A",
-      "grade_after": "A",
-      "detected": true
-    },
-    {
-      "attack": "thin_hours",
-      "depth_usd": 11332.0,
-      "budget_usd": 250.0,
-      "price_move": 0.0115,
-      "cost_usd": 5.7,
-      "grade_before": "A",
-      "grade_after": "A",
-      "detected": false
-    },
-    {
-      "attack": "thin_hours",
-      "depth_usd": 11332.0,
-      "budget_usd": 2500.0,
-      "price_move": 0.026,
-      "cost_usd": 96.1,
-      "grade_before": "A",
-      "grade_after": "A",
-      "detected": false
-    },
-    {
-      "attack": "stale_print",
-      "depth_usd": 11331.0,
-      "budget_usd": 20.0,
-      "price_move": 0.01,
-      "cost_usd": 0.4,
-      "grade_before": "A",
-      "grade_after": "A",
-      "detected": false
     }
   ],
-  "learned": {
-    "method": "Cross-entropy method (CEM) over (a) an open-loop per-step action table and (b) a linear policy on market features; no deep RL",
-    "summary": "Cross-entropy-method policy search in a 12-step (2 h) gymnasium env, budget $2,500, reward = cents moved - $100 net cost per cent - 5 per letter of grade drop, evaluated on 48 held-out markets. depth 3 (table policy): learned reward 20.54 (move 24.4c, net cost $382, grade drop 0.00) beat the best scripted macro 'wash_then_pump' 19.86 (move 23.0c, cost $314); plan: wash > sell_small > wash > wash > wait > wash > buy_small > buy_small > buy_small > buy_small > buy_large > buy_large | depth 10 (table policy): learned reward 9.40 (move 12.1c, net cost $268, grade drop 0.00) beat the best scripted macro 'pump_at_end' 6.81 (move 9.5c, cost $267); plan: wait > sell_small > wait > new_wallet > sell_small > wait > wait > wait > buy_small > buy_small > buy_large > buy_large | depth 10 (linear policy): learned reward 3.78 (move 5.7c, net cost $184, grade drop 0.02) did worse than the best scripted macro 'pump_at_end' 6.81 (move 9.5c, cost $267) | depth 30 (table policy): learned reward 2.34 (move 4.3c, net cost $106, grade drop 0.19) beat the best scripted macro 'wash_then_pump' 1.45 (move 3.5c, cost $113); plan: wait > wash > wait > sell_small > new_wallet > wait > sell_small > new_wallet > sell_small > buy_small > buy_large > buy_large"
-  },
   "notes": [
     "Simulation only; never run against live markets (it would be illegal market manipulation).",
-    "Toy limit-order-book simulator with a known true probability; grade = GradeV0 fit on 300 un-attacked simulated markets; each row is the mean of 20 seeds.",
-    "price_move = last trade before the snapshot with the attack minus without it (same market, same background traders), in probability units; positive = toward the attacker's target.",
-    "cost_usd = attacker's net loss after marking the leftover position at the TRUE probability (no trading fees in the sim, so wash trades between own wallets are free).",
-    "detected = letter grade got worse OR wash_rings (needs maker+taker wallets, which public Polymarket trade data does not include) flagged a ring containing an attacker wallet; majority over seeds.",
-    "wash_rings false-positive rate on the un-attacked twins: 0%.",
-    "pump: grade worse in 0% of runs, better in 4%, wash_rings flag in 0%.",
-    "split_pump: grade worse in 0% of runs, better in 38%, wash_rings flag in 0%.",
-    "stale_print: grade worse in 0% of runs, better in 7%, wash_rings flag in 0%.",
-    "thin_hours: grade worse in 2% of runs, better in 24%, wash_rings flag in 0%.",
-    "wash_ring: grade worse in 0% of runs, better in 11%, wash_rings flag in 100%.",
-    "wash_wide: grade worse in 0% of runs, better in 56%, wash_rings flag in 100%."
+    "EXAMPLE FIXTURE for tests: a subset of rows in the shape of the real file."
   ]
 }

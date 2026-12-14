@@ -51,8 +51,10 @@ describe('loadJson', () => {
   });
 });
 
-describe('fixtures match the data contracts', () => {
-  const dir = path.resolve(__dirname, '../../public/data');
+// The example fixtures the page tests use (src/__tests__/fixtures/). The real
+// files in public/data/ are checked in realData.test.js.
+describe('test fixtures match the data contracts', () => {
+  const dir = path.resolve(__dirname, 'fixtures');
   const read = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
 
   it('examples.json has example:true and well-formed markets', () => {

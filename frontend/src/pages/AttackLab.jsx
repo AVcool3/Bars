@@ -7,14 +7,15 @@
  *                          grade_before, grade_after, detected }], notes: [...] }
  * Same missing / "pending" handling as the Evidence page.
  *
- * Layout: headline counts, the cost-vs-depth chart, then the full table.
+ * Layout: headline counts (plus a "cost $0" count and sentence when some
+ * attacks were free), the cost-vs-depth chart, then the full table.
  * `AttackLab` loads the file; `AttackView` only renders (used by tests).
  */
 import LoadState from '../components/LoadState.jsx';
 import ExampleTag, { isExampleData } from '../components/ExampleTag.jsx';
 import GradeBadge from '../components/GradeBadge.jsx';
 import Stat from '../components/Stat.jsx';
-import CostDepthChart, { costPerPoint } from '../components/charts/CostDepthChart.jsx';
+import CostDepthChart, { costPerPoint, isFree } from '../components/charts/CostDepthChart.jsx';
 import { FILES, useJson } from '../lib/data.js';
 import { dollars, isNum } from '../lib/format.js';
 
@@ -38,6 +39,9 @@ export function AttackView({ data }) {
   if (!data || data.status === 'pending') return <LoadState result={{ state: 'pending' }} what="Attack simulations" />;
   const attacks = Array.isArray(data.attacks) ? data.attacks : [];
   const caught = attacks.filter((a) => a.detected).length;
+  // Attacks that cost nothing at all (no fees in the simulator): the headline finding.
+  const free = attacks.filter(isFree);
+  const freeKinds = [...new Set(free.map((a) => a.attack))];
 
   return (
     <div className="attacks">
@@ -51,7 +55,20 @@ export function AttackView({ data }) {
         <Stat label="Simulated attacks" value={attacks.length} />
         <Stat label="Caught by the grade" value={caught} />
         <Stat label="Missed" value={attacks.length - caught} />
+        {free.length > 0 && (
+          <Stat label="Cost $0 in the simulation" value={free.length} note={freeKinds.join(', ')} />
+        )}
       </div>
+      {free.length > 0 && (
+        <p className="lede" data-testid="free-note">
+          <strong>
+            {free.length} of {attacks.length} attacks cost nothing
+          </strong>{' '}
+          ({freeKinds.join(', ')}): trading back and forth between your own wallets is free when there are no trading
+          fees, as in this simulator. They are drawn as diamonds in the “$0” lane at the bottom of the chart, because a
+          log scale cannot show zero.
+        </p>
+      )}
 
       <section className="ev-section">
         <h2>Cost to move the price vs. market depth</h2>
@@ -86,7 +103,8 @@ export function AttackView({ data }) {
                   <td className="num">{dollars(a.budget_usd)}</td>
                   <td className="num">{dollars(a.cost_usd)}</td>
                   <td className="num">{isNum(a.price_move) ? ptsText(a.price_move) : '–'}</td>
-                  <td className="num">{dollars(costPerPoint(a))}</td>
+                  {/* "free" instead of "–" when the attack cost exactly $0 */}
+                  <td className="num">{isFree(a) ? 'free' : dollars(costPerPoint(a))}</td>
                   <td>
                     <span className="grade-change">
                       <GradeBadge grade={a.grade_before} size="sm" />

@@ -6,8 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Evidence, { EvidenceView } from '../pages/Evidence.jsx';
 
-// Use the real example fixture so the test also checks the file matches the contract.
-const fixture = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../public/data/phase0_results.json'), 'utf8'));
+// Tests read EXAMPLE fixtures from src/__tests__/fixtures/, never public/data/
+// (the backend overwrites public/data/ with real results). The real files are
+// checked separately, for their data contract only, in realData.test.js.
+const fixture = JSON.parse(fs.readFileSync(path.resolve(__dirname, './fixtures/phase0_results.json'), 'utf8'));
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -58,6 +60,73 @@ const election = {
   by_grade: [{ grade: 'A', n: 160, mean_excess_brier: -0.002, ci: [-0.01, 0.006], brier: 0.12, calibration_slope: 1.01 }],
   coverage: [{ grade: 'A', coverage: 0.912, half_width: 0.04, n: 150 }],
 };
+
+/** The fixture turned into a FINAL file whose H1 failed, like the real results. */
+function finalFailed({ days = 51, mde = 0.2215 } = {}) {
+  return {
+    ...fixture,
+    status: 'final',
+    n_markets: { ...fixture.n_markets, focus_test_events: days },
+    hypotheses: fixture.hypotheses.map((h) => (h.id === 'H1' ? { ...h, passed: false, mde } : h)),
+  };
+}
+
+describe('headline finding (final results, H1 failed)', () => {
+  it('states plainly that no effect was found, with numbers from the JSON', () => {
+    render(<EvidenceView data={finalFailed()} />);
+    const box = screen.getByTestId('headline-finding');
+    expect(box).toHaveTextContent('The pre-registered test did not find an effect.');
+    expect(box).toHaveTextContent('With only 51 independent days in the test set');
+    expect(box).toHaveTextContent('smallest effect it could detect (0.22)');
+    expect(box).toHaveTextContent('“not enough data yet”, not “no effect”');
+  });
+
+  it('uses whatever numbers the file has (nothing hard-coded)', () => {
+    render(<EvidenceView data={finalFailed({ days: 73, mde: 0.1449 })} />);
+    expect(screen.getByTestId('headline-finding')).toHaveTextContent(/only 73 independent days.*\(0\.14\)/);
+  });
+
+  it('is not shown for example data or when H1 passed', () => {
+    render(<EvidenceView data={fixture} />); // status "example", H1 passed
+    expect(screen.queryByTestId('headline-finding')).not.toBeInTheDocument();
+    const passed = { ...finalFailed(), hypotheses: fixture.hypotheses };
+    render(<EvidenceView data={passed} />);
+    expect(screen.queryByTestId('headline-finding')).not.toBeInTheDocument();
+  });
+});
+
+describe('robustness, venues, exploratory and nulls', () => {
+  it('shows the robustness rows with readable labels', () => {
+    render(<EvidenceView data={fixture} />);
+    const rob = screen.getByTestId('robustness');
+    expect(within(rob).getAllByRole('row')).toHaveLength(Object.keys(fixture.robustness).length + 1);
+    expect(within(rob).getByText(/bid-ask midpoint/)).toBeInTheDocument();
+    expect(within(rob).getByText(/election nights/)).toBeInTheDocument();
+    expect(within(rob).getByText(/scheduled close/)).toBeInTheDocument();
+  });
+
+  it('labels the exploratory flags as not pre-registered', () => {
+    render(<EvidenceView data={fixture} />);
+    const ex = screen.getByTestId('exploratory');
+    expect(ex).toHaveTextContent(/exploratory, not pre-registered/i);
+    expect(ex).toHaveTextContent(`${fixture.exploratory.flags.n_flagged} of ${fixture.exploratory.flags.n}`);
+  });
+
+  it('renders null gaps (macro matched_gap, an n-only "other" row) as dashes, never NaN', () => {
+    const { container } = render(<EvidenceView data={fixture} />);
+    expect(screen.getByText('other')).toBeInTheDocument();
+    expect(screen.getByText('Polymarket')).toBeInTheDocument(); // by-venue table
+    expect(container.innerHTML).not.toMatch(/NaN|Infinity|undefined/);
+  });
+
+  it('copes with a file that has none of the optional blocks', () => {
+    const { robustness, exploratory, by_venue, ...bare } = fixture;
+    render(<EvidenceView data={bare} />);
+    expect(screen.queryByTestId('robustness')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('exploratory')).not.toBeInTheDocument();
+    expect(screen.queryByText('By venue')).not.toBeInTheDocument();
+  });
+});
 
 describe('smallest detectable effect (mde)', () => {
   it('shows mde on each card plus the one-sentence explanation', () => {

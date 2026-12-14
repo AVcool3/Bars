@@ -8,8 +8,8 @@ import path from 'node:path';
 import { NOT_CONFIGURED, REFRESH_MS, apiBase, loadReliability, reliabilityUrl, useReliability } from '../lib/live.js';
 import LiveBox from '../components/LiveBox.jsx';
 
-// One real RELIABILITY object from the example fixture: the API returns this shape.
-const examples = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../public/data/examples.json'), 'utf8'));
+// One RELIABILITY object from the example fixture (src/__tests__/fixtures/): the API returns this shape.
+const examples = JSON.parse(fs.readFileSync(path.resolve(__dirname, './fixtures/examples.json'), 'utf8'));
 const market = examples.markets[0];
 
 /** A minimal fake fetch Response. */

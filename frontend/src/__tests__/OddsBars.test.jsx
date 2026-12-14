@@ -2,7 +2,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import OddsBars, { OddsBadge } from '../components/OddsBars.jsx';
-import { safeInterval, pct, plusMinusText } from '../lib/format.js';
+import { dollars, safeInterval, pct, plusMinusText } from '../lib/format.js';
 
 /** A full RELIABILITY object, same shape as the API / examples.json. */
 function makeMarket(overrides = {}) {
@@ -171,5 +171,11 @@ describe('format helpers', () => {
     expect(plusMinusText([0.53, 0.7])).toBe('± 9');
     expect(plusMinusText([0.5, 0.502])).toBe('± <1');
     expect(plusMinusText(undefined)).toBe('');
+  });
+  it('dollars keeps cents under $1, so only a true zero prints "$0"', () => {
+    expect(dollars(0)).toBe('$0');
+    expect(dollars(0.4)).toBe('$0.40');
+    expect(dollars(1400)).toBe('$1.4k');
+    expect(dollars(null)).toBe('–');
   });
 });

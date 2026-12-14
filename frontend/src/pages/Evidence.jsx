@@ -20,10 +20,16 @@
  *
  * Sections, in order (each is a small function below, so they are easy to
  * reorder or delete):
- *   Summary line · Hypothesis cards (H1–H4, with "smallest detectable
- *   effect" when the file has `mde`) · Excess Brier by grade (chart + table) ·
- *   Reliability diagrams · Permutation test · Interval coverage · By category ·
+ *   Summary line · Headline finding (only for a final file whose H1 failed) ·
+ *   Hypothesis cards (with "smallest detectable effect" when the file has
+ *   `mde`) · Excess Brier by grade (chart + table) · Reliability diagrams ·
+ *   Permutation test · Interval coverage · By category · By venue ·
+ *   Robustness checks · Exploratory flags (clearly labelled, optional) ·
  *   Second check: 2024 election (optional) · Notes
+ *
+ * Real files contain null wherever the backend got NaN (e.g. a category with
+ * too few markets has no gap, or no `matched_gap`). Every table cell goes
+ * through stat()/int()/pct(), which print "–" for null, so nothing shows NaN.
  *
  * `Evidence` does the loading; `EvidenceView` only renders, which is what
  * the tests use.
@@ -80,6 +86,7 @@ export function EvidenceView({ data, election = null }) {
   return (
     <div className="evidence">
       <Summary data={data} />
+      <HeadlineFinding data={data} />
       <Hypotheses list={data.hypotheses ?? []} />
 
       <Section
@@ -115,8 +122,20 @@ export function EvidenceView({ data, election = null }) {
         title="By category"
         intro="The D minus A gap in mean excess Brier within each topic. Dots right of the zero line mean grade D markets were worse than grade A."
       >
-        <CategoryTable rows={data.by_category ?? []} />
+        <GapTable rows={data.by_category ?? []} labelKey="category" labelHeader="Category" />
       </Section>
+
+      {Array.isArray(data.by_venue) && data.by_venue.length > 0 && (
+        <Section
+          title="By venue"
+          intro="The same D minus A gap, computed separately for each exchange."
+        >
+          <GapTable rows={data.by_venue} labelKey="venue" labelHeader="Venue" format={venueName} />
+        </Section>
+      )}
+
+      <Robustness robustness={data.robustness} />
+      <Exploratory exploratory={data.exploratory} />
 
       <Election2024 data={election} />
 
@@ -208,6 +227,37 @@ function Verdict({ passed }) {
       <span aria-hidden="true">{state === 'pass' ? '✓' : state === 'fail' ? '✗' : '–'}</span>{' '}
       {state === 'pass' ? 'Passed' : state === 'fail' ? 'Failed' : 'Not evaluated'}
     </span>
+  );
+}
+
+/**
+ * Plain-language headline for a FINAL results file whose main test (H1)
+ * failed. Every number comes from the JSON:
+ *   - independent days = n_markets.focus_test_events. The bootstrap resamples
+ *     whole calendar days (see the notes in the file), so this is the real
+ *     sample size for the confidence intervals, not the number of markets.
+ *   - smallest detectable effect = H1's `mde`.
+ * Shown only when status is "final" and H1 has passed === false; renders
+ * nothing for example files, passing results or missing H1.
+ */
+function HeadlineFinding({ data }) {
+  const h1 = (data.hypotheses ?? []).find((h) => h?.id === 'H1');
+  if (data.status !== 'final' || !h1 || h1.passed !== false) return null;
+  const days = data.n_markets?.focus_test_events;
+  const mde = h1.mde;
+  return (
+    <div className="headline-finding" role="note" data-testid="headline-finding">
+      <p>
+        <strong>The pre-registered test did not find an effect.</strong>{' '}
+        {isNum(mde) && (
+          <>
+            {isNum(days) ? `With only ${int(days)} independent days in the test set, the` : 'The'} smallest effect it
+            could detect ({stat(mde, 2)}) is far larger than any plausible one — so this is “not enough data yet”, not
+            “no effect”.
+          </>
+        )}
+      </p>
+    </div>
   );
 }
 
@@ -368,9 +418,7 @@ function ByGradeTable({ byGrade = {} }) {
                   </td>
                   <td className="num">{int(r.n)}</td>
                   <td className="num">{signedStat(r.mean_excess_brier)}</td>
-                  <td className="num">
-                    {stat(r.ci?.[0])} to {stat(r.ci?.[1])}
-                  </td>
+                  <td className="num">{ciText(r.ci)}</td>
                   <td className="num">{stat(r.brier)}</td>
                   <td className="num">{stat(r.calibration_slope, 2)}</td>
                 </tr>
@@ -425,8 +473,77 @@ function CoverageTable({ rows }) {
   );
 }
 
-function CategoryTable({ rows }) {
+/** Human names for the robustness checks in results.robustness. Add new keys here. */
+const ROBUSTNESS_LABEL = {
+  kalshi_mid_price: 'Kalshi priced at the bid-ask midpoint instead of the last trade',
+  without_election_nights: 'Leaving out markets that closed on election nights',
+  not_closed_early: 'Only markets that ran to their scheduled close',
+};
+
+/**
+ * Robustness checks: the main D − A gap recomputed under different choices,
+ * to see whether the result hinges on one of them. Data: results.robustness,
+ * an object { check_name: { n, gap_D_minus_A, ci, matched_gap?, matched_ci? } }.
+ * Renders nothing if the file has no robustness block.
+ */
+function Robustness({ robustness }) {
+  if (!robustness || typeof robustness !== 'object') return null;
+  const rows = Object.entries(robustness)
+    .filter(([, v]) => v && typeof v === 'object')
+    .map(([key, v]) => ({ ...v, check: ROBUSTNESS_LABEL[key] ?? key.replace(/_/g, ' ') }));
+  if (rows.length === 0) return null;
+  return (
+    <Section
+      title="Robustness checks"
+      intro="The main D minus A gap, recomputed with one analysis choice changed at a time. If the answer flips sign or the interval moves a lot, the main result depends on that choice."
+    >
+      <div data-testid="robustness">
+        <GapTable rows={rows} labelKey="check" labelHeader="Check" capitalise={false} />
+      </div>
+    </Section>
+  );
+}
+
+/**
+ * Exploratory (NOT pre-registered) analyses. Currently only the manipulation
+ * flags: results.exploratory.flags = { n_flagged, n, thresholds, note }.
+ * Labelled with an "exploratory" pill so it is never read as a tested result.
+ */
+function Exploratory({ exploratory }) {
+  const flags = exploratory?.flags;
+  if (!flags || typeof flags !== 'object') return null;
+  return (
+    <Section title="Exploratory: manipulation flags">
+      <div className="exploratory" data-testid="exploratory">
+        <p>
+          <span className="exploratory-tag">exploratory, not pre-registered</span>{' '}
+          {isNum(flags.n_flagged) && isNum(flags.n) ? (
+            <>
+              <strong>{int(flags.n_flagged)}</strong> of {int(flags.n)} test markets were flagged as possibly
+              manipulated (unusual final-hour volume or a last price far from the volume-weighted average).
+            </>
+          ) : (
+            'Manipulation flags were computed for the test markets.'
+          )}
+        </p>
+        {flags.note && <p className="muted small">{String(flags.note)}</p>}
+      </div>
+    </Section>
+  );
+}
+
+/**
+ * Table of D − A gaps with 95% CIs and an inline CI strip, one row per group.
+ * Used for by_category, by_venue and the robustness checks.
+ *   labelKey     which field names the row ("category", "venue", "check")
+ *   format       optional function to prettify that label (e.g. venueName)
+ * A "same-price gap" column (matched_gap) is added when any row has that
+ * field, even if its value is null (then the cell shows "–"). Rows with only
+ * `n` (too few markets to estimate anything) show dashes.
+ */
+function GapTable({ rows, labelKey, labelHeader, format = (v) => v, capitalise = true }) {
   if (rows.length === 0) return <p className="muted">Not available.</p>;
+  const showMatched = rows.some((r) => 'matched_gap' in r);
   // shared scale for the inline CI strips: include 0 and every CI end
   const ends = rows.flatMap((r) => [r.ci?.[0], r.ci?.[1], r.gap_D_minus_A]).filter(isNum);
   const span = Math.max(...ends.map(Math.abs), 0.01) * 1.1;
@@ -436,10 +553,15 @@ function CategoryTable({ rows }) {
       <table>
         <thead>
           <tr>
-            <th scope="col">Category</th>
+            <th scope="col">{labelHeader}</th>
             <th scope="col" className="num">n</th>
             <th scope="col" className="num">D − A gap</th>
             <th scope="col" className="num">95% CI</th>
+            {showMatched && (
+              <th scope="col" className="num" title="D − A gap in Brier score comparing markets at the same displayed price">
+                Same-price gap (95% CI)
+              </th>
+            )}
             <th scope="col">
               <span className="sr-only">Gap with confidence interval; vertical line is zero</span>
               <span aria-hidden="true">0 = no difference</span>
@@ -447,28 +569,40 @@ function CategoryTable({ rows }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <tr key={r.category}>
-              <td className="cap">{r.category}</td>
-              <td className="num">{int(r.n)}</td>
-              <td className="num">{signedStat(r.gap_D_minus_A)}</td>
-              <td className="num">
-                {stat(r.ci?.[0])} to {stat(r.ci?.[1])}
-              </td>
-              <td>
-                <CiStrip
-                  estimate={r.gap_D_minus_A}
-                  ci={r.ci}
-                  domain={domain}
-                  label={`${r.category}: gap ${stat(r.gap_D_minus_A)}, 95% CI ${stat(r.ci?.[0])} to ${stat(r.ci?.[1])}`}
-                />
-              </td>
-            </tr>
-          ))}
+          {rows.map((r, i) => {
+            const label = format(r[labelKey]) || '–';
+            return (
+              <tr key={`${r[labelKey]}-${i}`}>
+                <td className={capitalise ? 'cap' : undefined}>{label}</td>
+                <td className="num">{int(r.n)}</td>
+                <td className="num">{signedStat(r.gap_D_minus_A)}</td>
+                <td className="num">{ciText(r.ci)}</td>
+                {showMatched && (
+                  <td className="num">
+                    {signedStat(r.matched_gap)}
+                    {isNum(r.matched_ci?.[0]) && <span className="muted"> ({ciText(r.matched_ci)})</span>}
+                  </td>
+                )}
+                <td>
+                  <CiStrip
+                    estimate={r.gap_D_minus_A}
+                    ci={r.ci}
+                    domain={domain}
+                    label={`${label}: gap ${stat(r.gap_D_minus_A)}, 95% CI ${ciText(r.ci)}`}
+                  />
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
   );
+}
+
+/** [lo, hi] -> "−0.231 to 0.079", or "–" when either end is missing. */
+function ciText(ci) {
+  return isNum(ci?.[0]) && isNum(ci?.[1]) ? `${stat(ci[0])} to ${stat(ci[1])}` : '–';
 }
 
 /**

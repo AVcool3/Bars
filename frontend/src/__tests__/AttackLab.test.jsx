@@ -6,7 +6,11 @@ import path from 'node:path';
 import AttackLab, { AttackView } from '../pages/AttackLab.jsx';
 import { costPerPoint } from '../components/charts/CostDepthChart.jsx';
 
-const fixture = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../public/data/attacks.json'), 'utf8'));
+// Tests read EXAMPLE fixtures from src/__tests__/fixtures/, never public/data/
+// (the backend overwrites public/data/ with real results). The real files are
+// checked separately, for their data contract only, in realData.test.js.
+
+const fixture = JSON.parse(fs.readFileSync(path.resolve(__dirname, './fixtures/attacks.json'), 'utf8'));
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -21,6 +25,28 @@ describe('<AttackView>', () => {
     expect(within(table).getAllByText('Caught')).toHaveLength(caught);
     expect(within(table).getAllByText('Missed')).toHaveLength(fixture.attacks.length - caught);
     expect(screen.getByText(/never run against live markets/)).toBeInTheDocument();
+  });
+
+  it('draws free (cost $0) attacks as diamonds in a "$0" lane, with a legend entry', () => {
+    const free = fixture.attacks.filter((a) => a.cost_usd === 0);
+    expect(free.length).toBeGreaterThan(0); // the fixture must include some
+    render(<AttackView data={fixture} />);
+    // still one point per attack, and the free ones are marked as such
+    const points = screen.getAllByTestId('attack-point');
+    expect(points).toHaveLength(fixture.attacks.length);
+    expect(points.filter((p) => p.getAttribute('data-free') === 'true')).toHaveLength(free.length);
+    expect(screen.getByTestId('free-lane')).toBeInTheDocument();
+    expect(screen.getByText('Costs $0 in the simulation')).toBeInTheDocument();
+    expect(screen.getByTestId('free-note')).toHaveTextContent(`${free.length} of ${fixture.attacks.length} attacks cost nothing`);
+    expect(within(screen.getByTestId('attack-table')).getAllByText('free')).toHaveLength(free.length);
+    expect(document.body.innerHTML).not.toMatch(/NaN|Infinity/);
+  });
+
+  it('does not show the free lane when nothing was free', () => {
+    const paid = { ...fixture, attacks: fixture.attacks.filter((a) => a.cost_usd > 0) };
+    render(<AttackView data={paid} />);
+    expect(screen.queryByTestId('free-lane')).not.toBeInTheDocument();
+    expect(screen.queryByText('Costs $0 in the simulation')).not.toBeInTheDocument();
   });
 
   it('handles the minimal contract example row', () => {
