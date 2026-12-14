@@ -67,5 +67,6 @@ python scripts/run_election2024.py
 * `MORNING-REPORT.md`: what happened in the overnight build and what the results say
 * `docs/TESTING.md`: every test, and the failure it protects against
 * `docs/PREREGISTRATION.md`: the rules, fixed before any data was seen, plus listed deviations
+* `docs/PREREG_CROSSVENUE.md`: Study 2, the cross-venue agreement grade (XV1), registered before its data; frozen code in `bars/grade_xv.py`
 * `docs/DATA_POLICY.md`: what venue data may and may not be committed
 * `RUNLOG.md`: timestamped decisions

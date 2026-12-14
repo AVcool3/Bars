@@ -1,0 +1,183 @@
+# Study 2 pre-registration: a cross-venue agreement grade (XV1)
+
+Written and pushed on 2026-12-14 (~19:35 UTC), **before any resolved cross-venue
+history was matched, downloaded or analysed**. The commit that adds this file
+is the timestamp of record. Anything changed later goes in "Deviations" at the
+bottom, dated, with the reason.
+
+The exact grade and every test statistic are frozen in code:
+`bars/grade_xv.py`, sha256
+`d782f7f70b47adc1c0c6881b29378e22c951f3eb167229f2c9dc4d071de4f1f4`
+(also in `reports/grade_xv1_code.sha256`). The runner must refuse to run if
+the file's fingerprint differs. `tests/test_grade_xv.py` (13 tests) checks it
+on synthetic data.
+
+## Why a new grade
+
+The liquidity grade v0 failed three pre-registered tests (Phase 0, the 2024
+election, and the 2025 extension D7). The last one had real power: the
+smallest detectable effect was 0.053, and grade-D markets were, if anything,
+slightly *more* accurate than grade-A. The overnight "grade v1" sketch
+(quoted spread first) is shelved, because its lead reversed in 2025.
+
+Cross-venue agreement is a different kind of signal. It does not ask "how
+busy is this market?" but "do two separate crowds, with different users,
+fees and rules, land on the same number?" It is also hard to fake: to make two
+venues agree on a wrong price, a manipulator has to move both.
+
+## What has been seen before this plan (stated honestly)
+
+* **Live, unresolved** Kalshi–Polymarket pairs (the 2028 races and the
+  Jan/Mar 2027 FOMC meetings), 14 snapshots: venues sit about 0.4 points
+  apart on average. No outcomes exist for these.
+* **Single-venue** Phase 0 and 2025 data, outcomes included. These were never
+  paired across venues, and no disagreement number has ever been computed on
+  them. Some of these markets will probably end up in the matched set.
+* Public knowledge of major results (e.g. the 2024 US election). This is
+  unavoidable, which is why inclusion below is rule-based (every matched
+  outcome of every matched event), never hand-picked.
+
+## The claim
+
+For a question listed on both Kalshi and Polymarket, when the two prices
+disagree 24 hours before the close, **the consensus price** (the two venues
+pooled) turns out to be less accurate than when they agree, **at the same
+displayed price**.
+
+Why the consensus rather than each venue's own price: two prices 6 points
+apart cannot both be within 3 points of the truth, so a per-venue test would
+"pass" partly by arithmetic (`mechanical_floor` in the code measures that
+built-in part). The consensus has no such built-in term. The per-venue version
+is still reported, read against that floor.
+
+## The grade (XV1)
+
+* **Disagreement** `d` = |Kalshi price − Polymarket price| in probability
+  points (for 3+ venues: highest minus lowest).
+* **Letters:** quartiles of `d` across all eligible pairs: A ≤ 25th
+  percentile < B ≤ median < C ≤ 75th percentile < D. A value exactly on a
+  cut-off gets the better letter.
+* **The cut-offs see only `d`, never outcomes** (`fit_cuts(d)` takes one
+  argument; a test checks it). They are saved to `models/grade_xv1.json` and
+  pushed **before outcomes are joined** (stage 3 below).
+* The grade belongs to the question. Both venues' prices for one question get
+  the same letter, so every letter has the same 50/50 venue mix.
+* Questions on only one venue get no XV1 letter ("N").
+
+## Data
+
+* **Window:** anchor close between 2024-01-01 and 2026-12-13.
+* **Scope:** politics/elections and Fed rate decisions listed on both venues
+  (the user's priorities: politics first, macro second).
+* **Snapshot:** anchor = the earlier of the two venues' *scheduled* close
+  times; snapshot `s` = anchor − 24 h. Price = last trade strictly before `s`
+  on each venue (`bars/features.price_at`), same as Phase 0.
+* **Look-back:** trade counts and dollar volume over the 7 days before `s`
+  (Phase 0's `LOOKBACK_DAYS`).
+* **Eligibility (pair-level, both venues kept or both dropped):** neither
+  venue stopped trading before `s` (the D6 rule); the *average* of the two
+  prices is between 5% and 95%; each venue has at least 5 trades in the
+  look-back.
+* **Independence:** bootstrap clusters = UTC day of the anchor close (as in D6).
+* **Data rights:** raw venue data stays in `data/` (git-ignored); only
+  aggregate statistics and the match table (tickers, titles, rules notes) are
+  committed.
+
+### Four stages, each pushed before the next starts
+
+1. **Matching (no prices, no trades, no outcomes).** A script lists candidate
+   events from both venues using only titles, rules text and dates. A
+   candidate is a match only if all of these hold:
+   same underlying question (same race/office/meeting); same settlement
+   criterion (e.g. not "popular vote" against "electoral college"); deadlines
+   within 48 h of each other; outcomes map one-to-one, by normalised
+   candidate name (`bars/sources/event_map.norm`) or by Fed outcome code.
+   Anything ambiguous is excluded and the reason logged. Every outcome of a
+   matched event is included. One reviewer pass, plus an independent second
+   pass (separate agent) on all excluded events and a random 20% of included
+   ones; disagreements are excluded. The table is committed as
+   `bars/sources/resolved_matches.csv`.
+2. **Census (still no prices or outcomes).** Count pairs, events and
+   independent days; commit the counts as an addendum to this file. This says
+   in advance how sensitive the test can be.
+3. **Prices and cut-offs (no outcomes).** Download trades, build the pairs
+   table **without** the outcome column (the builder drops any result field
+   the venues return), apply the filters, compute `d`, fit and push
+   `models/grade_xv1.json` together with the letter counts.
+4. **Outcomes and evaluation, run once.** Join outcomes, run every test below,
+   publish the report whatever it says.
+
+## Tests
+
+All CIs: 95% percentile bootstrap resampling whole days, 5,000 draws, seed 0.
+Smallest detectable effect = 2.8 × bootstrap standard error (as in Phase 0).
+Positive always means "works in the claimed direction". The functions named
+are in `bars/grade_xv.py`.
+
+| ID | Rows | Statistic | Role |
+|---|---|---|---|
+| **H1** | consensus, one per pair | `h1_primary`: price-matched Brier gap, D − A | **primary: decides the letter** |
+| H6 | consensus | `h6_move`: price-matched gap D − A in the squared 12-hour move of the consensus | **decides the bar width** (separate decision, see below) |
+| H1s | consensus | `h1s_spearman`: rank correlation of `d` with price-adjusted Brier (all pairs) | secondary |
+| H1e | consensus | excess Brier gap D − A (`phase0.gap`, value `eb`) | secondary |
+| H2 | consensus | `h2_beats_volume`: H1 minus the same gap for a volume-only grade | secondary |
+| H1v | per venue, 50/50 | price-matched Brier gap D − A, reported with `mechanical_floor` and with (gap − floor) | secondary |
+| H3 | per venue, pairs with `d` above the median | `more_liquid_gap`: Brier of the less-liquid venue minus the more-liquid one | secondary ("which bar to trust") |
+| H5 | consensus | price-matched gap, `d` > 2 points vs ≤ 2 points (`AGREE_WITHIN`, the fee band) | secondary |
+
+**Sensitivity checks (reported, cannot rescue a failed H1):** plain-average
+consensus (`price_mean`) instead of the log-odds pool; only pairs where both
+last trades are within 6 hours of `s`; dropping the single busiest day (e.g.
+an election night); politics and macro separately.
+
+## Decision rules, fixed now
+
+* **H1 passes** (CI lower bound > 0): XV1 becomes the product's letter for
+  questions on both venues, and the v0 letter is removed from the site.
+* **H1 fails, smallest detectable effect ≤ 0.02:** the letter is dropped. The
+  consensus and the gap are still shown, as plain information with no
+  accuracy claim.
+* **H1 fails, smallest detectable effect > 0.02:** inconclusive. The decision
+  passes to the prospective test below; until then the site shows the gap
+  without a letter.
+* **H6 passes:** disagreement is added to the width of the error bars (a
+  separate product decision, about bar width rather than the letter, so it
+  gets its own single test).
+
+**Honest expectation, before the census:** a few hundred matched pairs over
+perhaps 60–150 independent days. On Phase 0 experience that gives H1 a
+smallest detectable effect around 0.04–0.08, so **H1 will probably be
+inconclusive**. Single yes/no outcomes are very noisy. H6 does not depend on
+outcomes and should be several times more sensitive. The census in stage 2
+will replace this guess with a number before any outcome is seen.
+
+## Prospective test (the tie-breaker)
+
+The cloud and home recorders (`scripts/record_cross_venue.py`) save both
+venues' quotes every 15 minutes. For matched events whose 24-hour snapshot is
+**after** this commit (starting with the Jan and Mar 2027 FOMC meetings, plus
+rows added to `bars/sources/event_map.py` before their snapshot), the same H1
+and H6 are computed using mid-quotes. Quotes sit closer together than last
+trades, so the prospective letters use their own quartile cut-offs, fitted
+outcome-blind on the prospective `d` values. The test is evaluated once, when
+40 independent days have resolved or on 2027-12-31, whichever comes first,
+and reported separately. This needs a recorder running on an always-on machine
+(`scripts/autostart/`).
+
+## Known limitations, stated in advance
+
+* Only questions listed on both venues can be graded. That is a minority of
+  all markets, though it includes most high-profile political and Fed
+  questions.
+* Arbitrage keeps liquid pairs close, so most of the variation in `d` may
+  come from thin or stale markets. H2 checks whether XV1 adds anything beyond
+  volume.
+* Last-trade prices can be stale on one venue, which inflates `d`. The
+  6-hour sensitivity check covers this.
+* Matching can still be wrong where rules differ in ways neither rules text
+  makes obvious. The second review pass and the excluded-events log are the
+  safeguard.
+
+## Deviations
+
+None yet.

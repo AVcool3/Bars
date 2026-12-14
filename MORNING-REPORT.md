@@ -23,6 +23,8 @@ Also added since the morning: auto-start scripts that keep the recorder running 
 
 Full report: `reports/EXTENSION2025.md`. The Evidence page now has a "2025 history extension" section.
 
+**Next study, pre-registered the same evening:** a grade built on whether Kalshi and Polymarket agree (`docs/PREREG_CROSSVENUE.md`). The grade code and every test statistic are frozen (fingerprinted) before any matched history is collected. Its primary test uses the consensus price, and it runs in four stages (match → count → prices and cut-offs → outcomes), each pushed before the next.
+
 ## The short version (from the overnight run; see the update above for the 2025 result)
 
 1. **Everything for the product exists and is tested.** That covers the API (`/v1/reliability`), an MCP tool so AI agents can check odds before using them, the React site (badge, evidence, cross-venue, attack lab), multi-source bars (Kalshi, Polymarket, Gemini and Deribit options) and 96 offline Python tests (all passing on a fresh clone of the branch) plus 79 frontend tests in 8 files (all passing; build clean).

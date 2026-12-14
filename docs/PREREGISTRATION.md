@@ -250,3 +250,7 @@ with its smallest detectable effect.
 *How to read it.* The original Phase 0 result (fail) remains the primary
 pre-registered result and is not replaced. This is the third test of the same
 frozen grade (Phase 0, 2024 election, D7); all three are reported side by side.
+
+## Related studies (registered separately)
+
+* **Study 2: cross-venue agreement grade (XV1)**, registered 2026-12-14 after v0 failed D7: `docs/PREREG_CROSSVENUE.md`.

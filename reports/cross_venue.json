@@ -2,64 +2,64 @@
   "by_category": [
     {
       "category": "macro",
-      "n": 38,
-      "mean_abs_gap": 0.0083684211,
-      "crossed_share": 0.3684210526,
-      "crossed_2c_share": 0.0
+      "n": 102,
+      "mean_abs_gap": 0.0088333333,
+      "crossed_share": 0.3921568627,
+      "crossed_2c_share": 0.0098039216
     },
     {
       "category": "politics",
-      "n": 597,
-      "mean_abs_gap": 0.0038634841,
-      "crossed_share": 0.5393634841,
-      "crossed_2c_share": 0.0100502513
+      "n": 1381,
+      "mean_abs_gap": 0.0037751629,
+      "crossed_share": 0.5307748009,
+      "crossed_2c_share": 0.0101375815
     }
   ],
-  "snapshots": 6,
+  "snapshots": 14,
   "pairs": 108,
-  "hours": 1.16,
-  "mean_abs_gap": 0.004133070866141734,
-  "crossed_share": 0.5291338582677165,
-  "crossed_2c_share": 0.009448818897637795,
-  "gap_persistence_corr": 0.9956636070346015,
+  "hours": 14.14,
+  "mean_abs_gap": 0.004123061362103844,
+  "crossed_share": 0.5212407282535402,
+  "crossed_2c_share": 0.010114632501685773,
+  "gap_persistence_corr": 0.9772110005268623,
   "by_price_band": [
     {
       "band": "<2%",
-      "n": 427,
-      "mean_abs_gap": 0.0023290398,
+      "n": 987,
+      "mean_abs_gap": 0.0023272543,
       "p90_abs_gap": 0.006,
-      "crossed_share": 0.4473067916,
+      "crossed_share": 0.4468085106,
       "crossed_2c_share": 0.0,
       "k_spread": 0.001,
       "p_spread": 0.001
     },
     {
       "band": "2-10%",
-      "n": 152,
-      "mean_abs_gap": 0.0065197368,
-      "p90_abs_gap": 0.0125,
-      "crossed_share": 0.7763157895,
+      "n": 360,
+      "mean_abs_gap": 0.0060208333,
+      "p90_abs_gap": 0.01155,
+      "crossed_share": 0.7305555556,
       "crossed_2c_share": 0.0,
       "k_spread": 0.001,
       "p_spread": 0.001
     },
     {
       "band": "10-30%",
-      "n": 35,
-      "mean_abs_gap": 0.0085714286,
-      "p90_abs_gap": 0.0175,
-      "crossed_share": 0.4571428571,
+      "n": 83,
+      "mean_abs_gap": 0.0092650602,
+      "p90_abs_gap": 0.0185,
+      "crossed_share": 0.4457831325,
       "crossed_2c_share": 0.0,
       "k_spread": 0.01,
       "p_spread": 0.001
     },
     {
       "band": ">30%",
-      "n": 21,
-      "mean_abs_gap": 0.0161428571,
+      "n": 53,
+      "mean_abs_gap": 0.0166226415,
       "p90_abs_gap": 0.0265,
-      "crossed_share": 0.5238095238,
-      "crossed_2c_share": 0.2857142857,
+      "crossed_share": 0.6037735849,
+      "crossed_2c_share": 0.2830188679,
       "k_spread": 0.01,
       "p_spread": 0.01
     }

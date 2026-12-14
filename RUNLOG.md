@@ -65,3 +65,7 @@ compaction. Newest entries at the bottom of each section.
 - 17:40–18:47 Downloads (no failures): Kalshi 2,984 markets (main focus sample + politics sampler), Polymarket 2,909. Schedules fetched for all.
 - 18:53 `scripts/run_extension2025.py` (grade fingerprint checked first): 1,407 new markets over 265 days, 4 dropped as overlap. **Pooled H1 −0.018, CI −0.059 to +0.014, MDE 0.053: fail.** H1b/H1c/H2 fail. 2025 alone points the wrong way.
 - 18:54 Exploratory follow-up (`scripts/explore_extension2025.py`, not pre-registered): quoted-spread lead reversed; tightest-spread quartile was the least accurate.
+
+## Evening: Study 2 pre-registered (cross-venue agreement grade)
+- 19:17 Cloud recorder block ended at the 2-hour background limit and was not restarted in-session (limit reached). Summary refreshed: 14 snapshots over 14.1 h, mean gap 0.41 pts, crossed >2¢ 1.0%.
+- 19:35 `docs/PREREG_CROSSVENUE.md` + frozen `bars/grade_xv.py` (sha256 in reports/grade_xv1_code.sha256) + 13 synthetic tests, pushed before any resolved cross-venue history was matched or downloaded. Primary test uses the consensus price because a per-venue test would partly pass by arithmetic (found while writing the null test).
