@@ -12,7 +12,7 @@ Implements docs/PREREGISTRATION.md step by step:
 3. ``evaluate``: fits grade v0 / volume-only / v1, the conformal intervals and
    calibration bands on train, then computes every hypothesis on the
    politics + macro ("focus") test markets, with cluster-bootstrap CIs that
-   resample whole events.
+   resample whole clusters (calendar days of the scheduled close, deviation D6).
 
 Outputs are aggregate statistics only (see docs/DATA_POLICY.md).
 """
@@ -447,7 +447,7 @@ def evaluate(df: pd.DataFrame, n_boot: int = 5000, n_perm: int = 1000, seed: int
         "status": "final", "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "preregistration": "docs/PREREGISTRATION.md",
         "n_markets": {"eligible": int(len(df)), "train": int(len(train)), "test": int(len(test)),
-                      "focus_test": int(len(focus)), "focus_test_events": int(focus.cluster.nunique()),
+                      "focus_test": int(len(focus)), "focus_test_events": int(focus.cluster.nunique()), "focus_test_market_events": int(focus.event.nunique()) if "event" in focus else None,
                       "by_venue": {v: int((test.venue == v).sum()) for v in ("kalshi", "polymarket")}},
         "hypotheses": hyps,
         "by_grade": {k: by_grade(focus, k) for k in ("grade_v0", "volume_only", "grade_v1")},
@@ -460,7 +460,7 @@ def evaluate(df: pd.DataFrame, n_boot: int = 5000, n_perm: int = 1000, seed: int
         "feature_correlations": feat_corr,
         "notes": [
             "Aggregate statistics only; raw Kalshi data is not stored in the repo (docs/DATA_POLICY.md).",
-            "Bootstrap CIs resample whole events, because markets within one event move together.",
+            "Bootstrap CIs resample whole days (clusters = calendar day of the scheduled close), because markets resolving the same day share shocks (D6).",
             "Excess Brier rewards timid prices (deviation D2), so H1b and H1c are reported next to H1.",
         ],
         "runtime_s": round(time.time() - t0, 1),
@@ -472,6 +472,9 @@ def evaluate(df: pd.DataFrame, n_boot: int = 5000, n_perm: int = 1000, seed: int
         thresholds = fit_thresholds(train)
         flagged = any_flag(focus, thresholds)
         f2 = focus.assign(flag=np.where(flagged, "D", "A"))      # reuse the D-vs-A helpers
+        exploratory["flags"] = {"n_flagged": int(flagged.sum()), "n": int(len(focus)), "thresholds": thresholds,
+                                "note": "exploratory: flags were designed after the plan was registered; "
+                                        "too few flagged markets for a gap estimate (need 20)"}
         if flagged.sum() >= 20 and (~flagged).sum() >= 20:
             b = cluster_bootstrap(f2, "cluster", lambda d: matched_gap(d, "flag", W), n_boot=2000, seed=seed)
             exploratory["flags"] = {"n_flagged": int(flagged.sum()), "n": int(len(focus)),

@@ -110,6 +110,10 @@ def summarize(path: Path = OUT, reports: Path = Path("reports")) -> dict:
     # A "real" disagreement: one venue's bid is above the other's ask, so the
     # gap cannot be explained by either venue's own spread.
     df["crossed"] = (df.k_bid > df.p_ask) | (df.p_bid > df.k_ask)
+    # Crossing by a cent is inside Kalshi's trading fee (up to ~1.75c per contract
+    # near 50%), so it is not money on the table. Count crossings wider than 2c separately.
+    df["cross_size"] = np.maximum(df.k_bid - df.p_ask, df.p_bid - df.k_ask)
+    df["crossed_2c"] = df.cross_size > 0.02
     df["k_spread"], df["p_spread"] = df.k_ask - df.k_bid, df.p_ask - df.p_bid
     # rows recorded before macro events were added have no category: they are all politics
     df["category"] = df["category"].fillna("politics") if "category" in df else "politics"
@@ -118,7 +122,7 @@ def summarize(path: Path = OUT, reports: Path = Path("reports")) -> dict:
     by_band = (df.groupby("band", observed=True)
                  .agg(n=("gap", "size"), mean_abs_gap=("gap", lambda g: g.abs().mean()),
                       p90_abs_gap=("gap", lambda g: g.abs().quantile(0.9)),
-                      crossed_share=("crossed", "mean"),
+                      crossed_share=("crossed", "mean"), crossed_2c_share=("crossed_2c", "mean"),
                       k_spread=("k_spread", "median"), p_spread=("p_spread", "median"))
                  .reset_index())
     # Persistence: does a candidate's gap at one snapshot predict the next one?
@@ -127,17 +131,20 @@ def summarize(path: Path = OUT, reports: Path = Path("reports")) -> dict:
     pers = df.dropna(subset=["gap_next"])
     persistence = float(np.corrcoef(pers.gap, pers.gap_next)[0, 1]) if len(pers) > 10 else None
     by_cat = (df.groupby("category").agg(n=("gap", "size"), mean_abs_gap=("gap", lambda g: g.abs().mean()),
-                                         crossed_share=("crossed", "mean")).reset_index())
+                                         crossed_share=("crossed", "mean"),
+                                         crossed_2c_share=("crossed_2c", "mean")).reset_index())
     out = {
         "by_category": json.loads(by_cat.to_json(orient="records")),
         "snapshots": int(df.ts.nunique()), "pairs": int(df.groupby(["event", "candidate"]).ngroups),
         "hours": round((df.ts.max() - df.ts.min()) / 3600, 2) if len(df) else 0,
         "mean_abs_gap": float(df.gap.abs().mean()) if len(df) else None,
         "crossed_share": float(df.crossed.mean()) if len(df) else None,
+        "crossed_2c_share": float(df.crossed_2c.mean()) if len(df) else None,
         "gap_persistence_corr": persistence,
         "by_price_band": json.loads(by_band.to_json(orient="records")),
         "notes": ["Gap = Kalshi mid - Polymarket mid for the same candidate at the same moment.",
                   "Crossed = one venue's bid above the other's ask (a disagreement neither spread explains).",
+                  "Crossed > 2c = crossed by more than Kalshi's fee, i.e. after costs.",
                   "Aggregates only; raw snapshots stay in data/recordings (git-ignored)."],
     }
     reports.mkdir(exist_ok=True)
@@ -148,7 +155,8 @@ def summarize(path: Path = OUT, reports: Path = Path("reports")) -> dict:
              f"* Mean absolute gap between venues: **{out['mean_abs_gap']:.4f}** (probability points / 100)"
              if out["mean_abs_gap"] is not None else "* no two-sided pairs yet",
              f"* Share of snapshots where the venues' quotes **cross** (bid on one > ask on the other): "
-             f"**{out['crossed_share']:.1%}**" if out["crossed_share"] is not None else "",
+             f"**{out['crossed_share']:.1%}**; by more than 2¢ (beyond fees): **{out['crossed_2c_share']:.1%}**"
+             if out["crossed_share"] is not None else "",
              f"* Gap persistence (corr. of gap with next snapshot's gap): {persistence:.2f}"
              if persistence is not None else "", "",
              "| Price band | n | mean abs gap | 90th pct gap | crossed | Kalshi spread | Polymarket spread |",
@@ -156,8 +164,9 @@ def summarize(path: Path = OUT, reports: Path = Path("reports")) -> dict:
     for r in out["by_price_band"]:
         lines.append(f"| {r['band']} | {r['n']} | {r['mean_abs_gap']:.4f} | {r['p90_abs_gap']:.4f} | "
                      f"{r['crossed_share']:.1%} | {r['k_spread']:.3f} | {r['p_spread']:.3f} |")
-    lines += ["", "| Category | n | mean abs gap | crossed |", "|---|---|---|---|"]
-    lines += [f"| {r['category']} | {r['n']} | {r['mean_abs_gap']:.4f} | {r['crossed_share']:.1%} |"
+    lines += ["", "| Category | n | mean abs gap | crossed | crossed > 2¢ |", "|---|---|---|---|---|"]
+    lines += [f"| {r['category']} | {r['n']} | {r['mean_abs_gap']:.4f} | {r['crossed_share']:.1%} | "
+              f"{r['crossed_2c_share']:.1%} |"
               for r in out["by_category"]]
     lines += ["", *[f"* {n}" for n in out["notes"]]]
     (reports / "CROSS_VENUE.md").write_text("\n".join(lines) + "\n")

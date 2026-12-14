@@ -27,11 +27,12 @@ def md_report(r: dict) -> str:
         "# Phase 0 results: does the grade predict how wrong a price turns out to be?",
         "",
         f"Generated {r['generated_at']} by `scripts/run_phase0.py`, following "
-        "[docs/PREREGISTRATION.md](../docs/PREREGISTRATION.md) (deviations D1–D3 listed there).",
+        "[docs/PREREGISTRATION.md](../docs/PREREGISTRATION.md) (deviations D1–D6 listed there).",
         "",
         f"**Sample:** {n['eligible']} eligible resolved markets ({n['train']} train / {n['test']} test). "
         f"Decisions use the **{n['focus_test']} politics + macro test markets** "
-        f"({n['focus_test_events']} events). Test markets by venue: {n['by_venue']}.",
+        f"({n['focus_test_events']} independent days; {n.get('focus_test_market_events')} events). "
+        f"Test markets by venue: {n['by_venue']}.",
         "",
         "## Hypotheses",
         "",
@@ -45,7 +46,7 @@ def md_report(r: dict) -> str:
                      f"{mde} | {'**PASS**' if h['passed'] else 'fail'} |")
     lines += ["", "In plain English:", ""] + [f"- **{h['id']}:** {h['plain']}" for h in r["hypotheses"]]
     lines += ["", "## By grade (politics + macro test markets, grade v0)", "",
-              "| Grade | Markets | Events | Mean excess Brier | 95% CI | Brier | Calibration slope | Median $ volume (7 d) |",
+              "| Grade | Markets | Days | Mean excess Brier | 95% CI | Brier | Calibration slope | Median $ volume (7 d) |",
               "|---|---|---|---|---|---|---|---|"]
     for g in r["by_grade"]["grade_v0"]:
         if "mean_excess_brier" not in g:
@@ -103,8 +104,8 @@ def md_report(r: dict) -> str:
         lines += ["", "## Exploratory (not pre-registered): manipulation flags", "",
                   f"{fl['n_flagged']} of {fl['n']} focus test markets tripped at least one flag "
                   "(final-hour volume, last trade vs 24 h average, fresh wallets; thresholds = training 95th pct).",
-                  f"Price-matched Brier gap, flagged − clean: **{fl['matched_gap_flagged_minus_clean']:+.4f}** "
-                  f"(95% CI {fl['ci'][0]:+.4f} to {fl['ci'][1]:+.4f}). {fl['note']}."]
+                  (f"Price-matched Brier gap, flagged − clean: **{fl['matched_gap_flagged_minus_clean']:+.4f}** "
+                   f"(95% CI {fl['ci'][0]:+.4f} to {fl['ci'][1]:+.4f}). " if "ci" in fl else "") + f"{fl['note']}."]
     lines += ["", "## Notes", ""] + [f"- {x}" for x in r["notes"]]
     return "\n".join(lines) + "\n"
 
