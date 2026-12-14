@@ -63,7 +63,9 @@ export function plusMinus(iv) {
   const s = safeInterval(iv);
   if (!s) return null;
   const hw = ((s[1] - s[0]) / 2) * 100;
-  return Math.round(hw);
+  // toFixed first: (0.70 - 0.53) / 2 * 100 is 8.4999999 in floating point,
+  // but we want the intended 8.5 to round half-up to 9.
+  return Math.round(Number(hw.toFixed(6)));
 }
 
 /** "± 9" text, or "± <1" for very tight intervals, or '' if none. */

@@ -19,7 +19,8 @@ import { isNum, pct } from '../../lib/format.js';
 import { linearScale } from './scale.js';
 
 const S = 240; // panel size in viewBox units
-const M = { top: 12, right: 12, bottom: 34, left: 40 };
+// left margin leaves room for the y tick labels AND the rotated axis title
+const M = { top: 12, right: 12, bottom: 34, left: 54 };
 const TICKS = [0, 0.5, 1];
 
 export default function ReliabilityDiagram({ reliability }) {

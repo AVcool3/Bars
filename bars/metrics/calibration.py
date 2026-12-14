@@ -115,14 +115,16 @@ def cluster_bootstrap(df: pd.DataFrame, cluster: str, statistic, n_boot: int = 5
     (e.g. a grade with no markets in that resample) are dropped and counted.
     """
     rng = np.random.default_rng(seed)
-    groups = {k: g for k, g in df.groupby(cluster, sort=False)}
-    keys = np.array(list(groups.keys()), dtype=object)
+    df = df.reset_index(drop=True)
+    # Row positions of each cluster, so a resample is one fast .take().
+    pos = [np.asarray(ix) for ix in df.groupby(cluster, sort=False).indices.values()]
     est = float(statistic(df))
     draws = []
     nan = 0
+    k = len(pos)
     for _ in range(n_boot):
-        pick = keys[rng.integers(0, len(keys), len(keys))]
-        v = statistic(pd.concat([groups[k] for k in pick], ignore_index=True))
+        pick = rng.integers(0, k, k)
+        v = statistic(df.take(np.concatenate([pos[i] for i in pick])))
         if np.isfinite(v):
             draws.append(v)
         else:

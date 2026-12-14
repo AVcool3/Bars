@@ -28,14 +28,15 @@ export function logScale([d0, d1], [r0, r1]) {
 
 /**
  * Round tick values covering [min, max], roughly `count` of them.
- * Classic 1-2-5 step rule.
+ * Classic 1-2-5 step rule: the raw step is rounded to the nearest of
+ * 1, 2, 5 or 10 times a power of ten.
  */
 export function niceTicks(min, max, count = 5) {
   if (!(max > min)) return [min];
   const raw = (max - min) / count;
   const mag = 10 ** Math.floor(Math.log10(raw));
   const norm = raw / mag;
-  const step = (norm >= 5 ? 10 : norm >= 2 ? 5 : norm >= 1 ? 2 : 1) * mag;
+  const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
   const start = Math.ceil(min / step - 1e-9) * step;
   const ticks = [];
   for (let v = start; v <= max + step * 1e-9; v += step) {
@@ -54,9 +55,12 @@ export function niceDomain(min, max, count = 5) {
   return [Number(lo.toFixed(12)), Number(hi.toFixed(12))];
 }
 
-/** Powers of ten covering [min, max] (for log axes): 1e3, 1e4, 1e5… */
+/** Powers of ten inside [min, max] (for log axes): 1e3, 1e4, 1e5… */
 export function logTicks(min, max) {
   const out = [];
-  for (let e = Math.floor(Math.log10(min)); e <= Math.ceil(Math.log10(max)); e++) out.push(10 ** e);
+  for (let e = Math.floor(Math.log10(min)); e <= Math.ceil(Math.log10(max)); e++) {
+    const v = 10 ** e;
+    if (v >= min * 0.999 && v <= max * 1.001) out.push(v);
+  }
   return out;
 }

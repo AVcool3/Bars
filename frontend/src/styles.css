@@ -1,0 +1,997 @@
+/*
+ * Error Bars: the one stylesheet.
+ *
+ * 1. DESIGN TOKENS (CSS variables): colours, fonts, spacing. Change colours
+ *    here; components only refer to these names. Light values first, dark
+ *    values in the prefers-color-scheme block right after.
+ * 2. Base + layout (header, tabs, page container)
+ * 3. Shared bits (badges, tags, notices, tables)
+ * 4. OddsBars card
+ * 5. Evidence / Attack lab pages and SVG chart styles
+ *
+ * Grade colours were checked for colour-blind separation (deuteranopia etc.)
+ * and contrast. Grades always print their letter too, so colour is never the
+ * only cue.
+ */
+
+/* ===================== 1. DESIGN TOKENS ===================== */
+:root {
+  color-scheme: light dark;
+
+  /* surfaces + text */
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --surface-2: #f1f1ee; /* highlighted rows, table headers */
+  --border: #e2e2dd;
+  --text: #191919;
+  --text-2: #5f5f5f; /* secondary text, axis labels */
+  --link: #1757ac;
+
+  /* grade colours: marks (dots, bars) and badge fills */
+  --grade-A: #2f8a1f; /* green  */
+  --grade-B: #0a8ab5; /* teal   */
+  --grade-C: #d99a00; /* amber  */
+  --grade-D: #d13d3d; /* red    */
+  /* text colour printed ON each grade badge (chosen for contrast) */
+  --grade-A-ink: #ffffff;
+  --grade-B-ink: #ffffff;
+  --grade-C-ink: #1a1a1a;
+  --grade-D-ink: #ffffff;
+  --ink-unrated: #8a8a8a; /* sources with no grade (options, forecasters) */
+  --ink-consensus: #2b2b2b; /* consensus diamond + bar */
+
+  /* chart series */
+  --series-grade: #257de0; /* grade v0 bars (blue) */
+  --series-baseline: #a3a3a3; /* volume-only baseline bars (grey) */
+  --series-null: #b9c4d0; /* permutation-test histogram bars */
+  --grid: #e6e6e3; /* hairline gridlines */
+  --grid-strong: #c9c9c4; /* zero line, 50% line */
+
+  /* status (pass/fail, caught/missed, disagreement) */
+  --status-good: #0f8a24;
+  --status-warning: #b07800;
+  --status-critical: #c83232;
+  --status-good-bg: #e7f5e9;
+  --status-warning-bg: #fdf3dc;
+  --status-critical-bg: #fbe9e9;
+
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 1px 8px rgb(0 0 0 / 0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --surface: #1b1b1b;
+    --surface-2: #252525;
+    --border: #333333;
+    --text: #ececec;
+    --text-2: #a3a3a3;
+    --link: #7fb2f5;
+
+    --grade-A: #44a536;
+    --grade-B: #1ea0c8;
+    --grade-C: #d08f0a;
+    --grade-D: #ee4f6a;
+    --grade-A-ink: #111111;
+    --grade-B-ink: #111111;
+    --grade-C-ink: #111111;
+    --grade-D-ink: #111111;
+    --ink-unrated: #8c8c8c;
+    --ink-consensus: #e6e6e6;
+
+    --series-grade: #338ced;
+    --series-baseline: #7a7a7a;
+    --series-null: #4b5866;
+    --grid: #2c2c2c;
+    --grid-strong: #474747;
+
+    --status-good: #3cc152;
+    --status-warning: #f0b232;
+    --status-critical: #f26b6b;
+    --status-good-bg: #15301a;
+    --status-warning-bg: #352a10;
+    --status-critical-bg: #3a1a1a;
+    --shadow: none;
+  }
+}
+
+/* ===================== 2. BASE + LAYOUT ===================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+}
+a {
+  color: var(--link);
+}
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  padding: 0.05em 0.35em;
+  border-radius: 4px;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+}
+
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+main.container {
+  padding-top: 28px;
+  padding-bottom: 48px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+}
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
+  z-index: 10;
+  background: var(--surface);
+  padding: 6px 10px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* header + tabs */
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.site-header-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text);
+  text-decoration: none;
+  padding: 12px 0;
+}
+.brand-bar {
+  fill: var(--grade-B);
+  opacity: 0.45;
+}
+.brand-dot {
+  fill: var(--grade-B);
+}
+.tabs {
+  list-style: none;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.tabs a {
+  display: block;
+  padding: 14px 12px 12px;
+  color: var(--text-2);
+  text-decoration: none;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+}
+.tabs a:hover {
+  color: var(--text);
+}
+.tabs a[aria-current='page'] {
+  color: var(--text);
+  border-bottom-color: var(--text);
+}
+
+.site-footer {
+  color: var(--text-2);
+  font-size: 0.85rem;
+  padding-bottom: 32px;
+}
+
+.page-title {
+  font-size: 1.75rem;
+  margin: 0 0 12px;
+}
+.lede {
+  max-width: 78ch;
+  font-size: 1.02rem;
+}
+.muted {
+  color: var(--text-2);
+}
+.small {
+  font-size: 0.82rem;
+}
+.cap {
+  text-transform: capitalize;
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 28px 0 14px;
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+/* ===================== 3. SHARED BITS ===================== */
+
+/* grade badge: letter on a coloured square */
+.grade-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  border-radius: 6px;
+  line-height: 1;
+  flex: none;
+}
+.grade-badge.size-sm {
+  width: 22px;
+  height: 22px;
+  font-size: 0.78rem;
+  border-radius: 5px;
+}
+.grade-badge.size-md {
+  width: 28px;
+  height: 28px;
+  font-size: 0.9rem;
+}
+.grade-badge.size-lg {
+  width: 36px;
+  height: 36px;
+  font-size: 1.15rem;
+  border-radius: 8px;
+}
+.grade-A {
+  background: var(--grade-A);
+  color: var(--grade-A-ink);
+}
+.grade-B {
+  background: var(--grade-B);
+  color: var(--grade-B-ink);
+}
+.grade-C {
+  background: var(--grade-C);
+  color: var(--grade-C-ink);
+}
+.grade-D {
+  background: var(--grade-D);
+  color: var(--grade-D-ink);
+}
+.grade-none {
+  background: transparent;
+  color: var(--text-2);
+  border: 1px dashed var(--grid-strong);
+  font-weight: 500;
+  font-size: 0.68rem !important;
+}
+
+/* "example data" pill */
+.example-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--status-warning);
+  background: var(--status-warning-bg);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 1px 8px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.final-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--status-good);
+  background: var(--status-good-bg);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+/* "results not yet computed" panel */
+.notice {
+  background: var(--surface);
+  border: 1px dashed var(--grid-strong);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  max-width: 70ch;
+}
+.notice-title {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+}
+.notice p {
+  margin: 0 0 6px;
+}
+.notice-detail {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+
+/* pass/fail (also caught/missed): icon + word + colour */
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.verdict-pass {
+  color: var(--status-good);
+  background: var(--status-good-bg);
+}
+.verdict-fail {
+  color: var(--status-critical);
+  background: var(--status-critical-bg);
+}
+.verdict-na {
+  color: var(--text-2);
+  background: var(--surface-2);
+}
+
+/* tables */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+}
+th,
+td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+th {
+  background: var(--surface-2);
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+tbody tr:last-child td {
+  border-bottom: none;
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.table-details {
+  margin-top: 8px;
+}
+.table-details summary {
+  cursor: pointer;
+  color: var(--link);
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+/* ===================== 4. ODDSBARS CARD ===================== */
+.market-grid {
+  display: grid;
+  /* cards are at least 360px wide; 2–3 columns on desktop, 1 on phones */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.odds-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 18px 14px;
+  min-width: 0; /* lets long titles wrap inside a grid cell */
+}
+.odds-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+  text-transform: capitalize;
+}
+.odds-meta > span:not(.example-tag) + span:not(.example-tag)::before {
+  content: '·';
+  margin-right: 10px;
+}
+.odds-title {
+  margin: 4px 0 8px;
+  font-size: 1.05rem;
+  font-weight: 650;
+  overflow-wrap: anywhere; /* long titles and tickers wrap instead of overflowing */
+}
+.odds-headline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+.odds-big {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.odds-pm {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.odds-sub {
+  font-size: 0.82rem;
+  color: var(--text-2);
+  flex-basis: 100%;
+}
+.odds-sub strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* each row: label | track | value | badge. The axis row uses the same columns so everything lines up. */
+.odds-row {
+  display: grid;
+  grid-template-columns: minmax(84px, 9.5rem) minmax(80px, 1fr) 3.1rem 24px;
+  align-items: center;
+  column-gap: 10px;
+  padding: 5px 0;
+}
+.odds-row + .odds-row {
+  border-top: 1px solid var(--grid);
+}
+.odds-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.odds-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.odds-note {
+  font-size: 0.72rem;
+  color: var(--text-2);
+  line-height: 1.3;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+}
+.odds-kind {
+  font-variant: all-small-caps;
+  letter-spacing: 0.03em;
+}
+.odds-nointerval {
+  font-style: italic;
+}
+.odds-value {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+}
+.odds-consensus {
+  background: var(--surface-2);
+  border-radius: 8px;
+  border-top-color: transparent !important;
+  margin: 4px -8px 0;
+  padding: 7px 8px;
+}
+.odds-consensus .odds-name {
+  font-weight: 700;
+}
+.odds-axis {
+  border-top: none !important;
+  padding: 0;
+}
+
+/* the SVG track inside each row */
+.odds-track {
+  width: 100%;
+  display: block;
+  overflow: visible; /* dots at 0% / 100% may poke past the edge */
+}
+.odds-track .grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.odds-track .grid-mid {
+  stroke: var(--grid-strong);
+  stroke-width: 1;
+}
+.odds-track .interval-bar {
+  opacity: 0.38;
+}
+.odds-track .marker {
+  stroke: var(--surface); /* 2px surface ring separates the dot from the bar */
+  stroke-width: 2;
+}
+.odds-consensus .odds-track .marker {
+  stroke: var(--surface-2);
+}
+.odds-axis-svg text {
+  font-size: 10.5px;
+  fill: var(--text-2);
+}
+
+.odds-foot {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.disagree {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.disagree-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.disagree-value {
+  font-weight: 400;
+  color: var(--text-2);
+}
+.disagree-low {
+  color: var(--text);
+}
+.disagree-low .disagree-dot {
+  background: var(--text-2);
+}
+.disagree-medium {
+  color: var(--status-warning);
+  background: var(--status-warning-bg);
+}
+.disagree-high {
+  color: var(--status-critical);
+  background: var(--status-critical-bg);
+}
+.disagree-none {
+  color: var(--text-2);
+  font-weight: 500;
+}
+.odds-warnings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8rem;
+  color: var(--status-warning);
+}
+.odds-warnings li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.warn-icon {
+  flex: none;
+  position: relative;
+  top: 1px;
+}
+.odds-details {
+  font-size: 0.8rem;
+  width: 100%;
+}
+.odds-details summary {
+  cursor: pointer;
+  color: var(--link);
+}
+.odds-details dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin: 8px 0 4px;
+}
+.odds-details dl > div {
+  display: contents;
+}
+.odds-details dt {
+  color: var(--text-2);
+}
+.odds-details dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* inline OddsBadge */
+.odds-badge {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 6px;
+  font-size: 0.92em;
+}
+.odds-badge-grade {
+  display: inline-block;
+  min-width: 1.3em;
+  text-align: center;
+  border-radius: 4px;
+  font-size: 0.9em;
+  line-height: 1.35;
+}
+
+/* ===================== 5. EVIDENCE / ATTACK LAB / CHARTS ===================== */
+.ev-summary p {
+  margin: 0 0 6px;
+  max-width: 80ch;
+}
+.ev-section {
+  margin-top: 36px;
+}
+.ev-section h2 {
+  font-size: 1.2rem;
+  margin: 0 0 4px;
+}
+.section-intro {
+  max-width: 80ch;
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+}
+
+.hyp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+.hyp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--grid-strong);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.hyp-pass {
+  border-top-color: var(--status-good);
+}
+.hyp-fail {
+  border-top-color: var(--status-critical);
+}
+.hyp-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.hyp-id {
+  font-weight: 700;
+  font-family: var(--mono);
+  color: var(--text-2);
+}
+.hyp-card h3 {
+  font-size: 0.98rem;
+  margin: 8px 0 6px;
+}
+.hyp-plain {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+}
+.hyp-stat {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px 10px;
+  max-width: 760px;
+}
+.chart figcaption {
+  margin-top: 4px;
+}
+.chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 6px;
+  padding: 0;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.swatch.series-grade {
+  background: var(--series-grade);
+}
+.swatch.series-baseline {
+  background: var(--series-baseline);
+}
+.swatch.status-good {
+  background: var(--status-good);
+  border-radius: 50%;
+}
+/* the "missed" legend key is an X, matching the chart marker */
+.swatch.swatch-x {
+  background:
+    linear-gradient(45deg, transparent 42%, var(--status-critical) 42%, var(--status-critical) 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--status-critical) 42%, var(--status-critical) 58%, transparent 58%);
+}
+
+/* SVG text + lines used by every chart */
+.chart-svg .tick,
+.small-multiples .tick {
+  font-size: 11px;
+  fill: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.chart-svg .tick-strong {
+  fill: var(--text);
+  font-weight: 600;
+  font-size: 12px;
+}
+.chart-svg .axis-title {
+  font-size: 11px;
+  fill: var(--text-2);
+}
+.chart-svg .grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.axis-zero {
+  stroke: var(--grid-strong);
+  stroke-width: 1.5;
+}
+.chart-svg .ref-line {
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.chart-svg .ref-label {
+  font-size: 11px;
+  fill: var(--text-2);
+}
+.chart-svg .observed-line {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.chart-svg .observed-label {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--text);
+}
+.bar.series-grade {
+  fill: var(--series-grade);
+}
+.bar.series-baseline {
+  fill: var(--series-baseline);
+}
+.bar.series-null {
+  fill: var(--series-null);
+}
+.whisker line {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.dot-ring {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.mark-good {
+  fill: var(--status-good);
+}
+.mark-critical {
+  stroke: var(--status-critical);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  fill: none;
+}
+/* invisible hit areas: bigger than the marks so hover tooltips are easy to trigger */
+.hit {
+  fill: transparent;
+  stroke: none;
+}
+.hover-mark:hover .bar,
+.hover-mark:hover circle:not(.hit),
+.hover-mark:hover path {
+  filter: brightness(1.12);
+}
+
+/* reliability small multiples */
+.small-multiples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+  max-width: 1000px;
+}
+.panel {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px 8px;
+}
+.panel-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+/* inline CI strip in the category table */
+.ci-strip {
+  display: block;
+  overflow: visible;
+}
+.ci-strip-line {
+  stroke: var(--series-grade);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ci-strip-dot {
+  fill: var(--series-grade);
+}
+
+/* attack lab */
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 18px 0 4px;
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  min-width: 150px;
+}
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.stat-label {
+  font-size: 0.82rem;
+  color: var(--text-2);
+}
+.grade-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+}
+.notes {
+  font-size: 0.88rem;
+  color: var(--text-2);
+  padding-left: 1.2em;
+  max-width: 80ch;
+}
+
+/* method page */
+.prose {
+  max-width: 72ch;
+}
+.prose h2 {
+  font-size: 1.2rem;
+  margin: 28px 0 6px;
+}
+.prose li {
+  margin-bottom: 4px;
+}
+
+/* phones */
+@media (max-width: 520px) {
+  .container,
+  .site-header-inner {
+    padding: 0 12px;
+  }
+  .odds-card {
+    padding: 14px 12px 12px;
+  }
+  /* On phones the source name moves onto its own line above the track,
+     so the track gets (almost) the full card width. */
+  .odds-row {
+    grid-template-columns: minmax(0, 1fr) 2.8rem 22px;
+    column-gap: 8px;
+    row-gap: 2px;
+  }
+  .odds-label {
+    grid-column: 1 / -1;
+  }
+  .page-title {
+    font-size: 1.4rem;
+  }
+}
+
+/* Windows high-contrast / forced colours: keep marks visible */
+@media (forced-colors: active) {
+  .odds-track .interval-bar,
+  .bar {
+    fill: CanvasText;
+  }
+  .grade-badge {
+    border: 1px solid CanvasText;
+  }
+}

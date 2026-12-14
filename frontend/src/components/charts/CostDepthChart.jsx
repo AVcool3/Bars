@@ -37,13 +37,26 @@ export default function CostDepthChart({ attacks }) {
     .filter((a) => isNum(a.depth_usd) && a.depth_usd > 0 && isNum(a.cpp) && a.cpp > 0);
   if (pts.length === 0) return <p className="muted">No attacks to plot.</p>;
 
-  // domains: pad by a factor of 1.6 on each side in log space, then snap to powers of ten
+  // domains: the data range padded by a factor of 2 on each side (log space).
+  // Gridlines/ticks are drawn only at the powers of ten inside that range.
   const xs = pts.map((p) => p.depth_usd);
   const ys = pts.map((p) => p.cpp);
-  const xd = [10 ** Math.floor(Math.log10(Math.min(...xs) / 1.6)), 10 ** Math.ceil(Math.log10(Math.max(...xs) * 1.6))];
-  const yd = [10 ** Math.floor(Math.log10(Math.min(...ys) / 1.6)), 10 ** Math.ceil(Math.log10(Math.max(...ys) * 1.6))];
+  const xd = [Math.min(...xs) / 2, Math.max(...xs) * 2];
+  const yd = [Math.min(...ys) / 2, Math.max(...ys) * 2];
   const x = logScale(xd, [M.left, W - M.right]);
   const y = logScale(yd, [H - M.bottom, M.top]);
+
+  // Simulations use a few fixed depths, so many marks share an x value and
+  // would sit on top of each other. Spread them sideways a few pixels
+  // ("dodge"), in data order. The tooltip still shows the exact depth.
+  const DODGE_PX = 8;
+  const byDepth = {};
+  pts.forEach((p) => (byDepth[p.depth_usd] = (byDepth[p.depth_usd] ?? 0) + 1));
+  const seen = {};
+  pts.forEach((p) => {
+    const k = (seen[p.depth_usd] = (seen[p.depth_usd] ?? -1) + 1);
+    p.dx = (k - (byDepth[p.depth_usd] - 1) / 2) * DODGE_PX;
+  });
 
   return (
     <figure className="chart">
@@ -83,7 +96,7 @@ export default function CostDepthChart({ attacks }) {
         </text>
 
         {pts.map((p, i) => {
-          const cx = x(p.depth_usd);
+          const cx = x(p.depth_usd) + p.dx;
           const cy = y(p.cpp);
           const tip =
             `${p.attack}: depth ${dollars(p.depth_usd)}, spent ${dollars(p.cost_usd)} to move the price ` +

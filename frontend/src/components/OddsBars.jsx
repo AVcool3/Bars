@@ -198,7 +198,8 @@ function ConsensusRow({ consensus }) {
 function AxisRow() {
   return (
     <div className="odds-row odds-axis" aria-hidden="true">
-      <span />
+      {/* empty label cell (class odds-label so it follows the same phone layout) */}
+      <span className="odds-label" />
       <svg className="odds-track odds-axis-svg" height="14">
         {AXIS_TICKS.map((t) => (
           <text
