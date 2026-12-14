@@ -37,7 +37,7 @@ and it is tested on resolved markets against a pre-registered plan.
 | Second out-of-sample check: 2024 US election | `scripts/*election2024.py` | frozen-grade evaluation |
 | Grade + calibrated error bars | `bars/grade.py`, `bars/metrics/conformal.py` | done |
 | Multi-source bars: other venue, Deribit options-implied | `bars/sources/` | politics (2028 winner, nominees), macro (FOMC), crypto thresholds |
-| Cross-venue disagreement recorder | `scripts/record_cross_venue.py`, `reports/CROSS_VENUE.md` | records every 15 min |
+| Cross-venue disagreement recorder | `scripts/record_cross_venue.py`, `reports/CROSS_VENUE.md` | records every 15 min; run it on your own computer with [`scripts/autostart/`](scripts/autostart/README.md) |
 | HTTP API | `bars/api/app.py` | `/v1/reliability`, `/v1/evidence`, `/v1/health` |
 | React frontend | `frontend/` | badge, evidence dashboard, cross-venue, attack lab |
 | Attack lab (simulation only) | `bars/sim/` | scripted + learning attackers vs the grade |
