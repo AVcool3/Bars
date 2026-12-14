@@ -105,6 +105,23 @@ def build_dataset(data_dir: Path = Path("data"), horizon_h: float = HORIZON_H, l
         meta = pd.concat(frames, ignore_index=True).drop_duplicates("ticker")
         incomplete = set((vd / "incomplete.txt").read_text().split()) if (vd / "incomplete.txt").exists() else set()
         sched = _schedule(vd, venue)
+        if venue == "kalshi" and sched:
+            # Outcome-symmetric events: when every sampled market of an event stopped
+            # trading at the same moment (an election is called, a winner is named,
+            # a data release lands), the close time does not depend on which market
+            # resolves YES, so it is a fair anchor. Kalshi's expected_expiration for
+            # these is often weeks later (certification), which would wrongly drop
+            # them. Only events whose markets close at different times (the classic
+            # "will X happen by T" that ends early only on YES) use the schedule.
+            ev_close = {}
+            for r in meta.to_dict("records"):
+                if r["ticker"] in sched:
+                    ev_close.setdefault(r.get("event") or r["ticker"], []).append(sched[r["ticker"]][1])
+            symmetric = {e for e, c in ev_close.items() if len(c) >= 2 and max(c) - min(c) <= 300}
+            for r in meta.to_dict("records"):
+                if r["ticker"] in sched and (r.get("event") or r["ticker"]) in symmetric:
+                    actual = sched[r["ticker"]][1]
+                    sched[r["ticker"]] = (actual, actual)
         n_missing = n_early = n_nosched = 0
         for r in meta.to_dict("records"):
             trades = _load(vd / "trades" / f"{r['ticker']}.csv.gz")

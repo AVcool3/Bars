@@ -92,3 +92,24 @@ def test_kalshi_schedule_rules(tmp_path):
     sc = phase0._schedule(vd, "kalshi")
     assert sc["FIXED"][0] == sc["FIXED"][1]                     # fixed close: schedule = close
     assert sc["BYDATE"][0] > sc["BYDATE"][1]                    # closed early: schedule is later
+
+
+def test_symmetric_kalshi_event_keeps_actual_close(tmp_path):
+    """An event whose markets all stop together (e.g. an election call) is anchored
+    to that moment, even if Kalshi's expected expiration is weeks later."""
+    vd = tmp_path / "kalshi"
+    vd.mkdir()
+    close = "2026-11-04T06:00:00Z"
+    meta = pd.DataFrame([{"venue": "kalshi", "category": "politics", "kalshi_category": "Elections",
+                          "series": "S", "ticker": t, "event": "EV", "title": "", "open_time": "2026-10-01T00:00:00Z",
+                          "close_time": close, "result": r, "volume": 100} for t, r in (("EV-A", "yes"), ("EV-B", "no"))])
+    meta.to_csv(vd / "markets.csv", index=False)
+    pd.DataFrame([{"ticker": t, "close_time": close, "expected_expiration_time": "2026-12-01T00:00:00Z",
+                   "latest_expiration_time": None, "can_close_early": True, "found": True} for t in ("EV-A", "EV-B")]
+                 ).to_csv(vd / "schedule.csv", index=False)
+    c = pd.Timestamp(close).timestamp()
+    tr = pd.DataFrame({"ts": np.linspace(c - 6 * DAY, c - 60, 100), "price": 0.5, "size": 10.0, "side": 1})
+    for t in ("EV-A", "EV-B"):
+        _write(vd / "trades", f"{t}.csv.gz", tr)
+    df = phase0.build_dataset(tmp_path, log=lambda *a: None)
+    assert len(df) == 2 and (df.s == c - DAY).all()

@@ -198,6 +198,13 @@ Changes:
    to fail by chance at ~100 markets per grade.
 9. Minor: one-sided Kalshi books give no quoted spread; failed Polymarket
    requests mark a market incomplete.
+**D6 addendum (same session, still before any result).** Kalshi's
+`expected_expiration_time` is often weeks after trading stops (certification
+dates), which would have dropped nearly all election markets. Refined rule:
+when every sampled market of a Kalshi event stopped trading within 5 minutes
+of each other, the close is outcome-symmetric and the actual close is used;
+otherwise the scheduled close is used as above. Polymarket keeps `endDate`.
+
 Known and not fixed: the Polymarket $1k lifetime-volume sampling floor admits
 ~3.5% of eligible markets only because of post-snapshot trading (small
 positive bias in D − A); stated here as a limitation.
