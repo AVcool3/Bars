@@ -321,3 +321,44 @@ def write(results: dict, models: dict, reports: Path = Path("reports"), models_d
     models_dir.mkdir(exist_ok=True)
     (reports / "phase0_results.json").write_text(json.dumps(results, indent=2, default=float))
     (models_dir / "grade_v0.json").write_text(json.dumps(models, indent=2, default=float))
+
+
+# ---------------------------------------------------------------------------
+# 4. Frozen model on a new dataset (e.g. the 2024 election, deviation D1)
+# ---------------------------------------------------------------------------
+def evaluate_frozen(df: pd.DataFrame, models: dict, n_boot: int = 2000, seed: int = 0) -> dict:
+    """Apply the saved Phase 0 grade WITHOUT refitting and re-run H1/H1b/H1c/H4.
+
+    ``models`` is the dict written to models/grade_v0.json. Nothing here
+    looks at outcomes before grading, so this is a clean out-of-sample test.
+    Grade cuts are the original per-venue quartiles, so grade shares need not
+    be 25% each on the new data; the report shows the counts.
+    """
+    df = eligible(df).copy()
+    df["eb"], df["brier"] = excess_brier(df.price, df.y), brier(df.price, df.y)
+    v0 = GradeV0.from_dict(models["grade_v0"])
+    df["grade_v0"] = v0.grade(df)
+    h1 = cluster_bootstrap(df, "cluster", lambda d: gap(d), n_boot=n_boot, seed=seed)
+    h1b = cluster_bootstrap(df, "cluster", lambda d: price_matched_gap(d, "grade_v0"), n_boot=n_boot, seed=seed)
+    h1c = cluster_bootstrap(df, "cluster", slope_gap, n_boot=min(n_boot, 1000), seed=seed)
+    conf = MondrianConformal.from_dict(models["conformal"])
+    cov = []
+    s_all = df.dropna(subset=["price_next"])
+    for g in GRADES:
+        s = s_all[s_all.grade_v0 == g]
+        if len(s):
+            q = conf.q.get(g, np.inf)
+            cov.append({"grade": g, "coverage": float(((s.price_next - s.price).abs() <= q).mean()),
+                        "half_width": q, "n": int(len(s))})
+    return {
+        "n": int(len(df)), "events": int(df.cluster.nunique()),
+        "grade_counts": {g: int((df.grade_v0 == g).sum()) for g in GRADES},
+        "hypotheses": [
+            _hyp("H1", "D − A excess Brier (frozen grade)", h1, "", h1["ci"][0] > 0),
+            _hyp("H1b", "D − A Brier at the same price (frozen grade)", h1b, "", h1b["ci"][0] > 0),
+            _hyp("H1c", "Calibration slope A − D (frozen grade)", h1c, "",
+                 bool(np.isfinite(h1c["ci"][0]) and h1c["ci"][0] > 0)),
+        ],
+        "by_grade": by_grade(df, "grade_v0", n_boot=min(n_boot, 1000)),
+        "coverage": cov,
+    }

@@ -40,3 +40,15 @@ def test_split_is_by_time_within_each_venue(synthetic_dataset):
     tr, te = phase0.split(phase0.eligible(synthetic_dataset))
     for v in tr.venue.unique():
         assert tr[tr.venue == v].close.max() <= te[te.venue == v].close.min()
+
+
+def test_frozen_model_transfers_to_a_new_panel(synthetic_dataset):
+    """Train on one synthetic panel, apply frozen to a different one (different seed)."""
+    from bars.sim.synthetic import phase0_dataset
+    _, models = phase0.evaluate(synthetic_dataset, n_boot=100, n_perm=50, log=lambda *a: None)
+    models = json.loads(json.dumps(models, default=float))      # exactly what the file holds
+    new = phase0_dataset(1500, seed=99)
+    out = phase0.evaluate_frozen(new, models, n_boot=300)
+    h = {x["id"]: x for x in out["hypotheses"]}
+    assert h["H1b"]["estimate"] > 0 and h["H1"]["estimate"] > 0
+    assert sum(out["grade_counts"].values()) == out["n"]
