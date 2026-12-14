@@ -1,0 +1,107 @@
+# Phase 0 pre-registration: does the grade predict how wrong a price will be?
+
+Written **before** any market data was downloaded (first commit of this file is
+the timestamp of record). Anything changed after results were seen is listed
+in the "Deviations" section at the bottom, with the reason.
+
+## The claim being tested
+
+A prediction-market price shown as "62%" is more trustworthy in some markets
+than others. If a liquidity/integrity **grade** (A = most trustworthy, D = least)
+is worth anything, then **markets graded D should end up further from the
+truth than markets graded A, after allowing for the fact that prices near 50%
+always have bigger squared errors.**
+
+## Data
+
+| | Kalshi | Polymarket |
+|---|---|---|
+| Markets | Settled yes/no markets (`result` ∈ {yes, no}); multivariate combo series (`KXMVE*`) excluded | Closed binary markets whose final `outcomePrices` are exactly ["1","0"] or ["0","1"] |
+| Window | Close time 2026-04-01 → 2026-12-10 (UTC) | Same |
+| Sampling | Per category, a spread of series (not only the biggest), then a **seeded random** sample of markets in each series with ≥ 50 contracts traded, so thin markets are included on purpose | Seeded random sample across volume bands ($1k–10k, 10k–100k, 100k–1M, >1M) |
+| Data used | Public trades; hourly candles (YES bid/ask) | Public v2 trades (wallet of the taker side only) |
+
+Raw data stays on the local machine (git-ignored); only aggregate statistics are
+committed. See `docs/DATA_POLICY.md`.
+
+## Snapshot and price (no look-ahead)
+
+* **Snapshot time** `s = close − 24 h`, where close is Kalshi `close_time` or
+  Polymarket `closedTime` (the time trading actually stopped).
+* **Price** `p` = last trade price (YES terms) strictly before `s`.
+* **Outcome** `y` ∈ {0, 1} from settlement.
+* Every feature uses only trades/candles with timestamp **< s**. This is
+  enforced by one function (`bars.features.snapshot_features`) and by a
+  "time-travel" test that adds fake future trades and checks no feature moves.
+* **Primary analysis keeps only 0.05 ≤ p ≤ 0.95** (markets already decided at
+  the snapshot add nothing) and markets with ≥ 5 trades in the 7 days before `s`.
+* Secondary horizons (reported, not used for the decision): 6 h and 72 h.
+
+## Features (7-day lookback before s)
+
+1. log dollar volume  2. log trade count  3. staleness (log hours since last
+trade)  4. Amihud illiquidity (|Δ logit price| per dollar, hourly)  5. Roll
+implied spread  6. quoted spread at s (Kalshi only, from candles)  7. hourly
+volatility  8. share of volume in thin hours (00–12 UTC) and at weekends
+9. concentration: Polymarket top-5 wallet share of volume; Kalshi trade-size
+Herfindahl  10. Polymarket round-trip ("wash-like") volume share
+11. |p − 0.5| and category (controls, not part of the grade).
+
+## The grades
+
+* **Grade v0 (fixed rule, chosen now, never tuned):** liquidity score =
+  average of within-venue z-scores (z-scoring uses training-set statistics) of
+  +log dollar volume, +log trade count, −staleness, −log Amihud, −Roll spread,
+  −quoted spread (Kalshi), −concentration. Grade = training-set quartile of the
+  score: A (top 25%) … D (bottom 25%).
+* **Volume-only baseline** (what a simple "liquidity checker" would do):
+  quartiles of log dollar volume.
+* **Grade v1 (fitted, exploratory):** gradient-boosted model of squared error
+  on all features + p(1−p), trained on the training period only.
+* **Random control:** grade v0 labels shuffled within venue (1,000 times).
+
+## Train / test split
+
+By close time, per venue: earliest 70% of markets = training (sets z-score
+statistics, quartile cut points, v1 model, conformal calibration), latest 30%
+= **test** (all reported numbers).
+
+## Outcome measures
+
+* **Excess Brier** for a market: `EB = (p − y)² − p(1 − p)`. Its expectation
+  is 0 for a perfectly calibrated price at any p, so it removes the
+  "near-50% markets always look worse" effect. Positive = worse than
+  calibrated.
+* Secondary: raw Brier; calibration slope (logistic regression of y on
+  logit p; 1 = calibrated, < 1 = overconfident); Murphy reliability term.
+
+## Hypotheses and decision rules (test set)
+
+* **H1 (primary):** mean EB(grade D) − mean EB(grade A) > 0 for grade v0.
+  Passes if the 95% **cluster-bootstrap** CI (resampling events, 5,000 draws)
+  lies entirely above 0. Venues pooled; each venue also reported.
+* **H2:** grade v0's D−A gap is larger than the volume-only baseline's
+  (bootstrap CI of the difference above 0). Secondary: may be underpowered.
+* **H3:** the observed D−A gap exceeds the 95th percentile of 1,000 shuffled
+  grade assignments.
+* **H4 (intervals):** a 90% Mondrian split-conformal interval for the price
+  move from s to s + 24 h, calibrated per grade on training data, covers
+  between 87% and 93% of test markets in every grade, and is wider for D
+  than for A.
+
+**If H1 fails, the report says so plainly**, and the next step is to find out
+which features carry signal before building more product.
+
+## Known limitations, stated in advance
+
+* Last trade price is not the same as the displayed mid; Kalshi mid is
+  reported as a robustness check.
+* Markets within one event (e.g. many brackets of one Fed meeting) are
+  correlated; that is why the bootstrap resamples events, not markets.
+* Polymarket trade rows include only the taker's wallet, so the wash-trading
+  measure is a heuristic, not the Columbia network method.
+* One season of data; categories differ by venue.
+
+## Deviations
+
+(None yet. Any change after data is seen goes here with date and reason.)

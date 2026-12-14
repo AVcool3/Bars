@@ -1,0 +1,21 @@
+[project]
+name = "bars"
+version = "0.1.0"
+description = "Error Bars: reliability grades and intervals for prediction-market prices"
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas", "scipy", "scikit-learn", "fastapi", "uvicorn", "httpx", "gymnasium", "pyarrow"]
+
+[project.optional-dependencies]
+dev = ["pytest", "hypothesis"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: needs internet (skipped by default; run with -m network)"]
+addopts = "-m 'not network'"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["bars*"]

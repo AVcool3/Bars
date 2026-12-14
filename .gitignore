@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Raw downloaded data stays local (see docs/DATA_POLICY.md).
+# Kalshi's Developer Agreement restricts storing/sharing API data.
+data/
+!data/.gitkeep
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+
+# Logs
+*.log
