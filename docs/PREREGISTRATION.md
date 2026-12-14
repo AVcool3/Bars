@@ -120,3 +120,22 @@ result was computed. Topic priority (user direction).**
   Reported as a secondary result and as case studies.
 * Polymarket listing is capped at 1,500 markets per tag and volume band
   (Gamma's paging), sampled at random from what was listed.
+
+**D2 — 2026-12-14 ~06:00 UTC, found on synthetic data before any real result.
+Excess Brier has a blind spot.** Its expectation is (p − q)(2p − 1) for a
+price p and true probability q: positive when a price is too extreme,
+negative when it is too timid. Noisy prices still score worse on average
+(≈ 2·Var(noise)), so H1 stays exactly as registered, but two robustness
+measures are now reported next to it, with the same bootstrap:
+* **H1b, price-matched Brier gap**: mean Brier(D) − mean Brier(A) within the
+  same 10%-wide price bins, averaged over bins (`price_matched_gap`).
+* **H1c, calibration-slope gap**: slope(A) − slope(D) from the logistic
+  calibration fit; noise in prices pulls the slope below 1.
+Both were checked on synthetic markets (tests/test_grade_synthetic.py) before
+being run on real data.
+
+**D3 — 2026-12-14 ~06:05 UTC, before results. More Kalshi politics.** The
+main Kalshi sampler found only 102 politics/election markets, because the
+largest Kalshi politics series are long-dated. A supplementary sample scans
+up to 600 Politics + Elections series and draws up to 30 markets from each
+(`scripts/sample_kalshi_politics.py`, seed 11). Both samples are analysed together.

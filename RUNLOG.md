@@ -37,3 +37,7 @@ compaction. Newest entries at the bottom of each section.
 - 05:15 Kalshi historical candles use `close`/`volume`, live ones `close_dollars`/`volume_fp` — parser accepts both.
 - 05:15 Polymarket Gamma pages are 100 rows max; v2 trades ignore time filters and return newest first, so we page back and stop past the window.
 - 05:20 Full downloads started in background: logs in data/logs/{kalshi,polymarket}.log (resumable: re-run the same scripts).
+- 05:50 Metrics library + 37 tests passing (liquidity, wallets incl. ring detection, calibration, conformal, consensus, time-travel test, synthetic end-to-end).
+- 06:00 FINDING: excess Brier E = (p-q)(2p-1) — penalises over-extreme prices but rewards timid ones. Kept H1 as registered; added H1b (price-matched Brier gap) and H1c (calibration-slope gap) as deviation D2, validated on synthetic data first.
+- 06:05 Kalshi main sample = 1,055 markets but only 102 politics. Supplementary politics sampler running (D3), log data/logs/kalshi_politics.log. Polymarket sample = 3,201 (1,600 politics, 1,121 macro, 480 other).
+- 05:35 Frontend delegated to a background agent (works only in frontend/, no git).
