@@ -60,8 +60,9 @@ export default function Evidence() {
   // Optional extra file; only used when it loads (state 'ok').
   const election = useJson(FILES.election2024);
   const extension = useJson(FILES.extension2025);
+  const study2 = useJson(FILES.study2);
   // "ready" (used by the screenshot script) once ALL requests have finished
-  const ready = [result, election, extension].every((r) => r.state !== 'loading');
+  const ready = [result, election, extension, study2].every((r) => r.state !== 'loading');
   return (
     <section aria-labelledby="evidence-title" data-ready={ready ? 'true' : undefined}>
       <h1 id="evidence-title" className="page-title">
@@ -72,6 +73,7 @@ export default function Evidence() {
           data={result.data}
           election={election.state === 'ok' ? election.data : null}
           extension={extension.state === 'ok' ? extension.data : null}
+          study2={study2.state === 'ok' ? study2.data : null}
         />
       ) : (
         <LoadState result={result} what="Phase 0 backtest" file="public/data/phase0_results.json" />
@@ -84,8 +86,9 @@ export default function Evidence() {
  * Pure renderer for a loaded phase0_results.json object.
  * `election` (optional) is a loaded election2024.json object, or null.
  * `extension` (optional) is a loaded extension2025.json object, or null.
+ * `study2` (optional) is a loaded xv_study2.json object, or null.
  */
-export function EvidenceView({ data, election = null, extension = null }) {
+export function EvidenceView({ data, election = null, extension = null, study2 = null }) {
   if (!data || data.status === 'pending') {
     return <LoadState result={{ state: 'pending' }} what="Phase 0 backtest" />;
   }
@@ -145,6 +148,7 @@ export function EvidenceView({ data, election = null, extension = null }) {
 
       <Election2024 data={election} />
       <Extension2025 data={extension} />
+      <Study2 data={study2} />
 
       {Array.isArray(data.notes) && data.notes.length > 0 && (
         <Section title="Notes">
@@ -511,6 +515,79 @@ function Extension2025({ data }) {
           {Array.isArray(ext.coverage) && ext.coverage.length > 0 && <CoverageTable rows={ext.coverage} />}
         </details>
       )}
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+/* Study 2: cross-venue agreement grade (XV1)                                */
+/* ------------------------------------------------------------------------ */
+
+// Plain-English names for the Study 2 tests, in the order they are shown.
+// Edit these strings to change the table labels; the keys match
+// scripts/xv_stage4.py's `tests` block.
+const STUDY2_TESTS = [
+  ['H1', 'Primary: are prices less accurate when Kalshi and Polymarket disagree? (decides the letter)'],
+  ['H6', 'Does the price move more over the next 12 hours when they disagree? (decides bar width)'],
+  ['H1s', 'Rank correlation of disagreement with error (all pairs)'],
+  ['H1e', 'Excess Brier gap, D minus A'],
+  ['H2', 'Does disagreement beat a volume-only grade?'],
+  ['H1v', 'Per-venue gap (includes a built-in arithmetic part)'],
+  ['H1v_minus_floor', 'Per-venue gap minus the built-in arithmetic part'],
+  ['H3', 'When they disagree, is the busier venue the one that is right?'],
+  ['H5', 'Gap bigger than fees (2 points) vs within fees'],
+];
+
+/** True when `d` looks like xv_study2.json (it has `tests` and `decision`). */
+export function isStudy2Data(d) {
+  return Boolean(d && typeof d === 'object' && d.decision && d.tests && typeof d.tests === 'object');
+}
+
+/**
+ * Section for xv_study2.json. Renders nothing when the file is missing.
+ * The runner stores each test as {estimate, ci, mde, pass}; here they are
+ * mapped to the {id, title, estimate, ci, mde, passed} rows HypothesisTable expects.
+ */
+function Study2({ data }) {
+  if (!isStudy2Data(data)) return null;
+  const hyps = STUDY2_TESTS.filter(([id]) => data.tests[id]).map(([id, title]) => ({
+    id,
+    title,
+    estimate: data.tests[id].estimate,
+    ci: data.tests[id].ci,
+    mde: data.tests[id].mde,
+    passed: data.tests[id].pass,
+  }));
+  const ex = data.exclusions_X5 ?? {};
+  return (
+    <section className="ev-section" data-testid="study2">
+      <h2>Fourth check: does Kalshi–Polymarket disagreement predict error? (Study 2)</h2>
+      <p className="muted section-intro">
+        A new grade, written down before any data was collected: for questions listed on both Kalshi and
+        Polymarket, grade A means the two prices agree closely and grade D means they are far apart. The matched
+        questions were picked by two independent review passes without seeing prices or outcomes, and the cut-offs
+        ({(data.cuts_points ?? []).join(' / ')} points) were frozen before outcomes were downloaded.
+      </p>
+
+      <div className="headline-finding" role="note" data-testid="study2-decision">
+        <strong>Letter: </strong>
+        {data.decision.letter}
+        <br />
+        <strong>Bar width: </strong>
+        {data.decision.bar_width}
+      </div>
+
+      <p className="muted">
+        {int(data.n_pairs)} matched pairs over {int(data.independent_days)} independent days.
+        {isNum(ex.settled_differently) && ex.settled_differently > 0
+          ? ` ${int(ex.settled_differently)} pairs were left out because the two venues settled them differently.`
+          : ''}
+        {isNum(ex.no_clean_result) && ex.no_clean_result > 0
+          ? ` ${int(ex.no_clean_result)} were left out because a venue had no clean Yes/No result.`
+          : ''}
+      </p>
+
+      <HypothesisTable hyps={hyps} testId="study2-tests" />
     </section>
   );
 }

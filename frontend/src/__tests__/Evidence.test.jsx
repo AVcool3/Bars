@@ -217,6 +217,33 @@ describe('third check: 2025 history extension', () => {
   });
 });
 
+/** A minimal xv_study2.json in the shape scripts/xv_stage4.py writes. */
+const t = (estimate, ci, mde, pass) => ({ estimate, ci, mde, pass, n: 100, days: 40 });
+const study2File = {
+  n_pairs: 100, independent_days: 40, cuts_points: [1, 2, 5],
+  exclusions_X5: { eligible_pairs: 112, no_clean_result: 4, settled_differently: 8 },
+  decision: { letter: 'INCONCLUSIVE: letter test', bar_width: 'PASS: width test' },
+  tests: { H1: t(0.01, [-0.05, 0.07], 0.09, false), H6: t(0.006, [0.001, 0.012], 0.008, true) },
+};
+
+describe('fourth check: Study 2 cross-venue grade', () => {
+  it('shows both decisions, the exclusions and one row per test present', () => {
+    render(<EvidenceView data={fixture} study2={study2File} />);
+    const section = screen.getByTestId('study2');
+    expect(within(section).getByTestId('study2-decision')).toHaveTextContent(/INCONCLUSIVE: letter test/);
+    expect(within(section).getByTestId('study2-decision')).toHaveTextContent(/PASS: width test/);
+    expect(section).toHaveTextContent(/8 pairs were left out because the two venues settled them differently/);
+    expect(within(within(section).getByTestId('study2-tests')).getAllByRole('row')).toHaveLength(3);
+  });
+
+  it('renders nothing for a missing or wrong-shaped file', () => {
+    const { rerender } = render(<EvidenceView data={fixture} study2={null} />);
+    expect(screen.queryByTestId('study2')).not.toBeInTheDocument();
+    rerender(<EvidenceView data={fixture} study2={extensionFile} />);
+    expect(screen.queryByTestId('study2')).not.toBeInTheDocument();
+  });
+});
+
 /** Fake fetch that answers by file name; anything unknown is a 404. */
 function fakeFetch(files) {
   return vi.fn(async (url) => {

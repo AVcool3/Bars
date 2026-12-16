@@ -75,3 +75,10 @@ compaction. Newest entries at the bottom of each section.
 - 3,576 candidate pairs -> 1,120 after the outcome rule (X1) -> pass 1 (8 reviewers): 169 matches -> pass 2 (isolated reviewers, re-run after scratch-folder exposure, X2; extended to all pass 1 matches, X3): 137 upheld.
 - Fed "25+ bps" bucket no longer paired (X4).
 - Final: 134 events, 492 outcome pairs, about 74 independent days. H1 expected to be inconclusive (expected smallest detectable effect about 0.1); H6 is the retrospective test to watch.
+
+## 2026-12-16: Study 2 stages 3 and 4 (result)
+
+* Stage 3: schedules and trades for all 492 pairs (Kalshi historical endpoint fallback on 404). 112 eligible pairs, 50 events, 39 days. Cut-offs 1/2/5 points, frozen and pushed (`388dc19`) with the stage 4 runner before any outcome. Deviations X5–X8: outcome rule, statistic details, float-tie fix (new fingerprint), >20-point mismatch sensitivity check, disclosure that the dry run showed H6.
+* Stage 4, first run: the Polymarket result query lacked `closed=true`, so 0 results came back and 0 pairs were scored (X9). Fixed and re-run.
+* Official run: 111 pairs / 39 days (1 pair settled differently: KXINAUG-25-BG). H1 +0.045 [−0.095, +0.139], MDE 0.163: inconclusive, so the decision passes to the prospective test. H6 +0.0053 [−0.0009, +0.0119]: not passed, and ~0 without the busiest day or the >20-point pairs. H3 +0.030 [−0.010, +0.056].
+* Evidence page: new Study 2 section reading `xv_study2.json`, with 2 new frontend tests.

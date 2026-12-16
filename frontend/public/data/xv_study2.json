@@ -1,0 +1,323 @@
+{
+  "frozen": {
+    "grade_code_sha256": "285370a927224394777c9b2969513833b9f5673ec22db7e63bf1aa290e5361a2",
+    "model_sha256": "e4aa71a675d90fe06638f53f9b217384c51ffee653c468033334781efb4c3a2f",
+    "runner_sha256": "edf30444094f1590d91559a32f9c0cc4beafc02231047814babda0e649d30b75"
+  },
+  "cuts_points": [
+    1.0,
+    2.0,
+    5.0
+  ],
+  "exclusions_X5": {
+    "eligible_pairs": 112,
+    "no_clean_result": 0,
+    "settled_differently": 1
+  },
+  "settled_differently": [
+    "KXINAUG-25-BG|0x208af01cb24712bc18c8ba0a387d34b3c210f431641061c760ff4394213f6d89"
+  ],
+  "letters": {
+    "A": 34,
+    "B": 25,
+    "C": 28,
+    "D": 24
+  },
+  "n_pairs": 111,
+  "independent_days": 39,
+  "tests": {
+    "H1": {
+      "estimate": 0.04461,
+      "ci": [
+        -0.09454,
+        0.13852
+      ],
+      "mde": 0.16299,
+      "pass": false,
+      "n": 111,
+      "days": 39,
+      "n_boot": 4687,
+      "n_nan": 313
+    },
+    "H6": {
+      "estimate": 0.00533,
+      "ci": [
+        -0.00091,
+        0.01185
+      ],
+      "mde": 0.01139,
+      "pass": false,
+      "n": 111,
+      "days": 39,
+      "n_boot": 4687,
+      "n_nan": 313
+    },
+    "H1s": {
+      "estimate": 0.09068,
+      "ci": [
+        -0.12731,
+        0.27648
+      ],
+      "mde": 0.28894,
+      "pass": false,
+      "n": 111,
+      "days": 39,
+      "n_boot": 5000,
+      "n_nan": 0
+    },
+    "H1e": {
+      "estimate": 0.05089,
+      "ci": [
+        -0.09822,
+        0.13236
+      ],
+      "mde": 0.1668,
+      "pass": false,
+      "n": 111,
+      "days": 39,
+      "n_boot": 5000,
+      "n_nan": 0
+    },
+    "H2": {
+      "estimate": 0.07682,
+      "ci": [
+        -0.08054,
+        0.27527
+      ],
+      "mde": 0.26513,
+      "pass": false,
+      "n": 111,
+      "days": 39,
+      "n_boot": 4311,
+      "n_nan": 689
+    },
+    "H1v": {
+      "estimate": 0.01797,
+      "ci": [
+        -0.10315,
+        0.12721
+      ],
+      "mde": 0.15997,
+      "pass": false,
+      "n": 222,
+      "days": 39,
+      "n_boot": 4563,
+      "n_nan": 437,
+      "mechanical_floor": 0.00834
+    },
+    "H1v_minus_floor": {
+      "estimate": 0.00962,
+      "ci": [
+        -0.11056,
+        0.11811
+      ],
+      "mde": 0.15949,
+      "pass": false,
+      "n": 222,
+      "days": 39,
+      "n_boot": 4563,
+      "n_nan": 437
+    },
+    "H3": {
+      "estimate": 0.02982,
+      "ci": [
+        -0.00968,
+        0.05578
+      ],
+      "mde": 0.05025,
+      "pass": false,
+      "n": 110,
+      "days": 27,
+      "n_boot": 5000,
+      "n_nan": 0
+    },
+    "H5": {
+      "estimate": 0.07131,
+      "ci": [
+        -0.08169,
+        0.16536
+      ],
+      "mde": 0.17549,
+      "pass": false,
+      "n": 111,
+      "days": 39,
+      "n_boot": 5000,
+      "n_nan": 0
+    }
+  },
+  "sensitivity": {
+    "plain_average": {
+      "H1": {
+        "estimate": 0.05935,
+        "ci": [
+          -0.12734,
+          0.16563
+        ],
+        "mde": 0.19966,
+        "pass": false,
+        "n": 111,
+        "days": 39,
+        "n_boot": 4392,
+        "n_nan": 608
+      },
+      "H6": {
+        "estimate": 0.00272,
+        "ci": [
+          -0.00032,
+          0.00679
+        ],
+        "mde": 0.00497,
+        "pass": false,
+        "n": 111,
+        "days": 39,
+        "n_boot": 4392,
+        "n_nan": 608
+      }
+    },
+    "stale_le_6h": {
+      "H1": {
+        "estimate": -0.00752,
+        "ci": [
+          -0.17518,
+          0.22232
+        ],
+        "mde": 0.26926,
+        "pass": false,
+        "n": 83,
+        "days": 25,
+        "n_boot": 3547,
+        "n_nan": 1453
+      },
+      "H6": {
+        "estimate": -0.00121,
+        "ci": [
+          -0.00265,
+          0.0134
+        ],
+        "mde": 0.0127,
+        "pass": false,
+        "n": 83,
+        "days": 25,
+        "n_boot": 3547,
+        "n_nan": 1453
+      }
+    },
+    "drop_busiest_day": {
+      "H1": {
+        "estimate": 0.00126,
+        "ci": [
+          -0.15493,
+          0.06383
+        ],
+        "mde": 0.14077,
+        "pass": false,
+        "n": 82,
+        "days": 38,
+        "n_boot": 4215,
+        "n_nan": 785
+      },
+      "H6": {
+        "estimate": 0.0,
+        "ci": [
+          -0.0007,
+          0.00967
+        ],
+        "mde": 0.01007,
+        "pass": false,
+        "n": 82,
+        "days": 38,
+        "n_boot": 4215,
+        "n_nan": 785
+      },
+      "day": "2026-02-24"
+    },
+    "politics": {
+      "H1": {
+        "estimate": 0.03602,
+        "ci": [
+          -0.10442,
+          0.13121
+        ],
+        "mde": 0.16249,
+        "pass": false,
+        "n": 109,
+        "days": 38,
+        "n_boot": 4687,
+        "n_nan": 313
+      },
+      "H6": {
+        "estimate": 0.00542,
+        "ci": [
+          -0.00093,
+          0.01274
+        ],
+        "mde": 0.01193,
+        "pass": false,
+        "n": 109,
+        "days": 38,
+        "n_boot": 4687,
+        "n_nan": 313
+      }
+    },
+    "macro": {
+      "H1": {
+        "estimate": null,
+        "ci": [
+          null,
+          null
+        ],
+        "mde": null,
+        "pass": false,
+        "n": 2,
+        "days": 1,
+        "n_boot": 0,
+        "n_nan": 5000
+      },
+      "H6": {
+        "estimate": null,
+        "ci": [
+          null,
+          null
+        ],
+        "mde": null,
+        "pass": false,
+        "n": 2,
+        "days": 1,
+        "n_boot": 0,
+        "n_nan": 5000
+      }
+    },
+    "drop_d_over_20pts": {
+      "H1": {
+        "estimate": 0.01251,
+        "ci": [
+          -0.11678,
+          0.09506
+        ],
+        "mde": 0.13972,
+        "pass": false,
+        "n": 108,
+        "days": 39,
+        "n_boot": 4643,
+        "n_nan": 357
+      },
+      "H6": {
+        "estimate": -0.00095,
+        "ci": [
+          -0.00191,
+          0.00303
+        ],
+        "mde": 0.00329,
+        "pass": false,
+        "n": 108,
+        "days": 39,
+        "n_boot": 4643,
+        "n_nan": 357
+      }
+    }
+  },
+  "decision": {
+    "letter": "INCONCLUSIVE: H1 did not pass and could not detect a 0.02 effect. The letter decision passes to the prospective test; the site shows the gap without a letter.",
+    "bar_width": "Not passed: bar width is not changed by disagreement."
+  }
+}

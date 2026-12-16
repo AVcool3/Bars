@@ -37,6 +37,9 @@ export const FILES = {
   // Optional third check (scripts/run_extension2025.py, deviation D7): the frozen
   // grade on Jan 2025 - Mar 2026 markets, pooled with the Phase 0 test set.
   extension2025: 'extension2025.json',
+  // Optional fourth check (scripts/xv_stage4.py, Study 2): the cross-venue
+  // agreement grade XV1 on matched Kalshi/Polymarket questions.
+  study2: 'xv_study2.json',
 };
 
 /**

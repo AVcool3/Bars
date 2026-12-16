@@ -3,6 +3,19 @@
 Branch `claude/magical-cori-82vv53` on AVcool3/Bars. Nothing was pushed to `main`.
 Times are UTC.
 
+## Update (2026-12-16): Study 2 result, cross-venue agreement grade (XV1)
+
+Pre-registered in `docs/PREREG_CROSSVENUE.md`, run once. Full table: `reports/XV_STUDY2.md`. The Evidence page has a "Fourth check" section.
+
+* **Matching:** 134 events / 492 outcome pairs, matched blind and reviewed twice. Only **111 pairs over 39 independent days** survived the eligibility filters. Most pairs had a venue that stopped trading early, a price already below 5% or above 95%, or fewer than 5 trades.
+* **Letter (H1): inconclusive.** D − A Brier gap +0.045, 95% CI −0.095 to +0.139. It points the right way but could only detect an effect of 0.16, so under the pre-set rule the decision passes to the prospective test.
+* **Bar width (H6): not passed.** +0.0053, CI −0.0009 to +0.0119. It drops to about 0 without the busiest day (an end-of-2025 cluster) or without the 3 pairs more than 20 points apart. So the near-miss came from a handful of pairs that look like mismatches, not a broad effect.
+* **Busier venue more right (H3):** +0.030, CI −0.010 to +0.056. Not significant, but the most promising secondary result.
+* **The venues settled one pair differently:** Kalshi and Polymarket gave different results on one "Who will attend Trump's inauguration?" pair. Two independent review passes had judged it the same question. Together with the 30–65 point "disagreements" that look like different questions, this is direct evidence that **matching is the hard part**.
+* **Process notes, all logged in the plan before outcomes:** a floating-point tie bug that split identical 1-point gaps across letters (fixed, X7); a Polymarket query bug that made the first stage 4 run score zero pairs (fixed and re-run, X9); and H6 was seen early in a code dry run (disclosed, X8).
+
+**What this means for the product:** neither study shows that a public signal can tell you which prices are wrong, which is what efficient markets would predict. The defensible product is (1) honest error-bar widths, whose coverage held on 2025 data, (2) cost-to-move a price from the order book, which is a fact rather than a forecast, and (3) careful cross-venue matching with settlement-rule warnings. The site should show the Kalshi–Polymarket gap as information, with no letter, until the prospective test decides.
+
 ## Update (afternoon, 2026-12-14): 2025 history extension (D7)
 
 The overnight test failed mostly for lack of independent days (51). So I extended the history back to Jan 2025 – Mar 2026 (politics + macro only), applied the **frozen** grade unchanged, and pooled it with the original test set. The plan was written and pushed before any 2025 data was downloaded (`docs/PREREGISTRATION.md`, D7).
