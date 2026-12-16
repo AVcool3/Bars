@@ -305,3 +305,10 @@ the same question, and every change makes that stricter.
   Every change in X7, the cut-offs and the runner code were fixed before the
   dry run. Nothing that affects H6 was changed after it. The official H6
   figure is the one from the single stage 4 run with 5,000 draws.
+* **X9 (2026-12-16): stage 4 fetch bug, run repeated.** The first stage 4
+  run fetched Polymarket results without `closed=true`. Polymarket's API then
+  returns nothing for settled markets, so 0 of 492 Polymarket results came back
+  and, under rule X5, **zero pairs were scored**: every test came out empty.
+  No outcome-based number was produced or looked at. The query was fixed
+  (the same one stage 3 used), the empty report was deleted, and stage 4 was
+  run again. That second run is the official one.

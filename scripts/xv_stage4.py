@@ -96,7 +96,8 @@ def kalshi_result(c: RestClient, ticker: str) -> int | None:
 
 def poly_result(cid: str) -> int | None:
     """1 = Yes, 0 = No, None = no clean result (pm.resolved_outcome)."""
-    d = pm.get_json(f"{pm.GAMMA}/markets", {"condition_ids": cid, "limit": 1})
+    # closed=true is required: without it Gamma returns nothing for settled markets.
+    d = pm.get_json(f"{pm.GAMMA}/markets", {"condition_ids": cid, "closed": "true", "limit": 1})
     ms = d if isinstance(d, list) else []
     return pm.resolved_outcome(ms[0]) if ms else None
 
