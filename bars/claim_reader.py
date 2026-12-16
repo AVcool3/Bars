@@ -325,6 +325,21 @@ def _call_model(client, message: str) -> tuple[dict, str]:
     return _validate(data), resp.model
 
 
+# Other names people give the key. ANTHROPIC_API_KEY (what the SDK reads) wins.
+KEY_ALIASES = ("ANTHRO_KEY", "anthro_key", "ANTHROPIC_KEY")
+
+
+def make_client():
+    """An Anthropic client. Uses ANTHROPIC_API_KEY / a saved sign-in as the SDK does,
+    or a key stored under one of KEY_ALIASES."""
+    import anthropic
+    if not os.environ.get("ANTHROPIC_API_KEY") and not os.environ.get("ANTHROPIC_AUTH_TOKEN"):
+        for name in KEY_ALIASES:
+            if os.environ.get(name):
+                return anthropic.Anthropic(api_key=os.environ[name])
+    return anthropic.Anthropic()
+
+
 def read_claim(sentence: str, market_title: str | None = None, outcome_label: str | None = None,
                published: str | None = None, *, client=None, cache: str | Path | None = None,
                use_cache: bool = True, strict: bool = False) -> dict:
@@ -346,8 +361,7 @@ def read_claim(sentence: str, market_title: str | None = None, outcome_label: st
     message = _user_message(sentence, market_title, outcome_label, published)
     try:
         if client is None:
-            import anthropic
-            client = anthropic.Anthropic()
+            client = make_client()
         reading, model = _call_model(client, message)
     except Exception as e:  # no SDK, no key, network, refusal, bad reply
         if strict:

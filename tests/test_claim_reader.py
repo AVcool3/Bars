@@ -213,3 +213,10 @@ def test_reader_for_is_told_the_contract_verify_fetched(cache):
     assert "Market being checked: Will the Federal Reserve Cut rates by 25bps" in msg
     assert "Outcome being checked: Cut 25bps" in msg and "Article published: 2026-12-16" in msg
     assert res["reading"]["source"] == "llm" and res["stated_probability"] == 0.58
+
+
+def test_key_alias_is_used_when_the_standard_name_is_missing(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    monkeypatch.setenv("anthro_key", "sk-test-not-real")
+    assert R.make_client().api_key == "sk-test-not-real"
