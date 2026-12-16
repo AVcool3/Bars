@@ -142,3 +142,18 @@ reported as is, with the failure cases listed.
   For the `stale` label, "the 72 h before" means the 72 hours before the
   reference time (publication time, or noon ET when only a date is shown).
   Labelling tools: `scripts/bench_tools.py` (`price`, `prior`, searches).
+* **2026-12-16, during labelling, before any verifier run** (raised by a
+  labeller; decided on the wording of the sentences, not on prices):
+  - **Change over time** ("jumped from 54% to 65%"): the number judged is
+    the one the sentence presents as current (65%), not the first one.
+  - **Explicitly dated numbers** ("was at 10% in January", "53% on Sep 14"):
+    judged at the time the sentence names (noon ET on that date when no time
+    is given), recorded as the label's `reference_time`. The verifier then
+    gets that time as `stated_as_of` (a user checking such a sentence would
+    give the same). These are reported as a separate subgroup too.
+  - **Sparse Polymarket history:** when no point falls in the 6 h window
+    (older dates are often 12-hourly), the range is the last point before
+    and the first point after the reference time.
+  - **Several similar contracts on the named venue** (e.g. "when will BTC
+    hit $150k" vs "what price will BTC hit"): the one whose price is closest
+    to the stated number, as for generic attributions.
