@@ -69,3 +69,9 @@ compaction. Newest entries at the bottom of each section.
 ## Evening: Study 2 pre-registered (cross-venue agreement grade)
 - 19:17 Cloud recorder block ended at the 2-hour background limit and was not restarted in-session (limit reached). Summary refreshed: 14 snapshots over 14.1 h, mean gap 0.41 pts, crossed >2¢ 1.0%.
 - 19:35 `docs/PREREG_CROSSVENUE.md` + frozen `bars/grade_xv.py` (sha256 in reports/grade_xv1_code.sha256) + 13 synthetic tests, pushed before any resolved cross-venue history was matched or downloaded. Primary test uses the consensus price because a per-venue test would partly pass by arithmetic (found while writing the null test).
+
+## 2026-12-16: Study 2 stage 1 (matching) and stage 2 (census)
+- Blind metadata crawl (allowlist strips prices, volumes, results, actual close times): 22,671 settled Kalshi markets (4,711 events) in politics/elections/Fed series; 10,091 closed Polymarket events (crawled month by month, because Gamma stops paging at about 2,000 results).
+- 3,576 candidate pairs -> 1,120 after the outcome rule (X1) -> pass 1 (8 reviewers): 169 matches -> pass 2 (isolated reviewers, re-run after scratch-folder exposure, X2; extended to all pass 1 matches, X3): 137 upheld.
+- Fed "25+ bps" bucket no longer paired (X4).
+- Final: 134 events, 492 outcome pairs, about 74 independent days. H1 expected to be inconclusive (expected smallest detectable effect about 0.1); H6 is the retrospective test to watch.

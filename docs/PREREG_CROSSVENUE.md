@@ -178,6 +178,43 @@ and reported separately. This needs a recorder running on an always-on machine
   makes obvious. The second review pass and the excluded-events log are the
   safeguard.
 
+## Stage 2 census (added 2026-12-16, before any price or outcome)
+
+Counts only (`reports/xv_census.json`). Built from blind metadata; no prices,
+volumes or outcomes of the matched pairs have been downloaded or looked at.
+
+| Step | Count |
+|---|---|
+| Candidate pairs proposed (date + shared words/names) | 3,576 |
+| Left after the outcome rule (X1) | 1,120 |
+| Pass 1 matches | 169 |
+| Upheld by pass 2 (all 169 re-reviewed, X3) | 137 |
+| **Matched events in the final table** | **134** |
+| **Outcome pairs** | **492** |
+| **Independent days (approximate)** | **74** |
+
+By pairing method: 76 events by candidate name, 55 single yes/no questions,
+3 Fed meetings. By year: 5 in 2024, 81 in 2025, 48 in 2026. The busiest day
+(31 Dec 2025, "by end of 2025" questions) holds 60 outcome pairs. The table
+is `bars/sources/resolved_matches.csv` (events) and
+`bars/sources/resolved_outcome_pairs.csv` (outcome pairs).
+
+**What this says about power, before any outcome is seen.** Stage 3's
+eligibility rules (both venues traded, price undecided) will remove some
+pairs, so the final test will have at most about 74 independent days. The
+2025 extension (D7) reached a smallest detectable effect of 0.053 with 316
+days. Scaling by √days, about 74 days suggests roughly 0.1 for H1. That is
+far above the 0.02 line in the decision rules, so **H1 is expected to be
+inconclusive**, and the letter decision will pass to the prospective test.
+H6 (the 12-hour move) does not depend on single outcomes and remains the
+retrospective test with a real chance of a clear answer.
+
+**Known gap in recall:** few 2024 events matched (5). The generator needs a
+nearby date plus shared words or names, and the 2024 US presidential and
+congressional markets did not come through as candidates. Recall affects
+only how many pairs exist, not whether included pairs are right. The
+generator is left unchanged so the census stays the one written here.
+
 ## Deviations
 
 All of these happened in stage 1 (matching), **before any price, trade or

@@ -1,0 +1,49 @@
+{
+  "candidates_proposed": 3576,
+  "candidates_reviewable_after_outcome_rule": 1120,
+  "pass1_matches": 169,
+  "pass2_reviewed": 589,
+  "matched_events": 134,
+  "outcome_pairs": 492,
+  "independent_days_approx": 74,
+  "pair_by": {
+    "binary": 55,
+    "name": 76,
+    "fed": 3
+  },
+  "fed_events": 3,
+  "by_year": {
+    "2024": 5,
+    "2025": 81,
+    "2026": 48
+  },
+  "busiest_days": [
+    {
+      "day": "2025-12-31",
+      "outcome_pairs": 60
+    },
+    {
+      "day": "2026-02-24",
+      "outcome_pairs": 40
+    },
+    {
+      "day": "2025-01-20",
+      "outcome_pairs": 29
+    },
+    {
+      "day": "2026-05-19",
+      "outcome_pairs": 24
+    },
+    {
+      "day": "2025-11-04",
+      "outcome_pairs": 18
+    }
+  ],
+  "log": {
+    "dropped: pass 2 disagreed": 32,
+    "pass 2 said match where pass 1 excluded (kept excluded)": 3,
+    "kalshi events dropped: tie between Polymarket events": 1,
+    "outcome pairs dropped: market already used": 1
+  },
+  "note": "Counts only: no prices, volumes or outcomes were used. Days are approximate (earlier of the two listed dates); stage 3 recomputes them from scheduled closes, and eligibility filters (5 trades, undecided price) will remove some pairs."
+}
