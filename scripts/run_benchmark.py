@@ -1,0 +1,201 @@
+"""Claim benchmark, final step: run the verifier on labelled claims and score it.
+
+Follows docs/BENCHMARK_PROTOCOL.md sections 4-5:
+
+  * input per sentence = the sentence, the ADJUDICATED venue + market id, and
+    stated_as_of = publication time (noon US Eastern when only a date is shown);
+  * the verifier runs "as of" that time (bars/api/verify_fetchers.historical);
+  * flagged = verdict "needs_correction"; "cannot_verify" counts as NOT flagged;
+  * recall = flagged errors / errors; false-alarm rate = flagged correct / correct;
+  * 95% CIs by bootstrap over ARTICLES (5,000 draws, seed 0).
+
+Commands:
+    python scripts/run_benchmark.py run dev       # any number of times while tuning
+    python scripts/run_benchmark.py freeze        # record sha256 of the verifier files
+    python scripts/run_benchmark.py run test      # ONCE, only after freeze, refuses to repeat
+    python scripts/run_benchmark.py score dev|test  # recompute metrics from saved outputs
+
+Outputs: benchmark/verifier_<split>.jsonl (one verifier result per claim) and
+reports/benchmark_<split>.json (metrics).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+CLAIMS = ROOT / "benchmark/claims.jsonl"
+LABELS = ROOT / "benchmark/labels.jsonl"          # adjudicated, one line per claim
+FREEZE = ROOT / "benchmark/verifier_freeze.json"
+FROZEN_FILES = ["bars/verify.py", "bars/history.py", "bars/api/verify_fetchers.py"]
+ERROR_LABELS = ("wrong_contract", "wrong_venue", "stale", "wrong_number")
+B, SEED = 5000, 0
+
+
+# --- small helpers -------------------------------------------------------------------
+
+def read_jsonl(p: Path) -> list[dict]:
+    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+def reference_time(claim: dict) -> float:
+    """Publication time if a time is shown, else noon US Eastern on the publication date."""
+    from bars import history as H
+    if claim["time_shown"]:
+        return H.parse_when(claim["published_at"])[0]
+    return H.parse_when(claim["published_at"][:10])[0]
+
+
+def sha(path: str) -> str:
+    return hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+
+
+# --- metrics (pure; tested in tests/test_run_benchmark.py) -----------------------------
+
+def rows_for_scoring(claims: list[dict], labels: dict, results: dict) -> list[dict]:
+    """Join claim + adjudicated label + verifier verdict. Unidentifiable claims are kept
+    (for the unidentifiable count) but are not in any rate."""
+    out = []
+    for c in claims:
+        lab = labels.get(c["id"])
+        if lab is None:
+            continue
+        r = results.get(c["id"]) or {}
+        out.append({"id": c["id"], "url": c["url"], "topic": c["topic"], "sponsored": c.get("sponsored", False),
+                    "label": lab["primary_label"], "verdict": r.get("verdict")})
+    return out
+
+
+def rates(rows: list[dict]) -> dict:
+    ident = [r for r in rows if r["label"] != "unidentifiable"]
+    errs = [r for r in ident if r["label"] in ERROR_LABELS]
+    good = [r for r in ident if r["label"] == "correct"]
+
+    def frac(num, den):
+        return None if den == 0 else num / den
+    return {
+        "n": len(rows), "identifiable": len(ident), "unidentifiable": len(rows) - len(ident),
+        "errors": len(errs), "correct": len(good),
+        "error_rate": frac(len(errs), len(ident)),
+        "recall": frac(sum(r["verdict"] == "needs_correction" for r in errs), len(errs)),
+        "false_alarm_rate": frac(sum(r["verdict"] == "needs_correction" for r in good), len(good)),
+        "cannot_verify_rate": frac(sum(r["verdict"] == "cannot_verify" for r in ident), len(ident)),
+    }
+
+
+def bootstrap(rows: list[dict], keys=("error_rate", "recall", "false_alarm_rate", "cannot_verify_rate"),
+              b: int = B, seed: int = SEED) -> dict:
+    """95% percentile CIs, resampling ARTICLES (all of an article's sentences together)."""
+    by_url: dict[str, list[dict]] = {}
+    for r in rows:
+        by_url.setdefault(r["url"], []).append(r)
+    urls = sorted(by_url)
+    rng = np.random.default_rng(seed)
+    draws = {k: [] for k in keys}
+    for _ in range(b):
+        pick = rng.integers(0, len(urls), len(urls))
+        sample = [r for i in pick for r in by_url[urls[i]]]
+        m = rates(sample)
+        for k in keys:
+            if m[k] is not None:
+                draws[k].append(m[k])
+    return {k: (None if not v else [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))])
+            for k, v in draws.items()}
+
+
+def summarise(rows: list[dict]) -> dict:
+    out = rates(rows)
+    out["ci95"] = bootstrap(rows)
+    out["by_label"] = {}
+    for lab in ERROR_LABELS + ("correct", "unidentifiable"):
+        sub = [r for r in rows if r["label"] == lab]
+        out["by_label"][lab] = {"n": len(sub),
+                                "flagged": sum(r["verdict"] == "needs_correction" for r in sub),
+                                "cannot_verify": sum(r["verdict"] == "cannot_verify" for r in sub)}
+    out["by_topic"] = {t: rates([r for r in rows if r["topic"] == t]) for t in sorted({r["topic"] for r in rows})}
+    out["sponsored"] = rates([r for r in rows if r["sponsored"]])
+    out["bar"] = {"recall_min": 0.70, "false_alarm_max": 0.20,
+                  "met": (out["recall"] is not None and out["false_alarm_rate"] is not None
+                          and out["recall"] >= 0.70 and out["false_alarm_rate"] <= 0.20)}
+    return out
+
+
+# --- commands ------------------------------------------------------------------------------
+
+def run(split: str) -> None:
+    from bars import verify as V
+    from bars.api import verify_fetchers as VF
+
+    out_path = ROOT / f"benchmark/verifier_{split}.jsonl"
+    if split == "test":
+        if not FREEZE.exists():
+            sys.exit("Freeze the verifier first: python scripts/run_benchmark.py freeze")
+        frozen = json.loads(FREEZE.read_text())["sha256"]
+        now_sha = {f: sha(f) for f in FROZEN_FILES}
+        if frozen != now_sha:
+            sys.exit(f"Verifier files changed since freeze:\n{frozen}\n{now_sha}")
+        if out_path.exists():
+            sys.exit("The test set has already been run once; the protocol allows only one run.")
+    claims = [c for c in read_jsonl(CLAIMS) if c["split"] == split]
+    labels = {x["id"]: x for x in read_jsonl(LABELS)}
+    with out_path.open("w", encoding="utf-8") as fh:
+        for c in claims:
+            lab = labels[c["id"]]
+            rec = {"id": c["id"]}
+            if lab["primary_label"] == "unidentifiable" or not lab.get("market_id"):
+                rec.update(verdict=None, skipped="unidentifiable")
+            else:
+                t = reference_time(c)
+                as_of = datetime.fromtimestamp(t, timezone.utc).isoformat()
+                try:
+                    res = V.verify(lab["venue"], lab["market_id"], VF.historical(t), claim=c["sentence"],
+                                   stated_as_of=as_of, now=t)
+                    rec.update(verdict=res["verdict"], headline=res.get("headline"),
+                               checks=[{k: ch[k] for k in ("id", "status", "detail")} for ch in res["checks"]],
+                               stated_probability=res.get("stated_probability"), quote=res.get("quote"))
+                except Exception as e:                      # recorded, counted as not flagged
+                    rec.update(verdict="cannot_verify", error=f"{type(e).__name__}: {e}")
+            fh.write(json.dumps(rec, default=str) + "\n")
+            fh.flush()
+            print(c["id"], rec.get("verdict"), flush=True)
+    score(split)
+
+
+def score(split: str) -> dict:
+    claims = [c for c in read_jsonl(CLAIMS) if c["split"] == split]
+    labels = {x["id"]: x for x in read_jsonl(LABELS)}
+    results = {x["id"]: x for x in read_jsonl(ROOT / f"benchmark/verifier_{split}.jsonl")}
+    summary = summarise(rows_for_scoring(claims, labels, results))
+    summary["split"] = split
+    if split == "test":
+        summary["frozen_sha256"] = json.loads(FREEZE.read_text())["sha256"]
+    p = ROOT / f"reports/benchmark_{split}.json"
+    p.write_text(json.dumps(summary, indent=2) + "\n")
+    print(json.dumps({k: summary[k] for k in ("n", "identifiable", "errors", "correct", "error_rate", "recall",
+                                              "false_alarm_rate", "cannot_verify_rate", "ci95", "bar")}, indent=1))
+    return summary
+
+
+def freeze() -> None:
+    FREEZE.write_text(json.dumps({"frozen_at": datetime.now().astimezone().isoformat(),
+                                  "sha256": {f: sha(f) for f in FROZEN_FILES}}, indent=2) + "\n")
+    print(FREEZE.read_text())
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "run" and len(sys.argv) > 2:
+        run(sys.argv[2])
+    elif cmd == "score" and len(sys.argv) > 2:
+        score(sys.argv[2])
+    elif cmd == "freeze":
+        freeze()
+    else:
+        sys.exit(__doc__)
