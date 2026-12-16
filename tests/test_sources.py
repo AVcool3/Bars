@@ -171,6 +171,8 @@ def test_fed_outcomes_pair_across_venues():
     assert fed_outcome("C26") == fed_outcome("50+ bps decrease") == fed_outcome("Cut >25bps") == "C26"
     assert fed_outcome("No change") == fed_outcome("Fed maintains rate") == "H0"
     assert fed_outcome("25 bps increase") == "H25" and fed_outcome("banana") == ""
+    # "25+" spans two buckets (25 bp and more), so it must not pair with either.
+    assert fed_outcome("25+ bps increase") == "" and fed_outcome("25+ bps decrease") == ""
     ev = next(e for e in EVENTS if e["id"] == "fomc-2027-01")
     k = [{"ticker": f"KXFEDDECISION-27JAN-{c}"} for c in ("C26", "C25", "H0", "H25", "H26")]
     p = [{"groupItemTitle": t} for t in ("50+ bps decrease", "25 bps decrease", "No change",

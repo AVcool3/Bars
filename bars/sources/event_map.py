@@ -57,10 +57,15 @@ def fed_outcome(text: str | None) -> str:
 
     'C25' / '25 bps decrease' -> 'C25'; 'Cut >25bps' / '50+ bps decrease' -> 'C26';
     'No change' / 'Fed maintains rate' / 'H0' -> 'H0'. Unknown -> ''.
+    '25+ bps increase' -> '' on purpose: it covers BOTH the 25 bp and the
+    larger buckets, so it has no single counterpart and must not be paired
+    (found in the Study 2 match review).
     """
     t = (text or "").strip().lower()
     if re.fullmatch(r"[ch]\d+", t):
         return t.upper()
+    if re.search(r"\b25\s*\+", t):
+        return ""
     if "no change" in t or "maintain" in t:
         return "H0"
     up = "increase" in t or "hike" in t

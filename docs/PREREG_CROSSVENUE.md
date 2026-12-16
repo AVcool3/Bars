@@ -180,4 +180,34 @@ and reported separately. This needs a recorder running on an always-on machine
 
 ## Deviations
 
-None yet.
+All of these happened in stage 1 (matching), **before any price, trade or
+outcome of a matched pair was downloaded or looked at**. None can move the
+results in a chosen direction. They only change which contracts count as
+the same question, and every change makes that stricter.
+
+* **X1 (2026-12-16): outcome rule applied by code first.** Rules 4 and 5
+  (one-to-one Yes/No outcome pairs) were checked by code
+  (`scripts/xv_stage1.py prefilter`) before human-style review. 2,456 of the
+  3,576 proposed candidates could not produce a single outcome pair and were
+  excluded without review; 1,120 went to review. This applies a written
+  rule; it adds none.
+* **X2 (2026-12-16): second review pass re-run.** The first attempt at pass 2
+  ran while pass 1 reviewers' working scripts, which listed their match
+  decisions, were still in the shared scratch folder. No pass 2 reviewer
+  reported reading them, but independence could not be shown. Those
+  scratch files and the first attempt's decisions were set aside
+  (git-ignored `data/xv/review/quarantine/`). Pass 2 was re-run with each
+  reviewer confined to its own folder and its own input file, and each
+  confirmed it read nothing else. The two attempts agreed on 441 of 454
+  candidates. Only the re-run is used.
+* **X3 (2026-12-16): second pass extended to every pass 1 match.** The plan
+  sampled 20% of pass 1's matches. Pass 2 upheld 29 of those 34 (85%), which
+  suggests about one unreviewed match in seven could be wrong. A wrong match
+  shows up as a fake disagreement, which is exactly what this grade measures.
+  So the remaining 135 pass 1 matches also went through pass 2, with the
+  same rule: any disagreement excludes the pair.
+* **X4 (2026-12-16): Fed "25+" bucket not paired.** A reviewer noticed that
+  Polymarket's "25+ bps increase" covers both Kalshi's 25 bp and larger hike
+  buckets, while the outcome code mapped it to "25 bp". `fed_outcome` now
+  returns no code for "25+" labels, so that bucket is never paired (rule 4).
+  `bars/grade_xv.py` is unchanged, and its fingerprint still matches.
