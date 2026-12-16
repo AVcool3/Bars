@@ -336,12 +336,17 @@ def check_status(c) -> dict:
     return _check("market_status", label, "unknown", "Status unknown.")
 
 
-def check_terms(claim, c, siblings) -> tuple[dict, float | None, str | None]:
+def check_terms(claim, c, siblings, reading: dict | None = None) -> tuple[dict, float | None, str | None]:
     """Does the sentence describe what the contract pays on?
 
     Returns (check, claim_probability, claim_description). claim_probability is
     the market-implied probability of what the SENTENCE says, when that differs
     from this one contract and can be computed by adding sibling buckets.
+
+    reading: the sentence as read by bars/claim_reader.py (to_verifier() form).
+    When given, its Fed decision, event months, thresholds and "not" flag are
+    used instead of the regular expressions below. The CONTRACT side is still
+    read with the regular expressions: contract labels are short and regular.
     """
     label = "Does the sentence match the contract's terms?"
     text = " ".join(str(x) for x in (c.get("title"), c.get("label")) if x)
@@ -354,7 +359,7 @@ def check_terms(claim, c, siblings) -> tuple[dict, float | None, str | None]:
 
     # (a) Fed bucket contracts
     ct = fed_terms(c.get("label")) or fed_terms(text)
-    cl = fed_terms(claim)
+    cl = reading["fed"] if reading is not None else fed_terms(claim)
     if ct and cl:
         if cl[0] != ct[0]:
             issues.append(f"the sentence is about {describe_fed(cl)}, but this contract pays on {describe_fed(ct)}")
@@ -386,7 +391,7 @@ def check_terms(claim, c, siblings) -> tuple[dict, float | None, str | None]:
         notes.append(f"could not tell which decision the sentence means; this contract pays on {describe_fed(ct)}")
 
     # (b) month named in the sentence vs the contract's month
-    cm = _months(claim)
+    cm = reading["months"] if reading is not None else _months(claim)
     # Only a month the contract itself names (e.g. a Fed meeting). The close date's month
     # is not what a contract is "for": "reached 70% in April" names when the price was seen.
     km = _months(text)
@@ -395,14 +400,16 @@ def check_terms(claim, c, siblings) -> tuple[dict, float | None, str | None]:
                       f"{', '.join(m.title() for m in sorted(km))}")
 
     # (c) a threshold in the sentence the contract doesn't use
-    nums_claim = _big_numbers(claim) - {float(y) for y in re.findall(r"\b(19\d\d|20\d\d)\b", claim)}
+    nums_claim = reading["thresholds"] if reading is not None else \
+        _big_numbers(claim) - {float(y) for y in re.findall(r"\b(19\d\d|20\d\d)\b", claim)}
     nums_contract = _big_numbers(text + " " + rules)
     if nums_claim and nums_contract and not (nums_claim & nums_contract):
         notes.append(f"the sentence mentions {', '.join(f'{n:g}' for n in sorted(nums_claim))}; "
                      f"the contract uses {', '.join(f'{n:g}' for n in sorted(nums_contract)[:3])}")
 
     # (d) "won't happen" sentences quoting the YES price
-    if _NEG.search(claim) and not _NEG.search(text):
+    negated = reading["negated"] if reading is not None else bool(_NEG.search(claim))
+    if negated and not _NEG.search(text):
         notes.append("the sentence is phrased as a 'no'; check it quotes the NO side (1 − YES price)")
 
     if issues:
@@ -466,22 +473,41 @@ def suggested_text(venue, c, q, now, claim_prob=None, claim_desc=None, others=()
 
 def verify(venue: str, market_id: str, fetch: VerifyFetchers, claim: str | None = None,
            stated_probability: float | None = None, stated_as_of: str | None = None,
-           now: float | None = None) -> dict:
-    """Run every check and return the verification object (see module docstring)."""
+           now: float | None = None, reading: dict | None = None) -> dict:
+    """Run every check and return the verification object (see module docstring).
+
+    reading: optional output of bars.claim_reader.read_claim() for ``claim``. When
+    given, the sentence's number, limit, Fed decision, months and thresholds come
+    from it instead of the regular expressions. stated_probability still wins.
+    """
+    rd = None
+    if reading is not None:
+        from bars.claim_reader import to_verifier   # local import: claim_reader imports this module
+        rd = to_verifier(reading)
     now = time.time() if now is None else now
     c = fetch.contract(venue, market_id)
     if not c:
         return {"verdict": "cannot_verify", "headline": f"No {VENUE_NAMES.get(venue, venue)} market with id {market_id!r}.",
                 "checks": [], "market": None, "quote": None, "cross_venue": [], "suggested_text": None,
                 "as_of": pd.Timestamp(now, unit="s", tz="UTC").isoformat()}
-    stated = stated_probability if stated_probability is not None else parse_probability(claim)
+    if stated_probability is not None:
+        stated = stated_probability
+    elif rd is not None:
+        stated = rd["stated"]
+    else:
+        stated = parse_probability(claim)
     q = quote_of(c, now)
     siblings = fetch.siblings(venue, market_id, c) or []
     others = fetch.cross_venue(venue, market_id, c) or []
-    terms, claim_prob, claim_desc = check_terms(claim, c, siblings)
+    terms, claim_prob, claim_desc = check_terms(claim, c, siblings, rd)
     recent = (c.get("recent_low"), c.get("recent_high"), c.get("recent_label") or "recent range") \
         if c.get("recent_low") is not None else None
-    bound = parse_bound(claim) if stated_probability is None else None
+    if stated_probability is not None:
+        bound = None
+    elif rd is not None:
+        bound = rd["bound"]
+    else:
+        bound = parse_bound(claim)
     price = check_price(stated, q, bound=bound, recent=recent)
     # A sentence that covers several buckets ("the Fed cuts" = 25 bp OR 50 bp+) is
     # RIGHT if its number matches the buckets added up, and wrong if it quotes one
@@ -525,5 +551,6 @@ def verify(venue: str, market_id: str, fetch: VerifyFetchers, claim: str | None 
                         for o in others],
         "suggested_text": suggested_text(venue, c, q, now, claim_prob, claim_desc, others),
         "stated_probability": stated,
+        "reading": reading,
         "as_of": q["as_of"],
     }
