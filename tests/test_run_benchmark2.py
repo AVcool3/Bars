@@ -45,3 +45,13 @@ def test_bar_needs_all_three_conditions():
     assert not RB2.bar({"n": 10, "ci95": {"diff": [-0.01, 0.2]}}, e2e, inj)["met"]      # CI touches 0
     assert not RB2.bar(acc, {"llm": {"false_alarm_rate": 0.12}}, inj)["met"]           # too many alarms
     assert not RB2.bar(acc, e2e, {"llm": {"recall": 0.91}, "rules": {"recall": 0.99}})["met"]  # >5 pt worse
+
+
+def test_ranges_are_left_out_of_reading_accuracy():
+    # A labelled range has no single right number (protocol §1), so the row is dropped.
+    claims = [{"id": "r1", "url": "u1"}, {"id": "r2", "url": "u2"}]
+    labels = {"r1": {"primary_label": "correct", "stated_probability": 0.55, "stated_range": [0.53, 0.57]},
+              "r2": {"primary_label": "correct", "stated_probability": 0.40}}
+    res = {"rules": {"r1": {"stated_probability": 0.55, "reading": {}}, "r2": {"stated_probability": 0.40, "reading": {}}}}
+    rows = RB2.paired_rows(claims, labels, res)
+    assert [r["id"] for r in rows] == ["r2"]

@@ -73,6 +73,11 @@ def paired_rows(claims: list[dict], labels: dict, results: dict[str, dict], chec
         lab = labels.get(c["id"])
         if not lab or lab["primary_label"] == "unidentifiable":
             continue
+        # Protocol §1 change log: a sentence that states a range ("mid-50s",
+        # "54-65%") has no single right number, so it is left out of reading
+        # accuracy. It still counts in the end-to-end measures.
+        if lab.get("stated_range"):
+            continue
         row = {"id": c["id"], "url": c["url"], "label": lab["primary_label"]}
         for r in READERS:
             res = (results.get(r) or {}).get(c["id"])

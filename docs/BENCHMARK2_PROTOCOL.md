@@ -152,3 +152,30 @@ and injected), labelled post-hoc everywhere it appears.
   - Venue named only in the headline, a neighbouring sentence, or an
     affiliate/promo paragraph: included, as in benchmark 1; sponsored and
     affiliate pages are flagged and reported separately.
+
+**2026-12-16, after labelling, before any reader run on benchmark 2.**
+Two blind passes agreed on 110 of 120 primary labels (0.958, kappa 0.81) and
+on 98% of the stated numbers. An adjudicator who could not see either reader
+decided the other 10 (`benchmark2/labels_adjudicated.jsonl`; sided with pass A
+6 times, pass B 3 times, and its own reading once). Final labels: 106 correct,
+9 stale, 3 wrong_number, 2 unidentifiable (dev 31/6/1/0, test 75/3/2/2).
+The adjudicator flagged five places where the rules were unclear. They are
+recorded here as decided, and none is changed after any reader output exists:
+  - "approaching / nearly / almost N%" is read as **exact N** (n022), the same
+    as "nearly 32%" in n085. The other readings would change n022's label.
+  - When a vague range ("mid-50s") comes before a specific number, the range
+    is the first probability, so the sentence leaves reading accuracy (n019).
+  - Sparse history: the "points either side" rule applies only when no point
+    falls in the 6 h window. n076 is labelled wrong_number on one point 3.8 h
+    before publication, at low confidence; a fast move followed. This is
+    reported as a likely label error, not changed.
+  - A date with no time is written as a plain date and treated as noon ET,
+    date-only (n022, n102).
+  - "Closest venue to the stated number" compares each venue's last trade at
+    publication; for these sentences it changed no label.
+
+**2026-12-16, scorer fix, before any language-model reader run.** The scoring
+script did not yet drop range sentences from reading accuracy, as §1 says it
+must. It now does (`paired_rows`, with a test). Only the rules reader's dev
+output existed at the time. On dev, with ranges dropped, the rules reader read
+33 of 38 sentences right (n045, n055, n060, n061, n100 wrong).
