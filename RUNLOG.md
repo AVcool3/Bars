@@ -89,3 +89,10 @@ compaction. Newest entries at the bottom of each section.
 * Three agents worked in parallel on separate files: backend honesty fixes (`bars/live.py`, consensus, conformal, grade missing-data, MCP), matching and packaging (`event_map.fed_outcome`, `match.py` settlement fields, `bars/paths.py` + `setup.py`), and the frontend (new contract, Verify page, copy).
 * Integrator (this session): `bars/verify.py` + `bars/api/verify_fetchers.py` + `POST /v1/verify`, `tests/test_verify.py`, `scripts/make_verify_examples.py` (site examples generated from the real engine), `docs/PIVOT.md`, `docs/LICENSING.md`, Study 2 errata (`scripts/xv_erratum_h3.py`).
 * Found while integrating: the next-day move model's target was the price at close (`phase0.py` `price_next`), so its ranges averaged 72–86 points wide. The earlier "coverage held" claim is retracted, and the range is off in the live API (`MOVE_ENABLED = False`).
+
+## 2026-12-16 evening: claim benchmark (in progress)
+* Protocol `docs/BENCHMARK_PROTOCOL.md` committed before labelling (c67d094); change log records the bucket-sum rule fix, collector edge cases and the multi-number rule, all decided before labels or verifier output.
+* 4 topic collectors → 199 sentences; `scripts/bench_assemble.py` → 120 claims, 75 articles, 36 dev / 84 test (seed 2026). One exclusion (explanatory KQED sentence).
+* `bars/history.py` + `scripts/bench_tools.py` give the market as of a past time; `verify_fetchers.historical(t)` runs the verifier as of then. Tested offline (tests/test_history.py).
+* Scoring (`scripts/run_benchmark.py`) and agreement (`scripts/bench_agree.py`) committed (f83906f) while labelling, before any verifier run.
+* Two independent label passes running (A, B; each split over two labellers, separate folders, no verifier access).
