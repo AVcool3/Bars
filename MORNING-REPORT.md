@@ -7,7 +7,7 @@ Times are UTC.
 
 Read `docs/PIVOT.md` first. Short version:
 
-* **New product: `POST /v1/verify`** (`bars/verify.py`) and a **Verify page** on the site. Give it a sentence like "Markets imply a 64% chance the Fed cuts rates in March" plus the market id. It checks:
+* **New product: `POST /v1/verify`** (`bars/verify.py`) and a **Verify page** on the site. Give it a sentence like "Markets imply a 58% chance the Fed cuts rates in March" plus the market id. It checks:
   * the stated number against the live bid, ask and last trade;
   * how fresh the price is;
   * when the number was quoted;

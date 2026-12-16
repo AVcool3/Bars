@@ -1,0 +1,18 @@
+{
+  "raw": 199,
+  "after_dedupe": 199,
+  "excluded": [
+    {
+      "outlet": "KQED",
+      "sentence": "Prediction markets listing Becerra’s odds at 70% does not mean he will end up wi",
+      "reason": "explains what a price means; does not report the market's price (protocol change log, 2026-12-16)"
+    }
+  ],
+  "eligible": 198,
+  "claims": 120,
+  "articles": 75,
+  "dev_articles": 22,
+  "dev_claims": 36,
+  "test_claims": 84,
+  "seed": 2026
+}

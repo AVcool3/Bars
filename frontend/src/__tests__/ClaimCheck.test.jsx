@@ -36,7 +36,7 @@ describe('<ClaimCheck>', () => {
     const price = checks.find((c) => c.getAttribute('data-check') === 'price');
     expect(price).toHaveTextContent('Fail');
     expect(price).toHaveTextContent('Stated probability vs live market');
-    expect(price).toHaveTextContent('Stated 64%; the market is at 58% (bid 57¢ / ask 59¢, last 58¢)');
+    expect(price).toHaveTextContent('Stated 58%; a cut of any size adds up to about 64% across buckets (this bucket alone: 58%)');
     const fresh = checks.find((c) => c.getAttribute('data-check') === 'freshness');
     expect(fresh).toHaveTextContent('Pass');
     const terms = checks.find((c) => c.getAttribute('data-check') === 'contract_terms');

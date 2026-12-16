@@ -4,7 +4,7 @@
   "examples": [
     {
       "request": {
-        "claim": "Markets imply a 64% chance the Fed cuts rates in March",
+        "claim": "Markets imply a 58% chance the Fed cuts rates in March",
         "venue": "kalshi",
         "market_id": "KXFEDDECISION-27MAR-C25",
         "stated_as_of": "2026-12-16T15:00:00Z"
@@ -17,7 +17,7 @@
             "id": "price",
             "label": "Stated probability vs live market",
             "status": "fail",
-            "detail": "Stated 64%; the market is at 58% (bid 57¢ / ask 59¢, last 58¢). The sentence's own claim (a cut of any size) adds up to about 64% across buckets."
+            "detail": "Stated 58%; a cut of any size adds up to about 64% across buckets (this bucket alone: 58%)."
           },
           {
             "id": "freshness",
@@ -81,7 +81,7 @@
           }
         ],
         "suggested_text": "On Kalshi, traders price \"Will the Federal Reserve Cut rates by 25bps at their March 2027 meeting?\" at about 58% (bid 57¢ / ask 59¢, 15:48 UTC, 16 Dec 2026). Adding Kalshi's buckets gives about 64% for a cut of any size. Polymarket has the same question at 60%.",
-        "stated_probability": 0.64,
+        "stated_probability": 0.58,
         "as_of": "2026-12-16T15:48:00+00:00"
       }
     },

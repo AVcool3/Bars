@@ -49,7 +49,7 @@ def run(req, c, sibs=(), cross=()):
 
 
 examples = [
-    run({"claim": "Markets imply a 64% chance the Fed cuts rates in March", "venue": "kalshi",
+    run({"claim": "Markets imply a 58% chance the Fed cuts rates in March", "venue": "kalshi",
          "market_id": "KXFEDDECISION-27MAR-C25", "stated_as_of": "2026-12-16T15:00:00Z"}, C25, SIBS, POLY),
     run({"claim": "Kalshi traders put a 25 bp Fed cut in March at 58%", "venue": "kalshi",
          "market_id": "KXFEDDECISION-27MAR-C25", "stated_as_of": "2026-12-16T15:30:00Z"}, C25, SIBS, POLY),

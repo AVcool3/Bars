@@ -142,3 +142,41 @@ def cross_venue(venue: str, mid: str, c: dict) -> list[dict]:
 
 def real() -> VerifyFetchers:
     return VerifyFetchers(contract=contract, siblings=siblings, cross_venue=cross_venue)
+
+
+# --- "As of" mode: the market at a past moment (claim benchmark, old articles) -----------
+
+def historical(t: float) -> VerifyFetchers:
+    """Fetchers that describe each market as it was at unix time ``t``.
+
+    Prices come from bars/history.py (Kalshi trades + hourly bid/ask; Polymarket
+    price history, no bid/ask). Status is "open" if t is before the close.
+    Siblings are looked up only for Fed-style bucket contracts (the only place
+    the verifier adds buckets), to keep the number of requests small.
+    Cross-venue is not available for past moments, so it is always empty.
+    """
+    from .. import history as H
+    from ..verify import fed_terms
+
+    def as_contract(snap: dict | None) -> dict | None:
+        if not snap:
+            return None
+        return {"title": snap.get("title"), "label": snap.get("label"), "rules": snap.get("rules"),
+                "status": snap.get("status_at_t"), "close_time": snap.get("close_time"), "url": None,
+                "bid": snap.get("bid"), "ask": snap.get("ask"), "last": snap.get("last_trade_price"),
+                "last_trade_ts": snap.get("last_trade_ts"), "event_id": snap.get("event_id")}
+
+    def contract_at(venue, mid):
+        return as_contract(H.snapshot(venue, mid, t))
+
+    def siblings_at(venue, mid, c):
+        if not (fed_terms(c.get("label")) or fed_terms(c.get("title"))) or not c.get("event_id"):
+            return []
+        if venue == "kalshi":
+            ids = [m["ticker"] for m in H.kalshi_events(c["event_id"].split("-")[0], event=c["event_id"])
+                   if m["ticker"] != mid]
+        else:
+            ids = [m.get("conditionId") for m in F._poly_event(c["event_id"]) if m.get("conditionId") != mid]
+        return [x for x in (contract_at(venue, i) for i in ids[:12]) if x]
+
+    return VerifyFetchers(contract=contract_at, siblings=siblings_at, cross_venue=lambda v, i, c: [])

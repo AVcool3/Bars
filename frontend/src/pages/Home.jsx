@@ -41,7 +41,7 @@ export default function Home() {
         Check prediction-market numbers before you publish or act on them
       </h1>
       <p className="lede">
-        “Markets imply a 64% chance the Fed cuts in March” is easy to write and easy to get wrong: the price may
+        “Markets imply a 58% chance the Fed cuts in March” is easy to write and easy to get wrong: the price may
         have moved, the last trade may be days old, the contract may only pay on a cut of exactly 25 basis points,
         and another exchange may say something different. Error Bars checks those things for you.
       </p>

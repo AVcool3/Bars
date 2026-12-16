@@ -77,16 +77,29 @@ def test_fed_terms(text, want):
 
 # --- the review's example ---------------------------------------------------------
 
-def test_fed_cut_claim_against_exact_25bp_bucket_needs_correction():
+def test_fed_cut_claim_matching_the_bucket_sum_is_ok():
+    # "The Fed cuts" = 25 bp OR more. Buckets: 25 bp (58%) + >25 bp (6%) = 64%,
+    # so a sentence saying 64% is RIGHT even though this one contract is at 58%.
     claim = "Prediction markets imply a 64% probability that the Federal Reserve cuts rates in March."
+    res = V.verify("kalshi", "KXFEDDECISION-27MAR-C25", fetchers(), claim=claim, now=NOW)
+    c = by_id(res)
+    assert res["verdict"] == "ok", res
+    assert c["contract_terms"]["status"] == "pass"
+    assert "add up to about 64%" in c["contract_terms"]["detail"]
+    assert c["price"]["status"] == "pass"
+    assert "this bucket: 58%" in c["price"]["detail"]
+
+
+def test_fed_cut_claim_quoting_one_bucket_needs_correction():
+    # The common error: quoting the 25 bp bucket (58%) as the chance of ANY cut.
+    claim = "Prediction markets imply a 58% probability that the Federal Reserve cuts rates in March."
     res = V.verify("kalshi", "KXFEDDECISION-27MAR-C25", fetchers(), claim=claim, now=NOW)
     c = by_id(res)
     assert res["verdict"] == "needs_correction"
     assert c["contract_terms"]["status"] == "fail"
     assert "exactly 25 bp" in c["contract_terms"]["detail"]
-    # 25 bp bucket (58%) + >25 bp bucket (6%) = 64%: the sentence's number is the SUM.
     assert "64%" in c["contract_terms"]["detail"]
-    assert c["price"]["status"] == "fail"          # 64% is not this contract's price
+    assert c["price"]["status"] == "fail"          # 58% is one bucket, not the sum
     assert "adds up to about 64%" in c["price"]["detail"]
     assert c["freshness"]["status"] == "pass"
     assert "Kalshi" in res["suggested_text"] and "58%" in res["suggested_text"]
@@ -228,7 +241,7 @@ def test_verify_route():
                      verify_fetchers=fetchers())
     cl = TestClient(app)
     r = cl.post("/v1/verify", json={"venue": "kalshi", "market_id": "KXFEDDECISION-27MAR-C25",
-                                     "claim": "Markets imply a 64% chance the Fed cuts rates in March"})
+                                     "claim": "Markets imply a 58% chance the Fed cuts rates in March"})
     assert r.status_code == 200
     assert r.json()["verdict"] == "needs_correction"
     assert cl.post("/v1/verify", json={"venue": "nyse", "market_id": "X"}).status_code == 400

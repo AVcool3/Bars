@@ -24,7 +24,7 @@ export default function Method() {
 
       <h2>Verifying a sentence</h2>
       <p>
-        The Verify page takes a sentence such as “Markets imply a 64% chance the Fed cuts in March” plus the market it
+        The Verify page takes a sentence such as “Markets imply a 58% chance the Fed cuts in March” plus the market it
         quotes, and runs these checks against the live market:
       </p>
       <ul>

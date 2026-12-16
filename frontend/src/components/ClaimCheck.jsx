@@ -1,6 +1,6 @@
 /**
  * ClaimCheck: the result of checking one sentence about a prediction market
- * ("Markets imply a 64% chance the Fed cuts in March") against the live
+ * ("Markets imply a 58% chance the Fed cuts in March": one bucket quoted as any cut) against the live
  * market. Reusable: the Verify page uses it for both live answers and the
  * example file, and it can be dropped anywhere else (e.g. a CMS preview).
  *

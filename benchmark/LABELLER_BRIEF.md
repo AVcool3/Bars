@@ -1,0 +1,62 @@
+# Labeller brief (claim benchmark)
+
+You are one of two independent labellers. Label each assigned sentence by
+`docs/BENCHMARK_PROTOCOL.md` (read all of it first, including the change log
+at the bottom). Work alone.
+
+**Do not** read any other labeller's folder, `benchmark/labels*`, or any
+`reports/BENCHMARK*` file; **do not** run `bars/verify.py`, `/v1/verify`,
+`scripts/run_benchmark.py` or anything that calls the verifier. Your labels
+must be made without seeing what the verifier says.
+
+## For each sentence
+
+1. Read the sentence, its `published_at`, `time_shown`, `venue_named` and the
+   collector's `notes` (which may say which race or meeting it is about).
+2. Find the market it refers to (protocol §3 "Which market"). Tools, run from
+   `/home/user/bars`:
+   ```
+   .venv/bin/python scripts/bench_tools.py poly-search "<words>"
+   .venv/bin/python scripts/bench_tools.py kalshi-search "<words>"
+   .venv/bin/python scripts/bench_tools.py kalshi-markets SERIES [EVENT]
+   .venv/bin/python scripts/bench_tools.py price VENUE ID WHEN
+   .venv/bin/python scripts/bench_tools.py prior VENUE ID WHEN [HOURS]
+   ```
+   Polymarket ids are condition ids (`0x...`); Kalshi ids are market tickers.
+   WHEN is the full ISO time when `time_shown` is true, else the date
+   (`YYYY-MM-DD`, which the tool treats as noon US Eastern).
+3. Get the price evidence at publication (`price`; for date-only, also
+   `price` on the previous day), and the 72 h before (`prior`).
+4. If the sentence's outcome spans several buckets (e.g. "the Fed cuts"),
+   look up the other buckets of the same event at the same time and add them.
+5. Apply the tolerance and choose `primary_label` and `all_labels`.
+
+Searches are slow and some markets are hard to find; spend up to ~5 minutes
+per sentence, then mark it `unidentifiable` with the reason.
+
+## Output
+
+Append one JSON object per line to `labels.jsonl` in YOUR folder:
+
+```json
+{"id": "c001",
+ "identifiable": true,
+ "venue": "kalshi",
+ "market_id": "KXFEDDECISION-25DEC-C25",
+ "market_title": "...", "outcome_label": "Cut 25bps",
+ "stated_probability": 0.35,
+ "reference_time": "2025-11-20T14:05:00-05:00",
+ "spans_buckets": false, "bucket_ids": [], "bucket_sum": null,
+ "evidence": {"bid": 0.34, "ask": 0.35, "last": 0.35,
+              "window_low": 0.31, "window_high": 0.36,
+              "day_low": 0.16, "day_high": 0.38,
+              "prev_day_low": null, "prev_day_high": null,
+              "prior72_low": 0.16, "prior72_high": 0.38},
+ "primary_label": "correct",
+ "all_labels": ["correct"],
+ "confidence": "high",
+ "reasoning": "One to three sentences."}
+```
+
+`venue`/`market_id` are null when unidentifiable. `confidence` is high,
+medium or low. Keep `reasoning` short and factual.

@@ -1,7 +1,7 @@
 /**
  * Verify: check a sentence about a prediction market before publishing it.
  *
- * The user pastes a sentence ("Markets imply a 64% chance the Fed cuts rates
+ * The user pastes a sentence ("Markets imply a 58% chance the Fed cuts rates
  * in March"), says which market it is about (venue + market id) and,
  * optionally, the probability and time the sentence states. The page POSTs
  * that to the API (POST {VITE_API_URL}/v1/verify, see src/lib/verify.js) and
@@ -32,7 +32,7 @@ import { venueName } from '../lib/format.js';
 
 /** Starting values for the form (the Fed example from the product brief). */
 export const DEFAULT_FORM = {
-  claim: 'Markets imply a 64% chance the Fed cuts rates in March',
+  claim: 'Markets imply a 58% chance the Fed cuts rates in March',
   venue: 'kalshi',
   marketId: 'KXFEDDECISION-27MAR-C25',
   statedPercent: '64',
@@ -107,7 +107,7 @@ export default function Verify() {
         </h2>
         <label className="verify-claim">
           <span>Sentence to check</span>
-          <textarea rows={3} value={form.claim} onChange={set('claim')} placeholder="e.g. Markets imply a 64% chance the Fed cuts rates in March" />
+          <textarea rows={3} value={form.claim} onChange={set('claim')} placeholder="e.g. Markets imply a 58% chance the Fed cuts rates in March" />
         </label>
         <div className="verify-row">
           <label>

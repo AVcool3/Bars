@@ -428,13 +428,25 @@ def verify(venue: str, market_id: str, fetch: VerifyFetchers, claim: str | None 
     siblings = fetch.siblings(venue, market_id, c) or []
     others = fetch.cross_venue(venue, market_id, c) or []
     terms, claim_prob, claim_desc = check_terms(claim, c, siblings)
-    checks = [check_price(stated, q), check_freshness(q), check_stated_time(stated_as_of, now),
-              check_status(c), terms, check_cross(q["mid"], others)]
-    # If the sentence covers several buckets and states a number, compare it with
-    # the summed probability too, so the price check isn't misleading.
+    price = check_price(stated, q)
+    # A sentence that covers several buckets ("the Fed cuts" = 25 bp OR 50 bp+) is
+    # RIGHT if its number matches the buckets added up, and wrong if it quotes one
+    # bucket as if it were the whole event. So when the sum is known, the number
+    # is judged against the sum, not against this one contract.
     if claim_prob is not None and stated is not None:
-        checks[0]["detail"] += (f" The sentence's own claim ({claim_desc}) adds up to about "
-                                f"{_pct(claim_prob)} across buckets.")
+        if round(abs(stated - claim_prob), 6) <= PRICE_CLOSE:
+            terms = _check("contract_terms", terms["label"], "pass",
+                           f"The sentence covers {claim_desc}; this contract is one bucket of that, and the "
+                           f"buckets add up to about {_pct(claim_prob)}, which matches the stated {_pct(stated)}.")
+            price = _check("price", price["label"], "pass",
+                           f"Stated {_pct(stated)}; the buckets for {claim_desc} add up to about {_pct(claim_prob)} "
+                           f"(this bucket: {_pct(q['mid'])}).")
+        else:
+            price = _check("price", price["label"], "fail",
+                           f"Stated {_pct(stated)}; {claim_desc} adds up to about {_pct(claim_prob)} across buckets "
+                           f"(this bucket alone: {_pct(q['mid'])}).")
+    checks = [price, check_freshness(q), check_stated_time(stated_as_of, now),
+              check_status(c), terms, check_cross(q["mid"], others)]
     statuses = [k["status"] for k in checks]
     if q["mid"] is None:
         verdict = "cannot_verify"

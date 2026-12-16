@@ -9,10 +9,11 @@ published or acted on.**
 ```
 POST /v1/verify
 {"venue": "kalshi", "market_id": "KXFEDDECISION-27MAR-C25",
- "claim": "Markets imply a 64% chance the Fed cuts rates in March"}
+ "claim": "Markets imply a 58% chance the Fed cuts rates in March"}
 
 -> needs_correction
-   price           FAIL  Stated 64%; market at 58% (bid 57¢ / ask 59¢)
+   price           FAIL  Stated 58%; a cut of any size adds up to about 64%
+                         across buckets (this 25 bp bucket alone: 58%)
    contract_terms  FAIL  The sentence covers a cut of any size, but this contract
                          pays only on exactly 25 bp. Adding the buckets
                          (25 bp 58%, 50 bp+ 6%) gives about 64%
