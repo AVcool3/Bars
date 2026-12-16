@@ -250,3 +250,58 @@ the same question, and every change makes that stricter.
   buckets, while the outcome code mapped it to "25 bp". `fed_outcome` now
   returns no code for "25+" labels, so that bucket is never paired (rule 4).
   `bars/grade_xv.py` is unchanged, and its fingerprint still matches.
+* **X5 (2026-12-16): which outcome counts, fixed before any outcome is
+  downloaded.** The plan did not say what happens when the two venues settle
+  a matched question differently. Fixed now, in stage 3, before stage 4
+  fetches any result:
+  * `y` is used only when **both** venues report a clean Yes/No result and the
+    two results **agree**. The pair is then scored once with that `y`.
+  * A pair where the venues **settled differently**, or where either venue
+    has no clean Yes/No result (voided, 50/50, unresolved), is left out of
+    every test. Their number is reported. Settled-differently pairs are listed
+    by ticker in the report, because two venues settling the "same" question
+    differently is itself evidence about how hard matching is.
+  * Stage 4 refuses to run if `bars/grade_xv.py` no longer matches its
+    fingerprint or if `models/grade_xv1.json` differs from the committed copy.
+* **X6 (2026-12-16): how the secondary statistics are computed.** Written
+  down now so the stage 4 code has no free choices left:
+  * **MDE** (smallest detectable effect) = 2.8 × the standard deviation of
+    the bootstrap draws, as in Phase 0.
+  * **H1v**: `price_matched_gap` (Brier, D − A) within each venue, averaged
+    50/50; also bootstrapped as (gap − `mechanical_floor`).
+  * **H1e**: plain mean `eb` of D minus mean `eb` of A on consensus rows (one
+    venue, so no weights).
+  * **H5**: `price_matched_gap` on consensus rows, group "D" = `d` > 2 points,
+    group "A" = `d` ≤ 2 points.
+  * **H3**: per-venue rows of pairs whose `d` is strictly above the median
+    `d` of eligible pairs.
+  * **Topic split**: macro = pairs matched by Fed code (`pair_by` = fed),
+    politics = everything else.
+  * **Sensitivities** are reported for H1 and H6. The plain-average check
+    recomputes both the snapshot and the 12-hour price as plain averages.
+* **X7 (2026-12-16): rounding fix and a mismatch sensitivity check, from
+  looking at prices only, before any outcome.** Building the stage 3 table
+  showed two things. Both changes were made and pushed before stage 4
+  downloaded any result.
+  1. *Floating-point ties.* Many pairs disagree by exactly 1 point, and the
+     first quartile cut-off is 1 point. Floating point stored some of those
+     1-point gaps just above 0.01 and some exactly on it, so identical gaps got
+     different letters (the first build split the pairs 28/28/28/28). `fit_cuts` and
+     `assign` now round to 6 decimals before comparing. A test was added. The
+     grade's fingerprint in `reports/grade_xv1_code.sha256` was updated to the
+     new code; the old one is in git history.
+  2. *Possible mismatches.* A few eligible pairs differ by 30–65 points
+     (e.g. a Georgia primary at 91% on Kalshi and 26% on Polymarket). That
+     looks more like two different questions than a real disagreement. The
+     match table was decided blind and is **not** edited on the basis of
+     prices. Instead a sensitivity check is added: H1 and H6 without pairs
+     that differ by more than 20 points. Like the other checks, it cannot
+     rescue a failed H1. Rule X5 also removes a mismatched pair whose two
+     questions settled differently.
+* **X8 (2026-12-16): H6 seen early in the code dry run.** Before the real
+  run, stage 4's code was dry-run on random fake outcomes in a scratch
+  folder, to catch bugs. H6 uses only prices, not outcomes, so that dry run
+  showed its real value (about +0.005, rough 300-draw CI −0.0006 to +0.012).
+  Every change in X7, the cut-offs and the runner code were fixed before the
+  dry run. Nothing that affects H6 was changed after it. The official H6
+  figure is the one from the single stage 4 run with 5,000 draws.

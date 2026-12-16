@@ -192,3 +192,12 @@ def test_volume_grade_gives_a_to_the_busiest_pairs():
     g = XV.volume_grade(pairs)
     assert g[0] == "D" and g[-1] == "A"
     assert list(g) == sorted(g, reverse=True)
+
+
+def test_identical_gaps_get_the_same_letter_despite_float_noise():
+    # 0.53 - 0.52 and 0.52 - 0.51 are both 1 point, but floating point stores
+    # them slightly differently. Deviation X7: they must get the same letter.
+    d = [abs(0.53 - 0.52), abs(0.52 - 0.51), abs(0.31 - 0.30), 0.0, 0.05]
+    cuts = XV.fit_cuts(d)
+    letters = XV.assign(d, cuts)
+    assert len(set(letters[:3])) == 1

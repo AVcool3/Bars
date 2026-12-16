@@ -1,0 +1,32 @@
+{
+  "status": "stage 3: cut-offs frozen, no outcomes joined",
+  "pairs_in_table": 492,
+  "pairs_built": 492,
+  "dropped_before_build": {
+    "no schedule": 0,
+    "polymarket first outcome not Yes": 0,
+    "incomplete trade history": 0
+  },
+  "eligible_pairs": 112,
+  "eligible_events": 50,
+  "independent_days": 39,
+  "closed_early": 115,
+  "cuts_points": [
+    1.0,
+    2.0,
+    5.0
+  ],
+  "letters": {
+    "A": 34,
+    "B": 25,
+    "C": 29,
+    "D": 24
+  },
+  "agree_within_fees_share": 0.438,
+  "disagreement_points": {
+    "median": 2.0,
+    "p90": 7.69,
+    "max": 64.8
+  },
+  "busiest_day_pairs": 29
+}

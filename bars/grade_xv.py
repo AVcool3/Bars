@@ -90,13 +90,24 @@ def disagreement(prices) -> float:
 # ---------------------------------------------------------------------------
 # 2. Cut-offs and letters
 # ---------------------------------------------------------------------------
+def _round(x) -> np.ndarray:
+    """Round to 6 decimals (0.0001 of a point) before comparing with cut-offs.
+
+    Without this, floating-point noise splits identical gaps: 0.53 - 0.52 is
+    stored as 0.010000000000000009, which is "above" a 0.01 cut-off while
+    0.52 - 0.51 may land exactly on it. Fixed as deviation X7, before any
+    outcome was downloaded.
+    """
+    return np.round(np.asarray(x, float), 6)
+
+
 def fit_cuts(d) -> list[float]:
     """Quartiles of disagreement. Takes ONLY disagreement values (no outcomes).
 
     That signature is the guarantee that the cut-offs are outcome-blind; a
     test checks it.
     """
-    d = np.asarray(d, float)
+    d = _round(d)
     d = d[np.isfinite(d)]
     if len(d) == 0:
         raise ValueError("no disagreement values to fit cut-offs on")
@@ -110,8 +121,8 @@ def assign(d, cuts) -> np.ndarray:
     If two cut-offs are equal (many identical gaps), the letter between them
     is simply empty; nothing breaks. NaN disagreement -> "N" (not graded).
     """
-    d = np.asarray(d, float)
-    idx = np.searchsorted(np.asarray(cuts, float), d, side="left")
+    d = _round(d)
+    idx = np.searchsorted(_round(cuts), d, side="left")
     out = np.array(GRADES, dtype=object)[np.clip(idx, 0, 3)]
     out[~np.isfinite(d)] = "N"
     return out
