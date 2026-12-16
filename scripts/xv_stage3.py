@@ -50,7 +50,10 @@ def _iso(x):
 # ---------------------------------------------------------------------------
 def kalshi_schedule(c: RestClient, ticker: str) -> dict:
     for path in (f"/markets/{ticker}", f"/historical/markets/{ticker}"):
-        d = c.get(path)
+        try:
+            d = c.get(path)          # a 404 raises; try the historical endpoint next
+        except Exception:
+            d = None
         if d and d.get("market"):
             m = d["market"]
             return {"scheduled": _iso(m.get("expected_expiration_time")), "stopped": _iso(m.get("close_time"))}
