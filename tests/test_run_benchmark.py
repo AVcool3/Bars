@@ -102,3 +102,34 @@ def test_reference_time_uses_the_eastern_date():
     from bars import history as H
     c = {"time_shown": False, "published_at": "2026-02-27T04:15:00Z"}   # 23:15 ET on the 26th
     assert RB.reference_time(c) == H.parse_when("2026-02-26")[0]
+
+
+# --- injected-error set (scripts/bench_perturb.py) -------------------------------------
+spec3 = importlib.util.spec_from_file_location("bench_perturb", Path(__file__).resolve().parents[1] / "scripts/bench_perturb.py")
+PB = importlib.util.module_from_spec(spec3)
+spec3.loader.exec_module(PB)
+
+
+def test_injected_value_moves_away_and_clamps():
+    assert PB.injected_value(0.72) == 0.57 and PB.injected_value(0.20) == 0.35
+    assert PB.injected_value(0.10) == 0.25
+
+
+def test_number_spans_matches_forms():
+    assert len(PB.number_spans("Kalshi puts it at 25.2% now", 0.252)) == 1
+    assert len(PB.number_spans("a 64 percent chance", 0.64)) == 1
+    assert len(PB.number_spans("trading at 35 cents", 0.35)) == 1
+    assert PB.number_spans("in 2064, 64 points", 0.64) == []          # no unit, no match
+    assert len(PB.number_spans("64% then 64%", 0.64)) == 2
+
+
+def test_build_keeps_only_clear_wrong_numbers():
+    ev = {"bid": 0.70, "ask": 0.72, "window_low": 0.69, "window_high": 0.73, "prior72_low": 0.66, "prior72_high": 0.74}
+    claims = [{"id": "c1", "split": "dev", "url": "u", "topic": "t", "sentence": "Kalshi gives 72% odds."},
+              {"id": "c2", "split": "dev", "url": "u", "topic": "t", "sentence": "Kalshi gives 72% odds."}]
+    labels = {"c1": {"primary_label": "correct", "stated_probability": 0.72, "evidence": ev},
+              "c2": {"primary_label": "correct", "stated_probability": 0.72,
+                     "evidence": dict(ev, prior72_low=0.50)}}       # 57% was seen in the 72 h: skip
+    rows, skipped = PB.build(claims, labels)
+    assert [r["sentence"] for r in rows] == ["Kalshi gives 57% odds."]
+    assert skipped["inside_interval"] == 1

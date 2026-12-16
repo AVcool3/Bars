@@ -157,3 +157,17 @@ reported as is, with the failure cases listed.
   - **Several similar contracts on the named venue** (e.g. "when will BTC
     hit $150k" vs "what price will BTC hit"): the one whose price is closest
     to the stated number, as for generic attributions.
+* **2026-12-16, after labelling, before any verifier run: supplementary
+  injected-error set.** Two-pass labelling found few errors (about 7% of
+  sentences), so recall on the natural set will have very wide intervals.
+  Added, as a **supplementary** result that does not change the primary one
+  or the bar: for each `correct` sentence, one copy with the judged number
+  moved by 15 points (down if it is ≥ 50%, up otherwise), kept only if the
+  new number is outside the tolerance interval AND outside the 72 h prior
+  range by the label's own evidence (so the copy is a `wrong_number` by
+  construction), and only if the number appears exactly once in the text.
+  Sentences spanning several buckets are skipped (their tolerance is on the
+  sum, which the label evidence does not always carry).
+  Built by `scripts/bench_perturb.py` from labels only; reported as "recall
+  on injected wrong numbers" per split. False alarms are still measured on
+  the real `correct` sentences only.

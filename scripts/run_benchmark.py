@@ -13,6 +13,7 @@ Commands:
     python scripts/run_benchmark.py run dev       # any number of times while tuning
     python scripts/run_benchmark.py freeze        # record sha256 of the verifier files
     python scripts/run_benchmark.py run test      # ONCE, only after freeze, refuses to repeat
+    python scripts/run_benchmark.py run-injected dev|test   # supplementary injected errors (same rules)
     python scripts/run_benchmark.py score dev|test  # recompute metrics from saved outputs
 
 Outputs: benchmark/verifier_<split>.jsonl (one verifier result per claim) and
@@ -162,11 +163,13 @@ def summarise(rows: list[dict]) -> dict:
 
 # --- commands ------------------------------------------------------------------------------
 
-def run(split: str) -> None:
+def run(split: str, injected: bool = False) -> None:
+    """Run the verifier on one split. injected=True runs the supplementary
+    injected-error copies (benchmark/injected.jsonl) instead of the real sentences."""
     from bars import verify as V
     from bars.api import verify_fetchers as VF
 
-    out_path = ROOT / f"benchmark/verifier_{split}.jsonl"
+    out_path = ROOT / f"benchmark/verifier_{'injected_' if injected else ''}{split}.jsonl"
     if split == "test":
         if not FREEZE.exists():
             sys.exit("Freeze the verifier first: python scripts/run_benchmark.py freeze")
@@ -176,11 +179,16 @@ def run(split: str) -> None:
             sys.exit(f"Verifier files changed since freeze:\n{frozen}\n{now_sha}")
         if out_path.exists():
             sys.exit("The test set has already been run once; the protocol allows only one run.")
-    claims = [c for c in read_jsonl(CLAIMS) if c["split"] == split]
+    by_id = {c["id"]: c for c in read_jsonl(CLAIMS)}
     labels = {x["id"]: x for x in read_jsonl(LABELS)}
+    if injected:
+        # Each copy is checked exactly like its source sentence: same market, same time.
+        items = [(dict(by_id[r["source_id"]], id=r["id"], sentence=r["sentence"]), labels[r["source_id"]])
+                 for r in read_jsonl(ROOT / "benchmark/injected.jsonl") if r["split"] == split]
+    else:
+        items = [(c, labels[c["id"]]) for c in by_id.values() if c["split"] == split]
     with out_path.open("w", encoding="utf-8") as fh:
-        for c in claims:
-            lab = labels[c["id"]]
+        for c, lab in items:
             rec = {"id": c["id"]}
             if lab["primary_label"] == "unidentifiable" or not lab.get("market_id"):
                 rec.update(verdict=None, skipped="unidentifiable")
@@ -208,6 +216,16 @@ def score(split: str) -> dict:
     results = {x["id"]: x for x in read_jsonl(ROOT / f"benchmark/verifier_{split}.jsonl")}
     summary = summarise(rows_for_scoring(claims, labels, results))
     summary["split"] = split
+    inj_path = ROOT / f"benchmark/verifier_injected_{split}.jsonl"
+    if inj_path.exists():
+        inj = {x["id"]: x for x in read_jsonl(ROOT / "benchmark/injected.jsonl") if x["split"] == split}
+        res = {x["id"]: x for x in read_jsonl(inj_path)}
+        rows = [{"id": i, "url": r["url"], "topic": r["topic"], "label": "wrong_number",
+                 "verdict": (res.get(i) or {}).get("verdict")} for i, r in inj.items()]
+        m = rates(rows)
+        summary["injected_supplementary"] = {"n": m["errors"], "recall": m["recall"],
+                                             "cannot_verify_rate": m["cannot_verify_rate"],
+                                             "ci95": bootstrap(rows, keys=("recall",))}
     if split == "test":
         summary["frozen_sha256"] = json.loads(FREEZE.read_text())["sha256"]
     p = ROOT / f"reports/benchmark_{split}.json"
@@ -227,6 +245,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "run" and len(sys.argv) > 2:
         run(sys.argv[2])
+    elif cmd == "run-injected" and len(sys.argv) > 2:
+        run(sys.argv[2], injected=True)
     elif cmd == "score" and len(sys.argv) > 2:
         score(sys.argv[2])
     elif cmd == "freeze":
