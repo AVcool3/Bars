@@ -12,6 +12,7 @@ Usage:
   .venv/bin/python scripts/xv_stage1.py crawl-kalshi
   .venv/bin/python scripts/xv_stage1.py crawl-poly
   .venv/bin/python scripts/xv_stage1.py pair
+  .venv/bin/python scripts/xv_stage1.py prefilter   (outcome rule by code, then review batches)
 """
 from __future__ import annotations
 
@@ -40,7 +41,7 @@ def _unix(d: str) -> int:
     return int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp())
 
 
-def crawl_kalshi(threads: int = 4) -> None:
+def crawl_kalshi(threads: int = 12) -> None:
     """Every settled market in the window, for politics/elections series and Fed series.
 
     Series that never traded (volume 0) are skipped: they cannot pass the
@@ -136,5 +137,52 @@ def pair() -> None:
           f"kalshi events with >=1 candidate {len({c['kalshi_event'] for c in cands})}")
 
 
+def prefilter() -> None:
+    """Rules 4 and 5 applied by code: a candidate that yields no one-to-one
+    Yes/No outcome pair under any pairing method cannot be a match, so only
+    the rest go to human-style review. Then split them into 8 review batches
+    (a Kalshi event's candidates are never split across batches)."""
+    from collections import defaultdict
+    km = defaultdict(list)
+    for f in (OUT / "kalshi_meta").glob("*.json"):
+        for m in json.loads(f.read_text()):
+            km[m["event_ticker"]].append(m)
+    pev = {p["slug"]: p for p in json.loads((OUT / "poly_events.json").read_text())}
+    keep = []
+    for line in open(OUT / "candidates.jsonl"):
+        c = json.loads(line)
+        ks, p = km[c["kalshi_event"]], pev[c["polymarket_event"]]
+        opts = {}
+        for by in ("name", "fed", "binary"):
+            if by == "fed" and not (XM.is_fed(c["kalshi"]["title"]) and XM.is_fed(p["title"])):
+                continue
+            prs = XM.outcome_pairs(ks, p, by)
+            if prs:
+                opts[by] = len(prs)
+        if opts:
+            c["auto_pair_options"] = opts
+            keep.append(c)
+    keep.sort(key=lambda x: (x["kalshi_event"], -x["score"]))
+    for i, x in enumerate(keep):
+        x["id"] = f"c{i:04d}"
+    rd = OUT / "review"
+    rd.mkdir(parents=True, exist_ok=True)
+    (rd / "all.json").write_text(json.dumps({x["id"]: x for x in keep}))
+    batches, cur, target = [], [], len(keep) / 8
+    for x in keep:
+        if cur and len(cur) >= target and x["kalshi_event"] != cur[-1]["kalshi_event"] and len(batches) < 7:
+            batches.append(cur)
+            cur = []
+        cur.append(x)
+    batches.append(cur)
+    fields = ("id", "kalshi_event", "polymarket_event", "days_apart", "auto_pair_options", "kalshi", "polymarket")
+    for b, items in enumerate(batches, 1):
+        with open(rd / f"batch{b}.jsonl", "w") as f:
+            for x in items:
+                f.write(json.dumps({k: x[k] for k in fields}) + "\n")
+    print(f"reviewable: {len(keep)} in {len(batches)} batches")
+
+
 if __name__ == "__main__":
-    {"crawl-kalshi": crawl_kalshi, "crawl-poly": crawl_poly, "pair": pair}[sys.argv[1]]()
+    {"crawl-kalshi": crawl_kalshi, "crawl-poly": crawl_poly, "pair": pair,
+     "prefilter": prefilter}[sys.argv[1]]()
