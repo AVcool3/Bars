@@ -22,6 +22,7 @@
  * To change the sentence the form starts with, edit DEFAULT_FORM below.
  */
 import { useEffect, useId, useRef, useState } from 'react';
+import BenchmarkSummary from '../components/BenchmarkSummary.jsx';
 import ClaimCheck from '../components/ClaimCheck.jsx';
 import ExampleTag, { isExampleData } from '../components/ExampleTag.jsx';
 import LoadState from '../components/LoadState.jsx';
@@ -42,6 +43,8 @@ export const DEFAULT_FORM = {
 export default function Verify() {
   const formId = useId();
   const examples = useJson(FILES.verifyExamples);
+  // Benchmark results (optional file; the section is simply left out if missing).
+  const bench = useJson(FILES.benchmark);
   const [form, setForm] = useState(DEFAULT_FORM);
   const [live, setLive] = useState({ state: 'idle' });
 
@@ -185,6 +188,9 @@ export default function Verify() {
         )}
         {live.state === 'ok' && <ClaimCheck result={live.data} claim={live.claim} />}
       </div>
+
+      {/* ---------- How well does it work? (claim benchmark) ---------- */}
+      {bench.state === 'ok' && <BenchmarkSummary data={bench.data} />}
 
       {/* ---------- Examples (whenever there is no live answer) ---------- */}
       {live.state !== 'ok' && (

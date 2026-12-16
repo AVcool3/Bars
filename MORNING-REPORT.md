@@ -3,6 +3,22 @@
 Branch `claude/magical-cori-82vv53` on AVcool3/Bars. Nothing was pushed to `main`.
 Times are UTC.
 
+## Update (late evening, 2026-12-16): the claim benchmark
+
+Full write-up: `reports/BENCHMARK.md`. Protocol and every change, with dates: `docs/BENCHMARK_PROTOCOL.md`.
+
+* **120 real published sentences** quoting Kalshi or Polymarket (75 articles: Fox Business, Newsweek, CNBC, Decrypt, Fortune and others), split by article into 36 dev and 84 test.
+* **Two independent labelling passes by AI agents** (not people), plus an adjudicator for the 5 disagreements. They agreed on 98% of labels (kappa 0.88).
+* **Published numbers are mostly right: 8 of 119 were wrong (6.7%).** Five were *stale* (accurate within the previous 72 hours, but the price had moved). None named the wrong venue.
+* **Checker, frozen, run once on test:**
+  * flagged 6 of 80 correct sentences (7.5%, CI 2.4–13.9%);
+  * caught 3 of 4 real errors (too few to measure);
+  * caught **45 of 46 deliberately wrong numbers** (97.8%, CI 92.9–100%).
+* **The weak point is reading sentences, not prices.** Every false alarm was a parsing problem: "Eighty-two percent" spelled out, "rose 32% from 35% to 67%", "two hikes", "Back on November 1" taken as the contract's month, a "4.1%" unemployment threshold read as the probability.
+* **Product implication:** a checker that catches errors is useful but addresses a smaller problem than assumed. A **time and source stamp** ("77% on Polymarket as of 14:00 ET; now 71%") applies to every sentence. **Not tested:** finding the market from the sentence. The checker was told which market each sentence was about.
+* The Verify page has a new "How well does it work?" section with these numbers.
+* Tests: 274+ Python and 117 frontend tests pass, and the site builds.
+
 ## Update (evening, 2026-12-16): the pivot to claim verification
 
 Read `docs/PIVOT.md` first. Short version:

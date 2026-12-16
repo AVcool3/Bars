@@ -43,6 +43,8 @@ export const FILES = {
   // Optional fourth check (scripts/xv_stage4.py, Study 2): the cross-venue
   // agreement grade XV1 on matched Kalshi/Polymarket questions.
   study2: 'xv_study2.json',
+  // Verify page: claim-benchmark results (scripts/bench_site.py, reports/BENCHMARK.md).
+  benchmark: 'benchmark.json',
 };
 
 /**

@@ -1,0 +1,316 @@
+{
+  "n": 84,
+  "identifiable": 84,
+  "unidentifiable": 0,
+  "errors": 4,
+  "correct": 80,
+  "error_rate": 0.047619047619047616,
+  "recall": 0.75,
+  "false_alarm_rate": 0.075,
+  "cannot_verify_rate": 0.0,
+  "ci95": {
+    "error_rate": [
+      0.011363636363636364,
+      0.09782608695652174
+    ],
+    "recall": [
+      0.0,
+      1.0
+    ],
+    "false_alarm_rate": [
+      0.024096385542168676,
+      0.13924050632911392
+    ],
+    "cannot_verify_rate": [
+      0.0,
+      0.0
+    ]
+  },
+  "by_label": {
+    "wrong_contract": {
+      "n": 1,
+      "flagged": 1,
+      "cannot_verify": 0
+    },
+    "wrong_venue": {
+      "n": 0,
+      "flagged": 0,
+      "cannot_verify": 0
+    },
+    "stale": {
+      "n": 2,
+      "flagged": 1,
+      "cannot_verify": 0
+    },
+    "wrong_number": {
+      "n": 1,
+      "flagged": 1,
+      "cannot_verify": 0
+    },
+    "correct": {
+      "n": 80,
+      "flagged": 6,
+      "cannot_verify": 0
+    },
+    "unidentifiable": {
+      "n": 0,
+      "flagged": 0,
+      "cannot_verify": 0
+    }
+  },
+  "by_topic": {
+    "conclave": {
+      "n": 2,
+      "identifiable": 2,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 2,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "courts": {
+      "n": 2,
+      "identifiable": 2,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 2,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "crypto": {
+      "n": 6,
+      "identifiable": 6,
+      "unidentifiable": 0,
+      "errors": 1,
+      "correct": 5,
+      "error_rate": 0.16666666666666666,
+      "recall": 1.0,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "culture": {
+      "n": 3,
+      "identifiable": 3,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 3,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "election_2025": {
+      "n": 7,
+      "identifiable": 7,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 7,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.14285714285714285,
+      "cannot_verify_rate": 0.0
+    },
+    "fed": {
+      "n": 16,
+      "identifiable": 16,
+      "unidentifiable": 0,
+      "errors": 1,
+      "correct": 15,
+      "error_rate": 0.0625,
+      "recall": 1.0,
+      "false_alarm_rate": 0.13333333333333333,
+      "cannot_verify_rate": 0.0
+    },
+    "geopolitics": {
+      "n": 6,
+      "identifiable": 6,
+      "unidentifiable": 0,
+      "errors": 1,
+      "correct": 5,
+      "error_rate": 0.16666666666666666,
+      "recall": 1.0,
+      "false_alarm_rate": 0.4,
+      "cannot_verify_rate": 0.0
+    },
+    "jobs": {
+      "n": 1,
+      "identifiable": 1,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 1,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "midterms_2026": {
+      "n": 10,
+      "identifiable": 10,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 10,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.1,
+      "cannot_verify_rate": 0.0
+    },
+    "nomination_2028": {
+      "n": 1,
+      "identifiable": 1,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 1,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "other_election": {
+      "n": 2,
+      "identifiable": 2,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 2,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "other_politics": {
+      "n": 6,
+      "identifiable": 6,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 6,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "primary": {
+      "n": 11,
+      "identifiable": 11,
+      "unidentifiable": 0,
+      "errors": 1,
+      "correct": 10,
+      "error_rate": 0.09090909090909091,
+      "recall": 0.0,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "recession": {
+      "n": 3,
+      "identifiable": 3,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 3,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "shutdown": {
+      "n": 1,
+      "identifiable": 1,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 1,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "sports": {
+      "n": 2,
+      "identifiable": 2,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 2,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "tech": {
+      "n": 1,
+      "identifiable": 1,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 1,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "weather": {
+      "n": 4,
+      "identifiable": 4,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 4,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    }
+  },
+  "sponsored": {
+    "n": 4,
+    "identifiable": 4,
+    "unidentifiable": 0,
+    "errors": 0,
+    "correct": 4,
+    "error_rate": 0.0,
+    "recall": null,
+    "false_alarm_rate": 0.0,
+    "cannot_verify_rate": 0.0
+  },
+  "dated_earlier_time": {
+    "n": 10,
+    "identifiable": 10,
+    "unidentifiable": 0,
+    "errors": 0,
+    "correct": 10,
+    "error_rate": 0.0,
+    "recall": null,
+    "false_alarm_rate": 0.1,
+    "cannot_verify_rate": 0.0
+  },
+  "not_dated": {
+    "n": 74,
+    "identifiable": 74,
+    "unidentifiable": 0,
+    "errors": 4,
+    "correct": 70,
+    "error_rate": 0.05405405405405406,
+    "recall": 0.75,
+    "false_alarm_rate": 0.07142857142857142,
+    "cannot_verify_rate": 0.0
+  },
+  "bar": {
+    "recall_min": 0.7,
+    "false_alarm_max": 0.2,
+    "met": true
+  },
+  "split": "test",
+  "injected_supplementary": {
+    "n": 46,
+    "recall": 0.9782608695652174,
+    "cannot_verify_rate": 0.0,
+    "ci95": {
+      "recall": [
+        0.9285714285714286,
+        1.0
+      ]
+    }
+  },
+  "frozen_sha256": {
+    "bars/verify.py": "01a447a216bfb9922d2a19970580133ec7e7144bdcdc5ad4c941bba278cf379e",
+    "bars/history.py": "1f2fda8d11b72a73ddf7bb1f32c528decc2e8acf48ba206329bffd2f1bce8704",
+    "bars/api/verify_fetchers.py": "5d503f94cf5fb5bd6908f8a81926425e6c8c57e37b8c056a1134bdb994a9fedc"
+  }
+}

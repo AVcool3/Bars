@@ -76,11 +76,16 @@ problems. Each was reproduced before being fixed.
 
 ## Next 30 days
 
-1. **Benchmark (week 1–2):** 100 real sentences about prediction markets from
-   news articles and AI answers, each hand-labelled (correct / wrong number /
-   wrong contract / stale / wrong venue). Measure what `verify` catches and
-   what it misses. This is the product's first honest test, and it can run
-   now, not in 2028.
+1. **Benchmark: done 2026-12-16** (`reports/BENCHMARK.md`). 120 news
+   sentences, labelled by AI agents in two independent passes. Only 6.7% were
+   wrong, mostly stale. The frozen checker caught 98% of deliberately wrong
+   numbers and wrongly flagged 7.5% of correct sentences; every mistake was a
+   sentence-parsing problem. Not covered: AI-generated answers, and finding
+   the market from the sentence.
+   **Next:** (a) read sentences with a language model into (number, outcome,
+   time) and re-test on *new* sentences; (b) a market-finding test (sentence
+   only, no market id); (c) a human spot check of the labels; (d) try the
+   "time and source stamp" framing with the customer conversations below.
 2. **Licensing (week 1):** send the questions in `docs/LICENSING.md` to Kalshi
    and Polymarket.
 3. **Ten customer conversations (week 1–3):** markets reporters, AI research

@@ -1480,3 +1480,28 @@ tbody tr:last-child td {
     border: 1px solid CanvasText;
   }
 }
+
+/* ---------- Verify page: "How well does it work?" (BenchmarkSummary.jsx) ---------- */
+.benchmark-summary {
+  margin: 2rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.benchmark-summary h2 { margin-top: 0; }
+/* Four stat tiles in a row on wide screens, stacked on phones. */
+.bench-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.bench-stats > div {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+}
+.bench-stats dt { font-size: 0.85rem; opacity: 0.75; }
+.bench-stats dd { margin: 0.25rem 0 0; font-weight: 600; }
+.bench-stats .ci { font-weight: 400; opacity: 0.75; font-size: 0.85rem; }
+.benchmark-summary .note { font-size: 0.9rem; opacity: 0.8; }

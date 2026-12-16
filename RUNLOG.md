@@ -96,3 +96,6 @@ compaction. Newest entries at the bottom of each section.
 * `bars/history.py` + `scripts/bench_tools.py` give the market as of a past time; `verify_fetchers.historical(t)` runs the verifier as of then. Tested offline (tests/test_history.py).
 * Scoring (`scripts/run_benchmark.py`) and agreement (`scripts/bench_agree.py`) committed (f83906f) while labelling, before any verifier run.
 * Two independent label passes running (A, B; each split over two labellers, separate folders, no verifier access).
+* Labelling finished: two passes, kappa 0.88, 5 adjudicated. During labelling, labellers raised sentences that quote earlier prices on purpose. The rule (judge dated numbers at the named time, judge "from X to Y" on the current number) was logged and applied before any checker run.
+* Supplementary injected-error set pre-registered (low natural error rate). Dev runs 1–3 drove general checker fixes, each logged and unit-tested. Frozen (aee60a7), then the test set ran once.
+* Test: error rate 4.8%; recall 3/4; false alarms 6/80 (7.5%); injected recall 45/46. All 7 checker mistakes are sentence-parsing problems. Report: `reports/BENCHMARK.md`. Verify page section: `BenchmarkSummary.jsx`.

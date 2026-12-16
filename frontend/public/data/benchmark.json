@@ -1,0 +1,105 @@
+{
+  "generated_from": "reports/benchmark_test.json, reports/benchmark_dev.json, benchmark/",
+  "report": "reports/BENCHMARK.md",
+  "sentences": 120,
+  "articles": 75,
+  "labels": {
+    "correct": 111,
+    "stale": 5,
+    "wrong_contract": 1,
+    "unidentifiable": 1,
+    "wrong_number": 2
+  },
+  "agreement": {
+    "label": 0.9833333333333333,
+    "kappa": 0.8829839102876642,
+    "market": 0.9663865546218487
+  },
+  "test": {
+    "n": 84,
+    "identifiable": 84,
+    "errors": 4,
+    "correct": 80,
+    "error_rate": 0.047619047619047616,
+    "recall": 0.75,
+    "false_alarm_rate": 0.075,
+    "cannot_verify_rate": 0.0,
+    "ci95": {
+      "error_rate": [
+        0.011363636363636364,
+        0.09782608695652174
+      ],
+      "recall": [
+        0.0,
+        1.0
+      ],
+      "false_alarm_rate": [
+        0.024096385542168676,
+        0.13924050632911392
+      ],
+      "cannot_verify_rate": [
+        0.0,
+        0.0
+      ]
+    },
+    "flagged_errors": 3,
+    "flagged_correct": 6,
+    "injected": {
+      "n": 46,
+      "recall": 0.9782608695652174,
+      "cannot_verify_rate": 0.0,
+      "ci95": {
+        "recall": [
+          0.9285714285714286,
+          1.0
+        ]
+      }
+    }
+  },
+  "dev": {
+    "n": 36,
+    "identifiable": 35,
+    "errors": 4,
+    "correct": 31,
+    "error_rate": 0.11428571428571428,
+    "recall": 0.5,
+    "false_alarm_rate": 0.0,
+    "cannot_verify_rate": 0.0,
+    "ci95": {
+      "error_rate": [
+        0.027759009009009013,
+        0.22857142857142856
+      ],
+      "recall": [
+        0.0,
+        1.0
+      ],
+      "false_alarm_rate": [
+        0.0,
+        0.0
+      ],
+      "cannot_verify_rate": [
+        0.0,
+        0.0
+      ]
+    },
+    "flagged_errors": 2,
+    "flagged_correct": 0,
+    "injected": {
+      "n": 28,
+      "recall": 1.0,
+      "cannot_verify_rate": 0.0,
+      "ci95": {
+        "recall": [
+          1.0,
+          1.0
+        ]
+      }
+    }
+  },
+  "bar": {
+    "recall_min": 0.7,
+    "false_alarm_max": 0.2,
+    "met": true
+  }
+}
