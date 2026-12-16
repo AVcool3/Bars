@@ -46,6 +46,7 @@ Append one JSON object per line to `labels.jsonl` in YOUR folder:
  "market_title": "...", "outcome_label": "Cut 25bps",
  "stated_probability": 0.35,
  "stated_bound": "exact",
+ "stated_range": null,
  "reference_time": "2025-11-20T14:05:00-05:00",
  "spans_buckets": false, "bucket_ids": [], "bucket_sum": null,
  "evidence": {"bid": 0.34, "ask": 0.35, "last": 0.35,
@@ -62,7 +63,10 @@ Append one JSON object per line to `labels.jsonl` in YOUR folder:
 `stated_probability` is the number the sentence gives for this market at the LATEST moment it
 describes ("from 35% to 67%" -> 0.67; "fell 10 points from 34%" -> 0.24; "Eighty-two percent" -> 0.82);
 null if none. `stated_bound` is "exact", "at_least" ("more than 80%") or "at_most" ("under 20%");
-"about"/"around" are "exact".
+"about"/"around" are "exact". For a range or vague approximation ("~54–65%", "mid-50s",
+"between 1% and 2%") give `stated_range: [low, high]` as fractions ("mid-50s" = [0.53, 0.57]) and
+`stated_probability` = its midpoint; otherwise `stated_range` is null. Fractions in words
+("around half", "one-quarter") are plain numbers, not ranges.
 
 `venue`/`market_id` are null when unidentifiable. `confidence` is high,
 medium or low. Keep `reasoning` short and factual.

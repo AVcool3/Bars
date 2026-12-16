@@ -473,23 +473,28 @@ def suggested_text(venue, c, q, now, claim_prob=None, claim_desc=None, others=()
 
 def verify(venue: str, market_id: str, fetch: VerifyFetchers, claim: str | None = None,
            stated_probability: float | None = None, stated_as_of: str | None = None,
-           now: float | None = None, reading: dict | None = None) -> dict:
+           now: float | None = None, reading: dict | None = None, reader=None) -> dict:
     """Run every check and return the verification object (see module docstring).
 
     reading: optional output of bars.claim_reader.read_claim() for ``claim``. When
     given, the sentence's number, limit, Fed decision, months and thresholds come
     from it instead of the regular expressions. stated_probability still wins.
+    reader: optional function (claim, contract) -> reading, called once the
+    contract is fetched, so the reader can be told which market is being checked
+    (see claim_reader.reader_for). Ignored when ``reading`` is given.
     """
-    rd = None
-    if reading is not None:
-        from bars.claim_reader import to_verifier   # local import: claim_reader imports this module
-        rd = to_verifier(reading)
     now = time.time() if now is None else now
     c = fetch.contract(venue, market_id)
     if not c:
         return {"verdict": "cannot_verify", "headline": f"No {VENUE_NAMES.get(venue, venue)} market with id {market_id!r}.",
                 "checks": [], "market": None, "quote": None, "cross_venue": [], "suggested_text": None,
                 "as_of": pd.Timestamp(now, unit="s", tz="UTC").isoformat()}
+    if reading is None and reader is not None and claim:
+        reading = reader(claim, c)
+    rd = None
+    if reading is not None:
+        from bars.claim_reader import to_verifier   # local import: claim_reader imports this module
+        rd = to_verifier(reading)
     if stated_probability is not None:
         stated = stated_probability
     elif rd is not None:

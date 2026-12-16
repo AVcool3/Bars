@@ -1,0 +1,33 @@
+{
+  "raw": 225,
+  "after_dedupe": 218,
+  "excluded": [
+    {
+      "outlet": "Bangor Daily News",
+      "sentence": "On Kalshi, Democrats went from 2-1 odds in their favor of flipping the seat to a",
+      "reason": "latest value is a word ('a tossup'), not a number"
+    },
+    {
+      "outlet": "Newsweek",
+      "sentence": "Kalshi, asking whether Hegseth will be out before September 1, puts the chances ",
+      "reason": "no publication date on the page"
+    },
+    {
+      "outlet": "Newsweek",
+      "sentence": "The market asking if he will be out by December 31 puts his odds at 24 percent, ",
+      "reason": "no publication date on the page"
+    },
+    {
+      "outlet": "Newsweek",
+      "sentence": "A narrower market asking if he will be gone by August 31 sits at just 3 percent.",
+      "reason": "no publication date on the page"
+    }
+  ],
+  "eligible": 214,
+  "claims": 120,
+  "articles": 73,
+  "dev_articles": 22,
+  "dev_claims": 38,
+  "test_claims": 82,
+  "seed": 2027
+}

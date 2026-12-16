@@ -122,4 +122,33 @@ and injected), labelled post-hoc everywhere it appears.
 
 ## Change log
 
-(none yet)
+* **2026-12-16, after collection, before selection, labelling or any reader
+  run** (edge cases the four collectors raised; decided on the wording of the
+  sentences and pages only, never on prices):
+  - **Excluded:** sentences whose page shows no publication date (3, Newsweek:
+    no time to check the price at); and a sentence whose latest value is a
+    word, not a number ("went from 2-1 odds ... to a tossup").
+  - **Included:** sentences that explain how contracts work **using the
+    market's actual price** ("For example, the Seahawks have a 68% chance",
+    "84 cents gets you a dollar", "That percentage corresponds to a 63-cent
+    price"). Benchmark 1 excluded only made-up example prices; these report a
+    real one. Also included: trading advice or opinion that states the price
+    ("At 81¢, ... may be overpriced"), an author's inference about a venue's
+    price, "60% of Kalshi users backing her", bullet/list items, subheads,
+    captions and label lines (published text, as headlines are), newsletters
+    on Substack/Buttondown (named author and publication), and a page that
+    says it was written by an automated newsroom (it is published text).
+  - **Ranges and vague approximations** ("~54–65%", "mid-50s", "between 1%
+    and 2%"): kept for the end-to-end measures. Labellers record
+    `stated_range: [low, high]` (fractions; "mid-50s" = [0.53, 0.57]) and
+    `stated_probability` = the midpoint. These sentences are **left out of
+    reading accuracy** (§4), because one number is not "the" reading of a
+    range. Fractions in words ("around half", "one-quarter", "more than
+    three-quarters") are numbers, not ranges (0.50, 0.25, at_least 0.75).
+  - **Updated pages:** when a page prints an update time and the text was
+    updated, the reference time is the printed update time (the numbers are as
+    of then), as benchmark 1 used the page's printed date. Collectors' notes
+    say which pages these are.
+  - Venue named only in the headline, a neighbouring sentence, or an
+    affiliate/promo paragraph: included, as in benchmark 1; sponsored and
+    affiliate pages are flagged and reported separately.

@@ -22,16 +22,35 @@ import random
 import sys
 from pathlib import Path
 
-SEED = 2026
+import os
+
+# Benchmark 2 reuses this script: BARS_BENCH_DIR=benchmark2 BARS_BENCH_SEED=2027
+# BARS_BENCH_ID_PREFIX=n (docs/BENCHMARK2_PROTOCOL.md sections 1-2).
+BENCH = os.environ.get("BARS_BENCH_DIR", "benchmark")
+SEED = int(os.environ.get("BARS_BENCH_SEED", "2026"))
+ID_PREFIX = os.environ.get("BARS_BENCH_ID_PREFIX", "c")
 TARGET = 120
 DEV_SHARE = 0.30
-OUT = Path("benchmark/claims.jsonl")
+OUT = Path(f"{BENCH}/claims.jsonl")
+
+
+def earlier_benchmark() -> tuple[set[str], set[str]]:
+    """URLs and sentences already used by benchmark 1 (empty when building benchmark 1)."""
+    if BENCH == "benchmark":
+        return set(), set()
+    urls = {u.strip() for u in Path(f"{BENCH}/exclude_urls.txt").read_text().splitlines() if u.strip()}
+    sents = {" ".join(json.loads(l)["sentence"].split())
+             for l in Path("benchmark/claims.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()}
+    return urls, sents
 
 # (url substring, sentence prefix, reason). Edit with care: every entry must be
 # justified by the protocol text alone.
 EXCLUDE = [
     ("kqed.org", "Prediction markets listing Becerra",
      "explains what a price means; does not report the market's price (protocol change log, 2026-12-16)"),
+    # benchmark 2 (docs/BENCHMARK2_PROTOCOL.md change log, 2026-12-16, after collection)
+    ("bangordailynews.com", "On Kalshi, Democrats went from 2-1 odds",
+     "latest value is a word ('a tossup'), not a number"),
 ]
 
 # Words in a collector's notes that mark a venue sponsorship / affiliate page.
@@ -61,10 +80,17 @@ def main(raw_dir: str) -> None:
         if key not in seen:
             seen.add(key)
             uniq.append(r)
-    # 2. protocol exclusions
+    # 2. protocol exclusions (+ for benchmark 2: articles and sentences benchmark 1 used)
+    old_urls, old_sents = earlier_benchmark()
     kept, dropped = [], []
     for r in uniq:
         hit = next((why for u, pre, why in EXCLUDE if u in r["url"] and r["sentence"].startswith(pre)), None)
+        if not hit and str(r.get("published_at", "")).strip().lower() in ("", "unknown", "none", "null"):
+            hit = "no publication date on the page"
+        if not hit and r["url"].strip() in old_urls:
+            hit = "article already used by benchmark 1"
+        if not hit and " ".join(r["sentence"].split()) in old_sents:
+            hit = "sentence already in benchmark 1"
         (dropped if hit else kept).append((r, hit))
     kept = [r for r, _ in kept]
     # 3. at most 3 per article (in collection order)
@@ -88,7 +114,7 @@ def main(raw_dir: str) -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", encoding="utf-8") as fh:
         for i, r in enumerate(claims, 1):
-            rec = {"id": f"c{i:03d}", "split": "dev" if r["url"] in dev_urls else "test",
+            rec = {"id": f"{ID_PREFIX}{i:03d}", "split": "dev" if r["url"] in dev_urls else "test",
                    "sentence": r["sentence"], "outlet": r["outlet"], "url": r["url"],
                    "published_at": r["published_at"], "time_shown": bool(r["time_shown"]),
                    "venue_named": r["venue_named"], "topic": r["topic"], "collector": r["collector"],
@@ -100,9 +126,9 @@ def main(raw_dir: str) -> None:
         "eligible": len(capped), "claims": len(claims), "articles": len(urls),
         "dev_articles": n_dev, "dev_claims": sum(r["url"] in dev_urls for r in claims),
         "test_claims": sum(r["url"] not in dev_urls for r in claims), "seed": SEED}
-    Path("benchmark/selection.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
+    Path(f"{BENCH}/selection.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps(summary, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "benchmark/raw")
+    main(sys.argv[1] if len(sys.argv) > 1 else f"{BENCH}/raw")

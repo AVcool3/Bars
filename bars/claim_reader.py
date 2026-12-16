@@ -357,3 +357,15 @@ def read_claim(sentence: str, market_title: str | None = None, outcome_label: st
         _append_cache({"key": key, "prompt_version": PROMPT_VERSION, "requested_model": MODEL,
                        "model": model, "message": message, "reading": reading}, cache)
     return dict(reading, source="llm", model=model, key=key)
+
+
+def reader_for(*, published: str | None = None, strict: bool = False, cache: str | Path | None = None,
+               client=None):
+    """A ``reader`` function for verify(): reads the sentence for the contract verify() fetched.
+
+        verify(venue, market_id, fetch, claim=s, reader=reader_for())
+    """
+    def _read(sentence: str, contract: dict) -> dict:
+        return read_claim(sentence, market_title=contract.get("title"), outcome_label=contract.get("label"),
+                          published=published, client=client, cache=cache, strict=strict)
+    return _read

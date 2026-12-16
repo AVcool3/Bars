@@ -203,3 +203,13 @@ def test_stated_probability_argument_still_wins_over_the_reading():
     res = V.verify("kalshi", "X", fetchers(), claim="whatever", now=NOW, stated_probability=0.58,
                    reading=reading(probability=10))
     assert res["stated_probability"] == 0.58
+
+
+def test_reader_for_is_told_the_contract_verify_fetched(cache):
+    fc = FakeClient(reading(probability=58))
+    res = V.verify("kalshi", "X", fetchers(), claim="58% chance of a quarter-point cut in March", now=NOW,
+                   reader=R.reader_for(client=fc, cache=cache, published="2026-12-16"))
+    msg = fc.calls[0]["messages"][0]["content"]
+    assert "Market being checked: Will the Federal Reserve Cut rates by 25bps" in msg
+    assert "Outcome being checked: Cut 25bps" in msg and "Article published: 2026-12-16" in msg
+    assert res["reading"]["source"] == "llm" and res["stated_probability"] == 0.58

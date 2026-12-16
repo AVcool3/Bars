@@ -28,6 +28,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from .. import paths
@@ -46,6 +48,11 @@ class VerifyRequest(BaseModel):
     claim: str | None = Field(None, max_length=2000, description="the sentence to check")
     stated_probability: float | None = Field(None, ge=0, le=1, description="overrides the % parsed from claim")
     stated_as_of: str | None = Field(None, description="when the number was observed (ISO 8601)")
+    # How the sentence is read. "rules" = regular expressions (the default until
+    # benchmark 2 decides, docs/BENCHMARK2_PROTOCOL.md §4). "model" = Claude via
+    # bars/claim_reader.py; needs ANTHROPIC_API_KEY on the server, and falls back
+    # to the rules (saying so in reading.source / reading.error) without one.
+    reader: Literal["rules", "model"] = Field("rules", description="rules | model")
 
 
 def create_app(fetchers: Fetchers | None = None, models: Models | None = None,
@@ -94,8 +101,13 @@ def create_app(fetchers: Fetchers | None = None, models: Models | None = None,
         if req.venue not in ("kalshi", "polymarket"):
             raise HTTPException(400, "venue must be kalshi or polymarket (Gemini has no rules text yet)")
         try:
+            reader = None
+            if req.reader == "model":
+                from bars.claim_reader import reader_for
+                reader = reader_for(published=req.stated_as_of)
             return verify(req.venue, req.market_id, vfetch(), claim=req.claim,
-                          stated_probability=req.stated_probability, stated_as_of=req.stated_as_of)
+                          stated_probability=req.stated_probability, stated_as_of=req.stated_as_of,
+                          reader=reader)
         except Exception as e:  # upstream venue error
             raise HTTPException(502, f"could not reach {req.venue}: {type(e).__name__}") from e
 

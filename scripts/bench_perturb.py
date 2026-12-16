@@ -23,6 +23,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# Benchmark 2 reuses this script with BARS_BENCH_DIR=benchmark2.
+BENCH = __import__("os").environ.get("BARS_BENCH_DIR", "benchmark")
 SHIFT = 0.15
 TOL = 0.02
 PRICE_KEYS = ("bid", "ask", "last", "window_low", "window_high", "day_low", "day_high",
@@ -94,10 +96,10 @@ def build(claims: list[dict], labels: dict) -> tuple[list[dict], dict]:
 
 
 def main() -> None:
-    claims = read_jsonl(ROOT / "benchmark/claims.jsonl")
-    labels = {x["id"]: x for x in read_jsonl(ROOT / "benchmark/labels.jsonl")}
+    claims = read_jsonl(ROOT / BENCH / "claims.jsonl")
+    labels = {x["id"]: x for x in read_jsonl(ROOT / BENCH / "labels.jsonl")}
     rows, skipped = build(claims, labels)
-    (ROOT / "benchmark/injected.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    (ROOT / BENCH / "injected.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     print(json.dumps({"injected": len(rows), "dev": sum(r["split"] == "dev" for r in rows),
                       "test": sum(r["split"] == "test" for r in rows), "skipped": skipped}, indent=1))
 

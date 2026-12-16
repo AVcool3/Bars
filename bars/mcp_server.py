@@ -122,9 +122,10 @@ def _verify_deps():
     "cannot_verify), each check with details, and a corrected suggested_text. "
     "claim: the sentence. venue: kalshi | polymarket | gemini. market_id: the venue's id. "
     "stated_probability (0-1) optional if the sentence's number is ambiguous; stated_as_of (ISO "
-    "time) optional, when the number was quoted."))
+    "time) optional, when the number was quoted. reader: 'rules' (default) or 'model' (reads the "
+    "sentence with Claude; needs ANTHROPIC_API_KEY where this server runs)."))
 def verify_claim(claim: str, venue: str, market_id: str, stated_probability: float | None = None,
-                 stated_as_of: str | None = None) -> dict:
+                 stated_as_of: str | None = None, reader: str = "rules") -> dict:
     # Imported here, not at the top: bars/verify.py is a separate component,
     # and the MCP server must still start (check_odds must still work) if it
     # or its fetchers are missing from an installation.
@@ -135,8 +136,12 @@ def verify_claim(claim: str, venue: str, market_id: str, stated_probability: flo
         return {"verdict": "cannot_verify", "available": False,
                 "headline": f"verify_claim is not available in this installation ({e}).",
                 "checks": []}
+    read = None
+    if reader == "model":
+        from .claim_reader import reader_for
+        read = reader_for(published=stated_as_of)
     return verify(venue.lower().strip(), market_id.strip(), fetch, claim=claim,
-                  stated_probability=stated_probability, stated_as_of=stated_as_of)
+                  stated_probability=stated_probability, stated_as_of=stated_as_of, reader=read)
 
 
 @server.tool(description="Explain what the Error Bars liquidity tiers (A-D) mean and what testing found.")
