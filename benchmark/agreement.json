@@ -1,0 +1,24 @@
+{
+  "claims": 120,
+  "primary_label_agreement": 0.9833333333333333,
+  "primary_label_kappa": 0.8829839102876642,
+  "error_vs_correct_agreement": 0.9833333333333333,
+  "error_vs_correct_kappa": 0.8808341608738824,
+  "market_agreement_when_both_identified": 0.9663865546218487,
+  "both_identified": 119,
+  "disagreements": 5,
+  "pass_a_labels": {
+    "correct": 111,
+    "wrong_number": 3,
+    "wrong_contract": 1,
+    "stale": 4,
+    "unidentifiable": 1
+  },
+  "pass_b_labels": {
+    "correct": 111,
+    "stale": 5,
+    "wrong_contract": 1,
+    "unidentifiable": 1,
+    "wrong_number": 2
+  }
+}

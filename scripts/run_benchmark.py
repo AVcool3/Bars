@@ -48,9 +48,40 @@ def read_jsonl(p: Path) -> list[dict]:
 def reference_time(claim: dict) -> float:
     """Publication time if a time is shown, else noon US Eastern on the publication date."""
     from bars import history as H
+    t = H.parse_when(claim["published_at"])[0]
     if claim["time_shown"]:
-        return H.parse_when(claim["published_at"])[0]
-    return H.parse_when(claim["published_at"][:10])[0]
+        return t
+    # The publication DAY is the US-Eastern calendar date (04:15 UTC on the 27th
+    # is 23:15 ET on the 26th), then noon ET on that day.
+    day = datetime.fromtimestamp(t, H.ET).date().isoformat()
+    return H.parse_when(day)[0]
+
+
+def checked_time(claim: dict, label: dict) -> tuple[float, bool]:
+    """The time the checker is given, and whether the sentence dates its number
+    to an EARLIER time (protocol change log, "during labelling").
+
+    The time is the adjudicated label's reference_time: the publication time,
+    noon ET on the publication day as printed on the page when only a date is
+    shown, or the earlier time the sentence names. (Pages print their own date;
+    the metadata time can fall on the neighbouring day in UTC or ET, so the
+    labellers' reading of the page is used.) Without a reference_time, the
+    protocol default from the claim record is used.
+
+    "Dated" = the reference date is neither the UTC nor the US-Eastern date of
+    the publication time."""
+    from bars import history as H
+    pub = H.parse_when(claim["published_at"])[0]
+    rt = label.get("reference_time")
+    if not rt:
+        return reference_time(claim), False
+    t = H.parse_when(rt)[0]
+    ref_day = rt[:10] if len(rt) == 10 else datetime.fromtimestamp(t, H.ET).date().isoformat()
+    pub_days = {datetime.fromtimestamp(pub, timezone.utc).date().isoformat(),
+                datetime.fromtimestamp(pub, H.ET).date().isoformat()}
+    if ref_day in pub_days and len(rt) > 10 and abs(t - pub) > 3600 and claim["time_shown"]:
+        return t, True       # same day but an earlier named time ("as of 3 p.m.", "until the poll dropped")
+    return t, ref_day not in pub_days
 
 
 def sha(path: str) -> str:
@@ -69,7 +100,7 @@ def rows_for_scoring(claims: list[dict], labels: dict, results: dict) -> list[di
             continue
         r = results.get(c["id"]) or {}
         out.append({"id": c["id"], "url": c["url"], "topic": c["topic"], "sponsored": c.get("sponsored", False),
-                    "label": lab["primary_label"], "verdict": r.get("verdict")})
+                    "dated": bool(r.get("dated")), "label": lab["primary_label"], "verdict": r.get("verdict")})
     return out
 
 
@@ -121,6 +152,8 @@ def summarise(rows: list[dict]) -> dict:
                                 "cannot_verify": sum(r["verdict"] == "cannot_verify" for r in sub)}
     out["by_topic"] = {t: rates([r for r in rows if r["topic"] == t]) for t in sorted({r["topic"] for r in rows})}
     out["sponsored"] = rates([r for r in rows if r["sponsored"]])
+    out["dated_earlier_time"] = rates([r for r in rows if r.get("dated")])
+    out["not_dated"] = rates([r for r in rows if not r.get("dated")])
     out["bar"] = {"recall_min": 0.70, "false_alarm_max": 0.20,
                   "met": (out["recall"] is not None and out["false_alarm_rate"] is not None
                           and out["recall"] >= 0.70 and out["false_alarm_rate"] <= 0.20)}
@@ -152,7 +185,8 @@ def run(split: str) -> None:
             if lab["primary_label"] == "unidentifiable" or not lab.get("market_id"):
                 rec.update(verdict=None, skipped="unidentifiable")
             else:
-                t = reference_time(c)
+                t, dated = checked_time(c, lab)
+                rec["dated"] = dated
                 as_of = datetime.fromtimestamp(t, timezone.utc).isoformat()
                 try:
                     res = V.verify(lab["venue"], lab["market_id"], VF.historical(t), claim=c["sentence"],

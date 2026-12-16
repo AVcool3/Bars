@@ -80,3 +80,25 @@ def test_compare_flags_label_or_market_disagreement():
     assert stats["primary_label_agreement"] == 0.75
     assert stats["error_vs_correct_agreement"] == 1.0     # stale vs wrong_number are both errors
     assert stats["market_agreement_when_both_identified"] == 2 / 3
+
+
+def test_checked_time():
+    from bars import history as H
+    c = {"time_shown": True, "published_at": "2025-11-26T13:51:26-05:00"}
+    pub = H.parse_when("2025-11-26T13:51:26-05:00")[0]
+    assert RB.checked_time(c, {"reference_time": "2025-11-26T13:51:26-05:00"}) == (pub, False)
+    assert RB.checked_time(c, {}) == (pub, False)
+    t, dated = RB.checked_time(c, {"reference_time": "2025-11-01"})        # "back on Nov 1"
+    assert dated and t == H.parse_when("2025-11-01")[0]
+    t, dated = RB.checked_time(c, {"reference_time": "2025-11-26T09:00:00-05:00"})   # "as of 9 a.m."
+    assert dated
+    # Date-only page printed Jan 2; metadata time is Jan 1 21:00 ET: not "dated".
+    c2 = {"time_shown": False, "published_at": "2026-01-02T02:00:00Z"}
+    t, dated = RB.checked_time(c2, {"reference_time": "2026-01-02"})
+    assert not dated and t == H.parse_when("2026-01-02")[0]
+
+
+def test_reference_time_uses_the_eastern_date():
+    from bars import history as H
+    c = {"time_shown": False, "published_at": "2026-02-27T04:15:00Z"}   # 23:15 ET on the 26th
+    assert RB.reference_time(c) == H.parse_when("2026-02-26")[0]
