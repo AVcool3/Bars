@@ -137,11 +137,59 @@ def test_price_close_but_outside_book_warns():
 
 # --- market state ------------------------------------------------------------------
 
-def test_stale_market_fails_freshness():
+def test_stale_market_is_a_caveat_not_an_error():
+    # Changed after the claim benchmark's dev set: an accurately quoted price on a
+    # barely-trading market is not an error in the sentence, so this only warns.
     res = V.verify("kalshi", "X", fetchers(contract(last_trade_ts=NOW - 5 * 24 * H)),
                    claim="a 25 bp Fed cut in March at 58%", now=NOW)
-    assert by_id(res)["freshness"]["status"] == "fail"
-    assert res["verdict"] == "needs_correction"
+    assert by_id(res)["freshness"]["status"] == "warn"
+    assert "barely trading" in by_id(res)["freshness"]["detail"]
+    assert res["verdict"] == "ok"
+
+
+# --- sentence parsing (added after the benchmark dev set) ---------------------------
+
+def test_from_x_to_y_reads_the_current_number():
+    assert V.parse_probability("Recession odds have fallen from 70%, a record high, to 18% as of Saturday") == 0.18
+    assert V.parse_probability("rose from 35% to 67% by June") == 0.67
+    assert V.parse_probability("72% now, up from 60% last week") == 0.72      # first number is current
+
+
+def test_bounds_and_other_units():
+    assert V.parse_bound("an advantage of more than 80 percent") == ">="
+    assert V.parse_bound("the Democratic price remained below 20 percent") == "<="
+    assert V.parse_bound("at 64%") is None
+    assert V.parse_probability("beziffert Polymarket auf ganze 92 Prozent") == 0.92
+
+
+def test_bound_passes_when_market_is_on_the_right_side():
+    c = contract(bid=0.84, ask=0.86, last=0.85)
+    res = V.verify("kalshi", "X", fetchers(c, siblings=[]), claim="more than 80% chance X happens", now=NOW)
+    assert by_id(res)["price"]["status"] == "pass"
+    res = V.verify("kalshi", "X", fetchers(c, siblings=[]), claim="more than 90% chance X happens", now=NOW)
+    assert by_id(res)["price"]["status"] == "fail"
+
+
+def test_fed_cut_higher_than_25():
+    assert V.fed_terms("a 16% chance of a cut higher than 25 bps") == ("C", 50.0, math.inf)
+
+
+def test_recent_range_in_as_of_mode():
+    # "As of" checks accept the price range around the stated time (+-2 pts).
+    c = contract(bid=0.74, ask=0.76, last=0.75)
+    c.update(recent_low=0.74, recent_high=0.79, recent_label="that day and the day before")
+    res = V.verify("kalshi", "X", fetchers(c, siblings=[]), claim="Kalshi had it at 81%", now=NOW)
+    assert by_id(res)["price"]["status"] == "pass"
+    res = V.verify("kalshi", "X", fetchers(c, siblings=[]), claim="Kalshi had it at 84%", now=NOW)
+    assert by_id(res)["price"]["status"] == "fail"
+
+
+def test_month_only_checked_against_a_month_the_contract_names():
+    c = contract(title="Which party will win the Senate?", label=None, close_time="2026-11-03T00:00:00Z",
+                 bid=0.52, ask=0.54, last=0.53)
+    res = V.verify("kalshi", "X", fetchers(c, siblings=[]),
+                   claim="Democrats moved ahead on September 14, reaching 53 percent", now=NOW)
+    assert by_id(res)["contract_terms"]["status"] != "fail"
 
 
 def test_wide_spread_warns():

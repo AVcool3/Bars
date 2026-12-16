@@ -191,3 +191,26 @@ def test_prior_range_kalshi(monkeypatch):
 def test_prior_range_empty(monkeypatch):
     monkeypatch.setattr(H, "poly_market", lambda cid: {})
     assert H.prior_range("polymarket", "0x1", 0)["points"] == 0
+
+
+def test_ranges_previous_day_and_next_point():
+    t = ts(2025, 10, 1, 12)
+    s = pd.DataFrame({"ts": [ts(2025, 9, 30, 9), ts(2025, 9, 30, 20), t - 8 * 3600, t + 3600],
+                      "price": [0.30, 0.34, 0.40, 0.45]})
+    r = H._ranges(s, t)
+    assert (r["prev_day_low"], r["prev_day_high"]) == (0.30, 0.34)
+    assert r["next_price"] == 0.45 and r["window_low"] is None
+
+
+def test_historical_recent_range(monkeypatch):
+    snap = {"title": "T", "status_at_t": "open", "last_trade_price": 0.6, "next_price": 0.9,
+            "window_low": None, "window_high": None, "day_low": 0.55, "day_high": 0.62,
+            "prev_day_low": 0.5, "prev_day_high": 0.58}
+    monkeypatch.setattr(H, "snapshot", lambda v, i, t: dict(snap))
+    c = VF.historical(T0).contract("polymarket", "0x1")
+    assert (c["recent_low"], c["recent_high"], c["recent_label"]) == (0.6, 0.9, "the points either side")
+    c = VF.historical(T0, date_only=True).contract("polymarket", "0x1")
+    assert (c["recent_low"], c["recent_high"]) == (0.5, 0.62)
+    monkeypatch.setattr(H, "snapshot", lambda v, i, t: dict(snap, window_low=0.58, window_high=0.61))
+    c = VF.historical(T0).contract("polymarket", "0x1")
+    assert (c["recent_low"], c["recent_high"], c["recent_label"]) == (0.58, 0.61, "the 6 hours before")

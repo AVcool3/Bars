@@ -171,3 +171,28 @@ reported as is, with the failure cases listed.
   Built by `scripts/bench_perturb.py` from labels only; reported as "recall
   on injected wrong numbers" per split. False alarms are still measured on
   the real `correct` sentences only.
+* **2026-12-16, dev run 1 → verifier changes (allowed by §2, before the
+  freeze).** First dev run: recall 2/4, false alarms 6/31, injected recall
+  29/29. Changes, each a general rule with its own unit test, none keyed to
+  a specific sentence:
+  - "from X to Y" wording: the number checked is Y (the current one);
+  - "more than / below X%" are bounds, not point values;
+  - "Prozent" is a percent unit; "a cut higher than 25 bps" = 50 bp or more;
+  - the month check compares only with a month the contract names (not the
+    close date's month: "reached 70% in April" names when, not what);
+  - a last trade older than 48 h is a caveat (warn), not a failure: a
+    sentence can quote an old price accurately;
+  - in "as of" mode the price check also accepts the price range around the
+    stated time, exactly as §3's tolerance defines it (6 h window; the day
+    and the day before for date-only; points either side when sparse). So
+    the benchmark tests reading the sentence and the contract, not a
+    different definition of "the price then".
+  Not changed: "54-48" (no unit) stays unparsed.
+* **2026-12-16, dev run 2.** Two fixes to the harness, not the verifier:
+  (1) a sentence dated to a day without a time (label time = noon ET) is
+  checked as date-only, as §3 says; the runner had treated it as an exact
+  time. (2) The injected set wrongly included a bound ("more than 80%" moved
+  to "more than 65%" is still true); copies whose number follows a bound
+  phrase are now skipped. Remaining dev misses left as they are: a 92% vs
+  90% sentence the labels call `stale` by 0.5 pt (the verifier warns), and
+  "54-48" (no unit).

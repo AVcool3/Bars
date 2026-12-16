@@ -146,7 +146,7 @@ def real() -> VerifyFetchers:
 
 # --- "As of" mode: the market at a past moment (claim benchmark, old articles) -----------
 
-def historical(t: float) -> VerifyFetchers:
+def historical(t: float, date_only: bool = False) -> VerifyFetchers:
     """Fetchers that describe each market as it was at unix time ``t``.
 
     Prices come from bars/history.py (Kalshi trades + hourly bid/ask; Polymarket
@@ -154,14 +154,35 @@ def historical(t: float) -> VerifyFetchers:
     Siblings are looked up only for Fed-style bucket contracts (the only place
     the verifier adds buckets), to keep the number of requests small.
     Cross-venue is not available for past moments, so it is always empty.
+
+    Each contract also carries the price range "around" t (recent_low/high),
+    the same definition the claim benchmark's labels use: the 6 hours before t;
+    with ``date_only`` (only a date was given), that day and the day before
+    (US Eastern); and when a sparse history has no point in the 6 hours, the
+    last point before and the first point after t.
     """
     from .. import history as H
     from ..verify import fed_terms
 
+    def around(snap: dict) -> tuple:
+        if date_only:
+            vals = [snap.get(k) for k in ("day_low", "day_high", "prev_day_low", "prev_day_high")]
+            label = "that day and the day before"
+        elif snap.get("window_low") is not None:
+            vals = [snap.get("window_low"), snap.get("window_high")]
+            label = "the 6 hours before"
+        else:
+            vals = [snap.get("last_trade_price"), snap.get("next_price")]
+            label = "the points either side"
+        vals = [v for v in vals if v is not None]
+        return (min(vals), max(vals), label) if vals else (None, None, None)
+
     def as_contract(snap: dict | None) -> dict | None:
         if not snap:
             return None
-        return {"title": snap.get("title"), "label": snap.get("label"), "rules": snap.get("rules"),
+        lo, hi, label = around(snap)
+        return {"recent_low": lo, "recent_high": hi, "recent_label": label,
+                "title": snap.get("title"), "label": snap.get("label"), "rules": snap.get("rules"),
                 "status": snap.get("status_at_t"), "close_time": snap.get("close_time"), "url": None,
                 "bid": snap.get("bid"), "ask": snap.get("ask"), "last": snap.get("last_trade_price"),
                 "last_trade_ts": snap.get("last_trade_ts"), "event_id": snap.get("event_id")}

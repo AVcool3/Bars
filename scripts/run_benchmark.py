@@ -85,6 +85,22 @@ def checked_time(claim: dict, label: dict) -> tuple[float, bool]:
     return t, ref_day not in pub_days
 
 
+def is_date_only(claim: dict, label: dict, dated: bool) -> bool:
+    """Was only a DATE given for the time the number is about? Then the price check
+    uses that day and the day before (protocol §3). True for a date-only page, and
+    for a sentence dated to a day without a time, which labels record as a bare
+    date or as noon US Eastern (the protocol's convention)."""
+    from bars import history as H
+    rt = label.get("reference_time") or ""
+    if len(rt) == 10:
+        return True
+    if not dated:
+        return not claim["time_shown"]
+    t = H.parse_when(rt)[0]
+    d = datetime.fromtimestamp(t, H.ET)
+    return (d.hour, d.minute, d.second) == (12, 0, 0)
+
+
 def sha(path: str) -> str:
     return hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
 
@@ -197,7 +213,9 @@ def run(split: str, injected: bool = False) -> None:
                 rec["dated"] = dated
                 as_of = datetime.fromtimestamp(t, timezone.utc).isoformat()
                 try:
-                    res = V.verify(lab["venue"], lab["market_id"], VF.historical(t), claim=c["sentence"],
+                    date_only = is_date_only(c, lab, dated)
+                    rec["date_only"] = date_only
+                    res = V.verify(lab["venue"], lab["market_id"], VF.historical(t, date_only), claim=c["sentence"],
                                    stated_as_of=as_of, now=t)
                     rec.update(verdict=res["verdict"], headline=res.get("headline"),
                                checks=[{k: ch[k] for k in ("id", "status", "detail")} for ch in res["checks"]],

@@ -133,3 +133,19 @@ def test_build_keeps_only_clear_wrong_numbers():
     rows, skipped = PB.build(claims, labels)
     assert [r["sentence"] for r in rows] == ["Kalshi gives 57% odds."]
     assert skipped["inside_interval"] == 1
+
+
+def test_is_date_only():
+    c = {"time_shown": True, "published_at": "2026-09-16T10:00:00-04:00"}
+    assert RB.is_date_only(c, {"reference_time": "2024-11-06T12:00:00-05:00"}, dated=True)
+    assert not RB.is_date_only(c, {"reference_time": "2026-09-16T08:00:00-04:00"}, dated=True)
+    assert RB.is_date_only(c, {"reference_time": "2024-11-06"}, dated=True)
+    assert not RB.is_date_only(c, {"reference_time": "2026-09-16T10:00:00-04:00"}, dated=False)
+    assert RB.is_date_only(dict(c, time_shown=False), {}, dated=False)
+
+
+def test_bound_sentences_are_not_injected():
+    ev = {"bid": 0.74, "ask": 0.76, "window_low": 0.74, "window_high": 0.79, "prior72_low": 0.74, "prior72_high": 0.79}
+    claims = [{"id": "c1", "split": "dev", "url": "u", "topic": "t", "sentence": "an advantage of more than 80 percent"}]
+    rows, skipped = PB.build(claims, {"c1": {"primary_label": "correct", "stated_probability": 0.8, "evidence": ev}})
+    assert rows == [] and skipped["bound"] == 1

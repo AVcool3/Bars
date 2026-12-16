@@ -62,7 +62,8 @@ def day_bounds(t: float) -> tuple[float, float]:
 def _ranges(series: pd.DataFrame, t: float) -> dict:
     """Last point before t, day range and the t-6h..t window range from a (ts, price) frame."""
     out = {"last_trade_price": None, "last_trade_ts": None, "day_low": None, "day_high": None,
-           "day_points": 0, "window_low": None, "window_high": None}
+           "day_points": 0, "window_low": None, "window_high": None,
+           "prev_day_low": None, "prev_day_high": None, "next_price": None, "next_ts": None}
     if series is None or len(series) == 0:
         return out
     s = series.sort_values("ts")
@@ -78,6 +79,13 @@ def _ranges(series: pd.DataFrame, t: float) -> dict:
     w = s[(s.ts > t - WINDOW_H * 3600) & (s.ts <= t)]
     if len(w):
         out.update(window_low=round(float(w.price.min()), 4), window_high=round(float(w.price.max()), 4))
+    pa, pb = day_bounds(a - 1)                       # the US-Eastern day before
+    prev = s[(s.ts >= pa) & (s.ts < pb)]
+    if len(prev):
+        out.update(prev_day_low=round(float(prev.price.min()), 4), prev_day_high=round(float(prev.price.max()), 4))
+    after = s[s.ts > t]
+    if len(after):                                   # first point after t (for sparse histories)
+        out.update(next_price=round(float(after.price.iloc[0]), 4), next_ts=float(after.ts.iloc[0]))
     return out
 
 

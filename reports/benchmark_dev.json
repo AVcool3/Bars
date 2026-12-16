@@ -1,0 +1,256 @@
+{
+  "n": 36,
+  "identifiable": 35,
+  "unidentifiable": 1,
+  "errors": 4,
+  "correct": 31,
+  "error_rate": 0.11428571428571428,
+  "recall": 0.5,
+  "false_alarm_rate": 0.0,
+  "cannot_verify_rate": 0.0,
+  "ci95": {
+    "error_rate": [
+      0.027759009009009013,
+      0.22857142857142856
+    ],
+    "recall": [
+      0.0,
+      1.0
+    ],
+    "false_alarm_rate": [
+      0.0,
+      0.0
+    ],
+    "cannot_verify_rate": [
+      0.0,
+      0.0
+    ]
+  },
+  "by_label": {
+    "wrong_contract": {
+      "n": 0,
+      "flagged": 0,
+      "cannot_verify": 0
+    },
+    "wrong_venue": {
+      "n": 0,
+      "flagged": 0,
+      "cannot_verify": 0
+    },
+    "stale": {
+      "n": 3,
+      "flagged": 1,
+      "cannot_verify": 0
+    },
+    "wrong_number": {
+      "n": 1,
+      "flagged": 1,
+      "cannot_verify": 0
+    },
+    "correct": {
+      "n": 31,
+      "flagged": 0,
+      "cannot_verify": 0
+    },
+    "unidentifiable": {
+      "n": 1,
+      "flagged": 0,
+      "cannot_verify": 0
+    }
+  },
+  "by_topic": {
+    "crypto": {
+      "n": 3,
+      "identifiable": 3,
+      "unidentifiable": 0,
+      "errors": 2,
+      "correct": 1,
+      "error_rate": 0.6666666666666666,
+      "recall": 1.0,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "culture": {
+      "n": 2,
+      "identifiable": 2,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 2,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "election_2025": {
+      "n": 3,
+      "identifiable": 3,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 3,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "fed": {
+      "n": 3,
+      "identifiable": 3,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 3,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "foreign_election": {
+      "n": 2,
+      "identifiable": 1,
+      "unidentifiable": 1,
+      "errors": 1,
+      "correct": 0,
+      "error_rate": 1.0,
+      "recall": 0.0,
+      "false_alarm_rate": null,
+      "cannot_verify_rate": 0.0
+    },
+    "midterms_2026": {
+      "n": 9,
+      "identifiable": 9,
+      "unidentifiable": 0,
+      "errors": 1,
+      "correct": 8,
+      "error_rate": 0.1111111111111111,
+      "recall": 0.0,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "nomination_2028": {
+      "n": 1,
+      "identifiable": 1,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 1,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "other_politics": {
+      "n": 3,
+      "identifiable": 3,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 3,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "recession": {
+      "n": 4,
+      "identifiable": 4,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 4,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "shutdown": {
+      "n": 1,
+      "identifiable": 1,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 1,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "sports": {
+      "n": 2,
+      "identifiable": 2,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 2,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "tariffs": {
+      "n": 2,
+      "identifiable": 2,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 2,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    },
+    "tech": {
+      "n": 1,
+      "identifiable": 1,
+      "unidentifiable": 0,
+      "errors": 0,
+      "correct": 1,
+      "error_rate": 0.0,
+      "recall": null,
+      "false_alarm_rate": 0.0,
+      "cannot_verify_rate": 0.0
+    }
+  },
+  "sponsored": {
+    "n": 1,
+    "identifiable": 1,
+    "unidentifiable": 0,
+    "errors": 0,
+    "correct": 1,
+    "error_rate": 0.0,
+    "recall": null,
+    "false_alarm_rate": 0.0,
+    "cannot_verify_rate": 0.0
+  },
+  "dated_earlier_time": {
+    "n": 4,
+    "identifiable": 4,
+    "unidentifiable": 0,
+    "errors": 0,
+    "correct": 4,
+    "error_rate": 0.0,
+    "recall": null,
+    "false_alarm_rate": 0.0,
+    "cannot_verify_rate": 0.0
+  },
+  "not_dated": {
+    "n": 32,
+    "identifiable": 31,
+    "unidentifiable": 1,
+    "errors": 4,
+    "correct": 27,
+    "error_rate": 0.12903225806451613,
+    "recall": 0.5,
+    "false_alarm_rate": 0.0,
+    "cannot_verify_rate": 0.0
+  },
+  "bar": {
+    "recall_min": 0.7,
+    "false_alarm_max": 0.2,
+    "met": false
+  },
+  "split": "dev",
+  "injected_supplementary": {
+    "n": 28,
+    "recall": 1.0,
+    "cannot_verify_rate": 0.0,
+    "ci95": {
+      "recall": [
+        1.0,
+        1.0
+      ]
+    }
+  }
+}

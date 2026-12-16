@@ -29,6 +29,8 @@ PRICE_KEYS = ("bid", "ask", "last", "window_low", "window_high", "day_low", "day
               "prev_day_low", "prev_day_high", "prior72_low", "prior72_high")
 # A number followed by a probability unit: "64%", "64 percent", "64 per cent", "64¢", "64 cents".
 UNIT = r"(\s*%|\s*per\s?cent\b|\s*¢|\s*cents?\b)"
+BOUND = re.compile(r"\b(more than|over|above|at least|greater than|higher than|upwards of|north of|"
+                   r"less than|under|below|at most|lower than|south of)\s*$", re.I)
 
 
 def read_jsonl(p: Path) -> list[dict]:
@@ -78,6 +80,11 @@ def build(claims: list[dict], labels: dict) -> tuple[list[dict], dict]:
             skipped["inside_interval"] += 1
             continue
         m = spans[0]
+        # A bound ("more than 80%", "below 20%") stays TRUE when moved the other
+        # way, so such copies would not be errors: skip them.
+        if BOUND.search(c["sentence"][:m.start(1)]):
+            skipped["bound"] = skipped.get("bound", 0) + 1
+            continue
         new_num = f"{q * 100:g}"
         sentence = c["sentence"][:m.start(1)] + new_num + c["sentence"][m.end(1):]
         out.append({"id": c["id"] + "i", "source_id": c["id"], "split": c["split"], "url": c["url"],

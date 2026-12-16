@@ -51,6 +51,7 @@ import pandas as pd
 # Thresholds (all in probability units or hours)
 # ---------------------------------------------------------------------------
 PRICE_SLACK = 0.01      # a stated price within bid-1pt .. ask+1pt counts as matching
+RANGE_SLACK = 0.02     # "as of" mode: within 2 pts of the price range around the stated time
 PRICE_CLOSE = 0.03      # within 3 pts of the mid (but outside the book): warn, not fail
 WIDE_SPREAD = 0.10      # bid-ask wider than 10 pts: the price is poorly defined
 FRESH_H = 6             # last trade within 6 h: fresh
@@ -82,16 +83,44 @@ class VerifyFetchers:
 # ---------------------------------------------------------------------------
 # 1. Reading the claim
 # ---------------------------------------------------------------------------
-_PROB = re.compile(r"(\d{1,3}(?:\.\d+)?)\s*(%|percent\b|per cent\b|¢|cents?\b)", re.I)
+_PROB = re.compile(r"(\d{1,3}(?:\.\d+)?)\s*(%|percent\b|per cent\b|prozent\b|¢|cents?\b)", re.I)
+_FROM = re.compile(r"\bfrom\b(?:\s+\S+){0,6}\s*$", re.I)      # "... fallen from (a record) 70%"
+_LOWER = re.compile(r"\b(more than|over|above|at least|greater than|higher than|upwards of|north of)\s*$", re.I)
+_UPPER = re.compile(r"\b(less than|under|below|at most|lower than|south of)\s*$", re.I)
+
+
+def _prob_match(text: str):
+    """The match for the number the sentence presents as the market's CURRENT price:
+    the first one, except in "from X to Y" wording, where it is Y."""
+    ms = list(_PROB.finditer(text or ""))
+    if not ms:
+        return None
+    if len(ms) > 1 and _FROM.search(text[:ms[0].start()]) and re.search(r"\bto\b", text[ms[0].end():ms[1].start()], re.I):
+        return ms[1]
+    return ms[0]
 
 
 def parse_probability(text: str | None) -> float | None:
-    """First "64%", "64 percent" or "64¢" in the sentence, as 0.64. None if absent."""
-    m = _PROB.search(text or "")
+    """The sentence's probability ("64%", "64 percent", "64¢", "64 Prozent") as 0.64.
+    For "from 70% to 18%" it is the current one (18%). None if absent."""
+    m = _prob_match(text or "")
     if not m:
         return None
     v = float(m.group(1)) / 100
     return v if 0 <= v <= 1 else None
+
+
+def parse_bound(text: str | None) -> str | None:
+    """">=" for "more than 80%", "<=" for "below 20%", None for a plain number."""
+    m = _prob_match(text or "")
+    if not m:
+        return None
+    before = text[:m.start()]
+    if _LOWER.search(before):
+        return ">="
+    if _UPPER.search(before):
+        return "<="
+    return None
 
 
 # Fed decisions: a claim or a contract is turned into (direction, low, high)
@@ -126,7 +155,7 @@ def fed_terms(text: str | None) -> tuple[str, float, float] | None:
         return None
     d = "C" if cut else "H"
     size = None
-    m = re.search(r"(>|more than|over|above)?\s*(\d{2,3})\s*(\+)?\s*(bps?|basis points?)", t)
+    m = re.search(r"(>|more than|over|above|higher than|greater than|bigger than|larger than)?\s*(\d{2,3})\s*(\+)?\s*(bps?|basis points?)", t)
     if m:
         size = float(m.group(2))
         if m.group(1):                   # ">25bps" = more than 25 = 50 or more
@@ -227,13 +256,31 @@ def quote_of(c: dict, now: float) -> dict:
             "as_of": pd.Timestamp(now, unit="s", tz="UTC").isoformat()}
 
 
-def check_price(stated, q) -> dict:
+def check_price(stated, q, bound: str | None = None, recent: tuple | None = None) -> dict:
+    """Is the stated number at the market?
+
+    bound: ">=" ("more than 80%") or "<=" ("below 20%") makes the number a limit.
+    recent: (low, high, description) — the price range around the stated time,
+    given in "as of" mode (a sentence about a past moment is right if the number
+    was the price around then, within RANGE_SLACK). Live checks pass None.
+    """
     label = "Stated probability vs live market"
     book = f"bid {_cents(q['bid'])} / ask {_cents(q['ask'])}, last {_cents(q['last'])}"
     if stated is None:
         return _check("price", label, "unknown", f"No probability found in the sentence. Market: {book}.")
     if q["mid"] is None:
         return _check("price", label, "unknown", f"Stated {_pct(stated)}; the market has no quote or trade to compare.")
+    lo = q["bid"] - PRICE_SLACK if q["bid"] is not None else q["mid"] - PRICE_SLACK
+    hi = q["ask"] + PRICE_SLACK if q["ask"] is not None else q["mid"] + PRICE_SLACK
+    if recent and recent[0] is not None:
+        lo, hi = min(lo, recent[0] - RANGE_SLACK), max(hi, recent[1] + RANGE_SLACK)
+    where = book + (f"; {recent[2]} {_cents(recent[0])}–{_cents(recent[1])}" if recent and recent[0] is not None else "")
+    if bound == ">=" and hi >= stated:
+        return _check("price", label, "pass", f"Stated more than {_pct(stated)}; {where}.")
+    if bound == "<=" and lo <= stated:
+        return _check("price", label, "pass", f"Stated less than {_pct(stated)}; {where}.")
+    if recent and recent[0] is not None and round(lo, 6) <= stated <= round(hi, 6):
+        return _check("price", label, "pass", f"Stated {_pct(stated)}; {where}.")
     if q["bid"] is not None:
         if q["bid"] - PRICE_SLACK <= stated <= q["ask"] + PRICE_SLACK:
             return _check("price", label, "pass", f"Stated {_pct(stated)}; {book}.")
@@ -254,8 +301,10 @@ def check_freshness(q) -> dict:
         return _check("freshness", label, status, "; ".join(problems) or "Time of the last trade unknown.")
     when = f"last trade {age:.1f} h ago" if age < 48 else f"last trade {age / 24:.0f} days ago"
     if age > STALE_H:
-        return _check("freshness", label, "fail", f"{when}: too old to quote as the market's current view" +
-                      ("; " + "; ".join(problems) if problems else ""))
+        # A caveat, not a failure: a sentence can quote an old price accurately,
+        # and the price check already tests the number itself.
+        return _check("freshness", label, "warn", f"{when}: the market is barely trading, so treat its price "
+                      "as a weak signal" + ("; " + "; ".join(problems) if problems else ""))
     if age > FRESH_H or problems:
         return _check("freshness", label, "warn", "; ".join([when] + problems))
     return _check("freshness", label, "pass", when)
@@ -338,7 +387,9 @@ def check_terms(claim, c, siblings) -> tuple[dict, float | None, str | None]:
 
     # (b) month named in the sentence vs the contract's month
     cm = _months(claim)
-    km = _months(text) or ({_MONTHS[pd.Timestamp(c["close_time"]).month - 1]} if c.get("close_time") else set())
+    # Only a month the contract itself names (e.g. a Fed meeting). The close date's month
+    # is not what a contract is "for": "reached 70% in April" names when the price was seen.
+    km = _months(text)
     if cm and km and not (cm & km):
         issues.append(f"the sentence says {', '.join(m.title() for m in sorted(cm))}, but the contract is for "
                       f"{', '.join(m.title() for m in sorted(km))}")
@@ -428,7 +479,10 @@ def verify(venue: str, market_id: str, fetch: VerifyFetchers, claim: str | None 
     siblings = fetch.siblings(venue, market_id, c) or []
     others = fetch.cross_venue(venue, market_id, c) or []
     terms, claim_prob, claim_desc = check_terms(claim, c, siblings)
-    price = check_price(stated, q)
+    recent = (c.get("recent_low"), c.get("recent_high"), c.get("recent_label") or "recent range") \
+        if c.get("recent_low") is not None else None
+    bound = parse_bound(claim) if stated_probability is None else None
+    price = check_price(stated, q, bound=bound, recent=recent)
     # A sentence that covers several buckets ("the Fed cuts" = 25 bp OR 50 bp+) is
     # RIGHT if its number matches the buckets added up, and wrong if it quotes one
     # bucket as if it were the whole event. So when the sum is known, the number
