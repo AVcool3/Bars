@@ -2,51 +2,65 @@
  * OddsBars: the "forest plot" card for one market. This is the core component.
  *
  * What it shows (top to bottom):
- *   1. Header: venue · category · close date, the market title, the headline
- *      "62% ± 9" and the overall grade badge.
- *   2. One row per source (Kalshi, Polymarket, options, forecasters…): the
- *      source name + a short note, a dot at its price and a bar for its 90%
- *      interval on a shared 0–100% axis, the price as text, and its grade.
- *   3. A highlighted "Consensus" row (weighted logit average of the sources).
- *   4. The 0–100% axis labels.
- *   5. Footer: disagreement badge, warnings, and a collapsible list of the
- *      liquidity features the grade was computed from.
+ *   1. Header: venue · category · close date, the market title, the price in
+ *      big type, the liquidity tier (A–D letter, DESCRIPTIVE only) and the
+ *      next-day range ("Next-day range: 52–68%").
+ *   2. A sentence about how past markets at about this price resolved
+ *      (`historical_frequency`). This describes a GROUP of past markets, so it
+ *      is printed as text and never drawn as a bar around this market's price.
+ *   3. One row per source (this market first, then other venues, options,
+ *      forecasters…): name + short note, a dot at its price on a shared
+ *      0–100% axis, the price as text, and its liquidity tier. The bar behind
+ *      the dot is the next-day range for this market (first row) and the range
+ *      the source reported (bid–ask for other venues) for the rest.
+ *   4. A highlighted "Consensus" row: an equal-weight log-odds pool of the
+ *      sources (diamond marker, no bar).
+ *   5. The 0–100% axis labels.
+ *   6. Footer: disagreement badge (range of source prices), warnings, and a
+ *      collapsible list of the liquidity details the tier was computed from.
+ *
+ * What it must NOT show (the product no longer claims these):
+ *   - no "±" anywhere: ranges are printed as both ends ("52–68%") because
+ *     they are often not centred on the price;
+ *   - no claim that the letter says how far to trust a price.
  *
  * Data: one RELIABILITY object, the same shape the API's /v1/reliability
  * returns (see README.md "Data contracts" and public/data/examples.json).
  *
  * Robustness rules (all covered by OddsBars.test.jsx):
- *   - a single source is fine (no consensus row needed, disagreement says "single source");
- *   - a missing interval draws only the dot and says "no interval";
- *   - prices / intervals at or beyond 0 and 1 are clamped onto the axis;
+ *   - a single source is fine (no consensus row, disagreement says "single source");
+ *   - a missing range draws only the dot and says "no range";
+ *   - prices / ranges at or beyond 0 and 1 are clamped onto the axis;
  *   - long titles wrap instead of overflowing;
- *   - null grade / interval_90 / consensus / disagreement / score / price, a
- *     source with no interval or grade, and an unparseable as_of all render
- *     as "n/a", "–" or nothing, never "NaN" and never a crash (the live API
- *     can send any of these).
+ *   - null grade / historical_frequency / move_interval_24h / consensus /
+ *     disagreement / score / price, a source with no interval or grade, and
+ *     an unparseable as_of all render as "n/a", "–" or nothing, never "NaN"
+ *     and never a crash (the live API can send any of these).
  *
  * Drawing: every row's track is a tiny SVG that uses PERCENT coordinates
  * (x="62%"), so the axis stretches to any card width without a resize
  * observer and dots stay perfectly round. To change the axis ticks edit
  * AXIS_TICKS below; to change colours edit the CSS variables in styles.css.
  *
- * Also exported: <OddsBadge>, a one-line inline version ("62% ±9 · B").
+ * Also exported: <OddsBadge>, a one-line inline version
+ * ("62% · next day 52–68% · Liquidity B").
  */
 import { useId } from 'react';
 import GradeBadge from './GradeBadge.jsx';
 import DisagreementBadge from './DisagreementBadge.jsx';
 import ExampleTag from './ExampleTag.jsx';
-import { gradeColor, isGrade } from '../lib/grades.js';
+import { GRADE_LABEL, NO_TIER_TEXT, TIER_NAME, gradeColor, isGrade } from '../lib/grades.js';
 import {
   clamp,
-  dollars,
+  dollarsFull,
+  hoursText,
   int,
   isNum,
   pct,
-  plusMinusText,
   rangeText,
   safeInterval,
   shortDate,
+  utcText,
   venueName,
 } from '../lib/format.js';
 
@@ -57,6 +71,7 @@ export const AXIS_TICKS = [0, 0.25, 0.5, 0.75, 1];
 const KIND_LABEL = {
   venue: 'exchange',
   options: 'options-implied',
+  'options-implied': 'options-implied',
   forecast: 'forecasters',
   poll: 'polling model',
 };
@@ -74,7 +89,6 @@ export default function OddsBars({ market: rel, showExampleTag = false }) {
   const m = rel.market ?? {};
   // drop null / non-object entries so one bad source cannot break the card
   const sources = Array.isArray(rel.sources) ? rel.sources.filter((s) => s && typeof s === 'object') : [];
-  const headlineIv = safeInterval(rel.interval_90);
   const move24 = safeInterval(rel.move_interval_24h);
 
   // Show the consensus row only when it adds something: there is a consensus
@@ -97,38 +111,43 @@ export default function OddsBars({ market: rel, showExampleTag = false }) {
         <div className="odds-headline">
           <span className="odds-big" data-testid="headline">
             {pct(rel.price)}
-            {headlineIv && <span className="odds-pm"> {plusMinusText(rel.interval_90)}</span>}
           </span>
-          <GradeBadge grade={rel.grade} size="lg" />
-          <span className="odds-sub">
-            {headlineIv ? (
+          <TierLabel grade={rel.grade} meaning={rel.grade_meaning} />
+          <span className="odds-sub" data-testid="next-day">
+            {move24 ? (
               <>
-                90% band <strong>{rangeText(headlineIv)}</strong>
+                Next-day range: <strong>{rangeText(move24)}</strong>
               </>
             ) : (
-              'no calibration band'
-            )}
-            {move24 && (
-              <>
-                {' · '}
-                in 24 h likely <strong>{rangeText(move24)}</strong>
-              </>
+              'No next-day range (being retrained)'
             )}
           </span>
         </div>
       </header>
 
-      {/* ---------- 2–4. Source rows, consensus, axis ---------- */}
-      <div className="odds-rows" role="list" aria-label="Price and 90% interval by source">
+      {/* ---------- 2. How past markets at this price resolved ---------- */}
+      <HistoricalFrequency hf={rel.historical_frequency} />
+
+      {/* ---------- 3–5. Source rows, consensus, axis ---------- */}
+      <div className="odds-rows" role="list" aria-label="Price by source">
         {sources.length === 0 && <p className="muted small">No sources reported for this market.</p>}
         {sources.map((s, i) => (
-          <SourceRow key={`${s.name}-${i}`} source={s} />
+          // The first source is this market itself (the API always lists it
+          // first). Its bar is the next-day range, NOT whatever `interval` the
+          // source carries, so a historical band can never be drawn around it.
+          <SourceRow key={`${s.name}-${i}`} source={s} primary={i === 0} move24={move24} />
         ))}
         {showConsensus && <ConsensusRow consensus={rel.consensus} />}
         <AxisRow />
       </div>
+      {sources.length > 0 && (
+        <p className="odds-legend muted small">
+          Dots are prices. Bars: the range each source quotes (bid–ask on exchanges), and the next-day range for
+          this market when one is available.
+        </p>
+      )}
 
-      {/* ---------- 5. Footer ---------- */}
+      {/* ---------- 6. Footer ---------- */}
       <footer className="odds-foot">
         <DisagreementBadge disagreement={rel.disagreement} sourceCount={sources.length} />
         {Array.isArray(rel.warnings) && rel.warnings.length > 0 && (
@@ -141,9 +160,67 @@ export default function OddsBars({ market: rel, showExampleTag = false }) {
             ))}
           </ul>
         )}
-        {rel.features && <FeatureDetails features={rel.features} score={rel.score} asOf={rel.as_of} />}
+        {rel.features && typeof rel.features === 'object' && (
+          <FeatureDetails features={rel.features} score={rel.score} asOf={rel.as_of} meaning={rel.grade_meaning} />
+        )}
       </footer>
     </article>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+/* Header pieces                                                             */
+/* ------------------------------------------------------------------------ */
+
+/**
+ * "Liquidity tier [B]", or "Liquidity tier: not enough trading data" when the
+ * API sends grade: null. The badge tooltip carries the API's grade_meaning.
+ */
+function TierLabel({ grade, meaning }) {
+  return (
+    <span className="odds-tier" data-testid="tier">
+      <span className="odds-tier-name">{TIER_NAME}</span>
+      {isGrade(grade) ? (
+        <GradeBadge grade={grade} size="lg" meaning={meaning} />
+      ) : (
+        <span className="odds-tier-none">{NO_TIER_TEXT}</span>
+      )}
+    </span>
+  );
+}
+
+/**
+ * The historical-frequency sentence:
+ *   "Past markets at about this price resolved YES 71% of the time
+ *    (90% CI 60–80%, 143 markets)."
+ * plus the API's note ("Describes the group, not this market.").
+ *
+ * Important: this is a fact about OTHER markets, so it is text only. Do not
+ * turn it into a bar on the track or a "±" next to the price.
+ */
+export function HistoricalFrequency({ hf }) {
+  if (!hf || typeof hf !== 'object' || !isNum(hf.observed)) {
+    return (
+      <p className="odds-hist muted small" data-testid="historical-frequency">
+        No comparison with past markets at this price is available.
+      </p>
+    );
+  }
+  const ci = safeInterval(hf.interval);
+  const details = [ci ? `90% CI ${rangeText(ci)}` : null, isNum(hf.n) ? `${int(hf.n)} markets` : null].filter(Boolean);
+  return (
+    // The API's `note` repeats the sentence's first half, so it goes in the
+    // tooltip; the visible text keeps only the caveat.
+    <p
+      className="odds-hist small"
+      data-testid="historical-frequency"
+      title={typeof hf.note === 'string' && hf.note ? hf.note : undefined}
+    >
+      Past markets at about this price resolved YES <strong>{pct(hf.observed)}</strong> of the time
+      {details.length > 0 && ` (${details.join(', ')})`}.
+      {hf.pooled === true && ' Pooled across liquidity tiers because few past markets matched this tier.'}
+      <span className="muted"> Describes the group, not this market.</span>
+    </p>
   );
 }
 
@@ -151,17 +228,19 @@ export default function OddsBars({ market: rel, showExampleTag = false }) {
 /* Rows                                                                      */
 /* ------------------------------------------------------------------------ */
 
-/** One source: label | track | price text | grade badge. */
-function SourceRow({ source: s }) {
-  const iv = safeInterval(s.interval);
+/**
+ * One source: label | track | price text | tier badge.
+ * `primary` = this is the market itself; its bar is `move24` (next-day range).
+ */
+function SourceRow({ source: s, primary, move24 }) {
+  const iv = primary ? move24 : safeInterval(s.interval);
   const kind = KIND_LABEL[s.kind] ?? s.kind;
   const name = s.name ?? 'Unnamed source';
   // Everything a screen reader (or hover tooltip) needs, in one sentence.
   const description = [
-    `${name}: ${pct(s.price)}`,
-    iv ? `90% interval ${rangeText(iv)}` : 'no interval reported',
-    isGrade(s.grade) ? `grade ${s.grade}` : 'not graded',
-    isNum(s.weight) ? `weight in consensus ${Math.round(s.weight * 100)}%` : null,
+    `${name}${primary ? ' (this market)' : ''}: ${pct(s.price)}`,
+    iv ? `${primary ? 'next-day range' : 'range'} ${rangeText(iv)}` : 'no range reported',
+    isGrade(s.grade) ? `liquidity tier ${s.grade}` : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -172,28 +251,32 @@ function SourceRow({ source: s }) {
         <span className="odds-name">{name}</span>
         <span className="odds-note">
           {kind && <span className="odds-kind">{kind}</span>}
-          {s.note && <span>{s.note}</span>}
-          {!iv && <span className="odds-nointerval">no interval</span>}
+          {s.note && <span>{String(s.note)}</span>}
+          {!iv && <span className="odds-nointerval">no range</span>}
         </span>
       </div>
       <Track price={s.price} interval={iv} color={gradeColor(s.grade)} description={description} />
       <span className="odds-value">{pct(s.price)}</span>
-      <GradeBadge grade={s.grade} size="sm" />
+      <GradeBadge grade={s.grade} size="sm" nullTitle="No liquidity tier for this source" />
     </div>
   );
 }
 
-/** The highlighted consensus row; uses a diamond marker instead of a dot. */
+/**
+ * The highlighted consensus row; a diamond marker and no bar.
+ * consensus = { price, method: "equal-weight log-odds pool", n_sources }.
+ */
 function ConsensusRow({ consensus }) {
-  const iv = safeInterval(consensus.interval);
-  const description = `Consensus: ${pct(consensus.price)}${iv ? `, 90% interval ${rangeText(iv)}` : ''}`;
+  const method = typeof consensus.method === 'string' && consensus.method ? consensus.method : 'pool of the sources';
+  const note = isNum(consensus.n_sources) ? `${method} of ${consensus.n_sources} sources` : method;
+  const description = `Consensus: ${pct(consensus.price)}, ${note}`;
   return (
     <div className="odds-row odds-consensus" role="listitem" data-testid="consensus-row">
       <div className="odds-label">
         <span className="odds-name">Consensus</span>
-        <span className="odds-note">weighted average of sources</span>
+        <span className="odds-note">{note}</span>
       </div>
-      <Track price={consensus.price} interval={iv} color="var(--ink-consensus)" description={description} diamond />
+      <Track price={consensus.price} interval={null} color="var(--ink-consensus)" description={description} diamond />
       <span className="odds-value">{pct(consensus.price)}</span>
       {/* empty cell keeps the grid columns aligned with the rows above */}
       <span aria-hidden="true" />
@@ -227,11 +310,11 @@ function AxisRow() {
 }
 
 /* ------------------------------------------------------------------------ */
-/* The track: gridlines + interval bar + price marker                        */
+/* The track: gridlines + range bar + price marker                           */
 /* ------------------------------------------------------------------------ */
 
 const TRACK_H = 24; // px height of each row's SVG
-const BAR_H = 8; // px thickness of the interval bar
+const BAR_H = 8; // px thickness of the range bar
 const MID = TRACK_H / 2;
 
 /**
@@ -249,14 +332,14 @@ function Track({ price, interval, color, description, diamond = false }) {
       {AXIS_TICKS.map((t) => (
         <line key={t} x1={x(t)} x2={x(t)} y1="2" y2={TRACK_H - 2} className={t === 0.5 ? 'grid-mid' : 'grid'} />
       ))}
-      {/* 90% interval bar (omitted when the source gave none) */}
+      {/* range bar (omitted when there is none) */}
       {interval && (
         <rect
           data-testid="interval-bar"
           data-lo={interval[0]}
           data-hi={interval[1]}
           x={x(interval[0])}
-          // a minimum visible width so a razor-thin interval still shows up
+          // a minimum visible width so a razor-thin range still shows up
           width={`${Math.max((interval[1] - interval[0]) * 100, 0.6)}%`}
           y={MID - BAR_H / 2}
           height={BAR_H}
@@ -296,14 +379,16 @@ function WarnIcon() {
 }
 
 /**
- * Feature list behind a <details> toggle. Each entry: [key, label, formatter].
- * Null values (e.g. wallet concentration on Kalshi, which has no public wallets)
- * are shown as "not available". Add/rename features here.
+ * Liquidity details behind a <details> toggle. Each entry: [key, label, formatter].
+ * The keys are EXACTLY the API's `features` keys. dollar_volume and n_trades
+ * cover the past 7 days. Null values (e.g. wallet concentration on Kalshi,
+ * which has no public wallets) are shown as "not available".
+ * Add/rename features here.
  */
-const FEATURES = [
-  ['dollar_volume_7d', 'Dollar volume, 7 days', dollars],
-  ['trades_7d', 'Trades, 7 days', int],
-  ['hours_since_last_trade', 'Hours since last trade', (v) => (v < 1 ? `${Math.round(v * 60)} min` : `${v.toFixed(1)} h`)],
+export const FEATURES = [
+  ['dollar_volume', 'Dollar volume, 7 days', dollarsFull],
+  ['n_trades', 'Trades, 7 days', int],
+  ['hours_since_last_trade', 'Time since last trade', hoursText],
   ['amihud', 'Price impact per $ (Amihud)', (v) => v.toExponential(1)],
   ['roll_spread', 'Implied spread (Roll)', (v) => `${(v * 100).toFixed(1)} pts`],
   ['quoted_spread', 'Quoted spread', (v) => `${(v * 100).toFixed(1)} pts`],
@@ -312,15 +397,19 @@ const FEATURES = [
   ['thin_hours_share', 'Volume in thin hours', (v) => pct(v)],
 ];
 
-function FeatureDetails({ features, score, asOf }) {
+function FeatureDetails({ features, score, asOf, meaning }) {
+  const asOfStr = utcText(asOf);
   return (
     <details className="odds-details">
-      <summary>What the grade is based on</summary>
+      <summary>Liquidity details</summary>
+      {typeof meaning === 'string' && meaning && <p className="small">{meaning}</p>}
       <dl>
         {FEATURES.map(([key, label, fmt]) => (
           <div key={key}>
             <dt>{label}</dt>
-            <dd>{isNum(features[key]) ? fmt(features[key]) : <span className="muted">not available</span>}</dd>
+            <dd data-testid={`feature-${key}`}>
+              {isNum(features[key]) ? fmt(features[key]) : <span className="muted">not available</span>}
+            </dd>
           </div>
         ))}
         {isNum(score) && (
@@ -330,19 +419,9 @@ function FeatureDetails({ features, score, asOf }) {
           </div>
         )}
       </dl>
-      {asOfText(asOf) && <p className="muted small">As of {asOfText(asOf)} UTC</p>}
+      {asOfStr && <p className="muted small">As of {asOfStr}</p>}
     </details>
   );
-}
-
-/**
- * "2026-12-14T09:00:00Z" -> "2026-12-14 09:00", or '' when missing/unparseable.
- * (A bad date would otherwise make toISOString() throw and blank the page.)
- */
-function asOfText(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 16).replace('T', ' ');
 }
 
 /* ------------------------------------------------------------------------ */
@@ -350,24 +429,34 @@ function asOfText(iso) {
 /* ------------------------------------------------------------------------ */
 
 /**
- * <OddsBadge market={rel} /> renders "62% ±9 · B" inline.
- * You can also pass the numbers directly: <OddsBadge price={0.62} interval={[0.53, 0.7]} grade="B" />.
+ * <OddsBadge market={rel} /> renders "62% · next day 52–68% · Liquidity B" inline.
+ * You can also pass the numbers directly:
+ *   <OddsBadge price={0.62} nextDay={[0.52, 0.68]} grade="B" />
+ * Parts with no data (no next-day range, null tier) are simply left out.
  */
-export function OddsBadge({ market, price, interval, grade }) {
+export function OddsBadge({ market, price, nextDay, grade }) {
   const p = market?.price ?? price;
-  const iv = market?.interval_90 ?? interval;
+  const range = safeInterval(market?.move_interval_24h ?? nextDay);
   const g = market?.grade ?? grade;
-  const pm = plusMinusText(iv, { space: false });
-  const label = `${pct(p)}${pm ? `, plus or minus ${pm.slice(1)} points` : ''}${isGrade(g) ? `, grade ${g}` : ''}`;
+  // Spoken version: "62%, next-day range 52 to 68%, liquidity tier B"
+  const label = [
+    pct(p),
+    range ? `next-day range ${rangeText(range).replace('–', ' to ')}` : null,
+    isGrade(g) ? `liquidity tier ${g}` : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
   return (
     <span className="odds-badge" aria-label={label} title={label} data-testid="odds-badge">
       <span aria-hidden="true">
         {pct(p)}
-        {pm && ` ${pm}`}
+        {range && ` · next day ${rangeText(range)}`}
         {isGrade(g) && (
           <>
-            {' · '}
-            <span className={`odds-badge-grade grade-${g}`}>{g}</span>
+            {' · Liquidity '}
+            <span className={`odds-badge-grade grade-${g}`} title={`${TIER_NAME} ${GRADE_LABEL[g]}`}>
+              {g}
+            </span>
           </>
         )}
       </span>

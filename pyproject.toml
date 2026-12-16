@@ -17,5 +17,9 @@ addopts = "-m 'not network'"
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
+# The wheel also carries models/*.json and reports/phase0_results.json
+# (copied to bars/_data/ by setup.py; list in bars/paths.py SHIPPED, found at
+# runtime via bars.paths.model_path / report_path). MANIFEST.in adds the same
+# files to the sdist.
 [tool.setuptools.packages.find]
 include = ["bars*"]

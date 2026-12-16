@@ -279,3 +279,18 @@ describe('<Evidence> loading', () => {
     await waitFor(() => expect(screen.getAllByTestId('hypothesis')).toHaveLength(4));
   });
 });
+
+describe('top-of-page summary', () => {
+  it('says the letter was tested three ways and the next-day ranges are too wide to count, even before the data loads', async () => {
+    vi.stubGlobal('fetch', fakeFetch({ 'phase0_results.json': fixture }));
+    render(<Evidence />);
+    const s = screen.getByTestId('evidence-top-summary');
+    expect(s).toHaveTextContent(/Phase 0/);
+    expect(s).toHaveTextContent(/2025 extension/);
+    expect(s).toHaveTextContent(/Study 2/);
+    expect(s).toHaveTextContent(/None of them showed that the letter predicts which prices end up wrong/);
+    expect(s).toHaveTextContent(/72–86 points wide/);
+    // the existing sections still render below it
+    expect(await screen.findAllByTestId('hypothesis')).not.toHaveLength(0);
+  });
+});

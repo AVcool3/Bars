@@ -1,7 +1,9 @@
 # Error Bars: frontend
 
-A static React site (Vite + React 18, plain CSS, hand-written SVG charts) that shows
-how far to trust a prediction-market price. It reads JSON files and needs no
+A static React site (Vite + React 18, plain CSS, hand-written SVG charts) that
+checks prediction-market numbers before you publish or act on them: verify a
+sentence about a market, and see a market's price, next-day range, liquidity
+tier, past-market comparison and other venues. It reads JSON files and needs no
 server-side code.
 
 ## Run it
@@ -44,22 +46,25 @@ index.html                     page shell
 vite.config.js                 Vite + Vitest config (base './', jsdom tests)
 public/data/                   the JSON the site reads (example fixtures for now)
   examples.json                Home page markets          { example, markets: [RELIABILITY] }
+  verify_examples.json         Verify page examples       { example, examples: [{ request, response: VERIFY RESULT }] }
   phase0_results.json          Evidence page backtest     { status, hypotheses, by_grade, ... }
   attacks.json                 Attack lab simulations     { status, attacks: [...], notes }
   cross_venue.json             Cross-venue page           { example, snapshots, pairs, by_price_band, ... }
   (election2024.json)          optional Evidence section  not shipped; section hidden when absent
 src/
   main.jsx                     mounts <App>, loads styles.css
-  App.jsx                      header, tabs, hash routing (#/evidence, #/cross-venue, #/attacks, #/method)
+  App.jsx                      header, tabs, hash routing (#/verify, #/evidence, #/cross-venue, #/attacks, #/method)
   styles.css                   ALL styles; colour tokens at the top
   lib/
     data.js                    loadJson() + useJson() hook: ok / pending / missing
     live.js                    useReliability() hook for the live API (VITE_API_URL)
-    format.js                  pct(), plusMinusText(), safeInterval() (clamping), dollars()...
-    grades.js                  grade order, labels, gradeColor()
+    verify.js                  postVerify() for POST /v1/verify, buildVerifyRequest()
+    format.js                  pct(), rangeText(), pointsText(), safeInterval() (clamping), dollars()... (no "±" helper on purpose)
+    grades.js                  liquidity-tier order, labels, gradeColor()
   components/
-    OddsBars.jsx               the forest-plot card + <OddsBadge> (inline "62% ±9 · B")
-    GradeBadge.jsx             A–D letter badge
+    OddsBars.jsx               the forest-plot card + <OddsBadge> (inline "62% · next day 52–68% · Liquidity B")
+    GradeBadge.jsx             A–D liquidity-tier badge (descriptive, not an accuracy score)
+    ClaimCheck.jsx             one verified sentence: verdict, checks, quote, other venues, suggested text
     DisagreementBadge.jsx      low / medium / high pill
     ExampleTag.jsx             "example data" pill + isExampleData()
     LoadState.jsx              loading / "results not yet computed" panels
@@ -74,7 +79,7 @@ src/
       CiStrip.jsx              tiny estimate + CI strip for table cells
       GapByBandChart.jsx       Kalshi vs Polymarket gap by price band (mean, p90, spread line)
   pages/
-    Home.jsx  Evidence.jsx  CrossVenue.jsx  AttackLab.jsx  Method.jsx
+    Home.jsx  Verify.jsx  Evidence.jsx  CrossVenue.jsx  AttackLab.jsx  Method.jsx
   __tests__/                   Vitest tests (OddsBars, Evidence, CrossVenue, AttackLab, live hook, data loader)
     fixtures/                  EXAMPLE data the page tests use (never public/data/, which holds real results)
     realData.test.js           contract check of the real public/data files (strict JSON, finite numbers, keys)
@@ -138,13 +143,31 @@ build; no rebuild is needed because the files are fetched at runtime.
 ## Data contracts (short form)
 
 RELIABILITY (one market, used by `<OddsBars market={...}>`):
-`market{venue,id,title,close_time,category}`, `price`, `grade`, `score`,
-`interval_90[lo,hi]`, `move_interval_24h[lo,hi]`, `features{...}`,
-`sources[{name,kind,price,interval,grade,weight,note}]`,
-`consensus{price,interval}`, `disagreement{value,level}`, `as_of`, `warnings[]`.
-Intervals may be `null`; `grade` may be `null` for ungraded sources; `consensus`
-and `disagreement` may be `null` for single-source markets. Values outside
-[0, 1] are clamped onto the axis.
+`market{venue,id,title,close_time,category}`, `price`,
+`grade` (A–D liquidity tier, descriptive only, or `null` = not enough trading data),
+`grade_meaning` (text), `score`,
+`historical_frequency{observed,interval[lo,hi],n,pooled,note}` (how past markets at
+about this price resolved; shown as a sentence, never as a bar),
+`move_interval_24h[lo,hi]` (next-day range, drawn on the market's own row),
+`features{dollar_volume,n_trades,hours_since_last_trade,amihud,roll_spread,quoted_spread,top5_wallet_share,washlike_share,thin_hours_share}`
+(`dollar_volume` and `n_trades` cover 7 days),
+`sources[{name,kind,price,interval,grade,weight,note}]` (the market itself first;
+weights are equal, 1/n),
+`consensus{price,method,n_sources}` (equal-weight log-odds pool),
+`disagreement{value,level,measure:"range"}` (max − min of source prices; low ≤ 2
+points, medium ≤ 5, high > 5), `as_of`, `warnings[]`.
+Any of these may be `null`; `consensus` and `disagreement` are `null` for
+single-source markets. Values outside [0, 1] are clamped onto the axis. The
+first source's own `interval` is ignored: its bar is always `move_interval_24h`.
+
+VERIFY RESULT (body of `POST /v1/verify`, used by `<ClaimCheck result={...}>`):
+`verdict` (`ok` | `needs_correction` | `cannot_verify`), `headline`,
+`checks[{id,label,status: pass|warn|fail|unknown,detail}]`,
+`market{venue,id,title,rules,status,close_time,url}`,
+`quote{last,bid,ask,mid,last_trade_age_hours,as_of}`,
+`cross_venue[{venue,id,title,price,equivalence: exact|unconfirmed|different,reasons[]}]`,
+`suggested_text`, `as_of`. The request is
+`{claim?, venue, market_id, stated_probability?, stated_as_of?}`.
 
 The other files follow the shapes of the example fixtures in
 `src/__tests__/fixtures/`. Page tests only use those fixtures, so new real

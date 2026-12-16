@@ -4,8 +4,8 @@ The grade model is trained on the synthetic panel (thin markets noisier), the
 fetchers return synthetic trade tapes, and we check:
 * the JSON shape matches what the React <OddsBars> component reads
 * a deep market grades better than a thin one
-* the error bar is wider for the thin one
-* consensus/disagreement come out of the sources
+* the 24 h move range is wider for the thin one
+* consensus/disagreement come out of the sources (equal weights, range)
 * bad input gives 400, upstream failure gives 502, never a crash
 * nothing in the response is NaN (JSON would break in the browser)
 """
@@ -80,12 +80,16 @@ def test_contract_shape(client, monkeypatch):
     import bars.live as live
     monkeypatch.setattr(live.time, "time", lambda: NOW)
     body = get(client, "DEEP")
-    for k in ("market", "price", "grade", "score", "interval_90", "move_interval_24h", "features",
-              "sources", "consensus", "disagreement", "as_of", "warnings"):
+    for k in ("market", "price", "grade", "grade_meaning", "score", "historical_frequency",
+              "move_interval_24h", "features", "sources", "consensus", "disagreement", "as_of", "warnings"):
         assert k in body
+    for gone in ("interval_90", "band_observed", "band_n"):
+        assert gone not in body
     assert body["grade"] in "ABCD"
     assert body["market"]["venue"] == "polymarket"
-    assert {"value", "level"} <= set(body["disagreement"])
+    assert set(body["disagreement"]) == {"value", "level", "measure"}
+    assert set(body["consensus"]) == {"price", "method", "n_sources"}
+    assert set(body["historical_frequency"]) == {"observed", "interval", "n", "pooled", "note"}
     assert abs(sum(s["weight"] for s in body["sources"]) - 1) < 0.01
     assert no_nans(body)
     # same keys the React example fixture uses for each source
@@ -96,6 +100,7 @@ def test_contract_shape(client, monkeypatch):
 def test_deep_beats_thin(client, monkeypatch):
     import bars.live as live
     monkeypatch.setattr(live.time, "time", lambda: NOW)
+    monkeypatch.setattr(live, "MOVE_ENABLED", True)      # range is off in production until retrained
     deep, thin = get(client, "DEEP"), get(client, "THIN")
     assert "ABCD".index(deep["grade"]) < "ABCD".index(thin["grade"])
     assert deep["score"] > thin["score"]
@@ -108,7 +113,9 @@ def test_consensus_sits_between_sources(client, monkeypatch):
     monkeypatch.setattr(live.time, "time", lambda: NOW)
     b = get(client, "DEEP")
     ps = [s["price"] for s in b["sources"]]
-    assert min(ps) <= b["consensus"] <= max(ps)
+    assert min(ps) <= b["consensus"]["price"] <= max(ps)
+    assert b["consensus"]["n_sources"] == 3
+    assert b["disagreement"]["value"] == pytest.approx(max(ps) - min(ps))
     assert b["disagreement"]["level"] in ("low", "medium", "high")
 
 

@@ -30,6 +30,7 @@ const OUT = path.join(ROOT, 'screenshots');
 /** Pages to capture: [file name, hash route, options]. Add rows here. */
 const SHOTS = [
   ['home', '#/', {}],
+  ['verify', '#/verify', {}],
   ['evidence', '#/evidence', {}],
   ['cross-venue', '#/cross-venue', {}],
   ['attacks', '#/attacks', {}],

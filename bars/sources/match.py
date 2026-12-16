@@ -7,6 +7,19 @@ turned into a canonical ``EventSpec``; matching then compares specs with
 written tolerances, and every difference that remains becomes a warning
 shown to the user instead of being hidden.
 
+Match levels returned by ``compare`` (best first):
+* ``exact``: every settlement fact listed in ``REQUIRED`` is known on both
+  sides and equal.
+* ``near``: all of them are known and agree within the tolerances below, but
+  something differs a little (a cent on the strike, minutes on the time, a
+  different price index); each difference is a warning.
+* ``unconfirmed``: nothing known differs, but at least one required fact is
+  missing on one or both sides, so we cannot show they are the same
+  question. ``reasons`` lists what is missing. (Before, a missing field was
+  silently skipped, so "unknown" counted as "equal" and such pairs came out
+  ``exact``; found by an outside review.)
+* ``none``: a known fact differs (asset, direction, strike, time, meeting).
+
 Supported today:
 * crypto price thresholds: Kalshi (KXBTCD/KXETHD), Gemini (prices-ladder), Deribit options
 * Fed decisions: Kalshi KXFEDDECISION (Polymarket's Fed markets are mostly
@@ -24,6 +37,19 @@ import pandas as pd
 STRIKE_TOL = 0.001      # strikes within 0.1% count as the same strike (with a warning if not equal).
                         # Venues list strikes ~0.2% apart, so anything wider would match the neighbour.
 TIME_TOL_S = 3600       # settlement times within 1 hour count as the same moment
+
+# Settlement facts that must be known on BOTH sides before two contracts can
+# be an "exact" (or "near") match, per kind of question. The strike
+# direction (above vs below) is not listed because it is part of ``kind``:
+# the from_* parsers return None for a contract whose direction they cannot
+# read, so a spec always has one. Add a field here to make it mandatory.
+REQUIRED = {
+    "price_above": ("strike", "settle_ts", "index"),
+    "fed_decision": ("strike", "settle_ts", "meeting"),
+}
+_FIELD_LABEL = {"strike": "strike", "settle_ts": "settlement time",
+                "index": "settlement index", "meeting": "FOMC meeting"}
+_LEVEL_RANK = {"exact": 0, "near": 1, "unconfirmed": 2}   # used by best_match: lower is better
 
 
 @dataclass
@@ -72,25 +98,49 @@ def from_gemini(event: dict, contract: dict) -> EventSpec | None:
                      index=(event.get("sourceDetails") or {}).get("index"))
 
 
+def _field(spec: EventSpec, name: str):
+    """A settlement fact of ``spec``; ``meeting`` lives in ``extra``."""
+    return spec.extra.get(name) if name == "meeting" else getattr(spec, name)
+
+
 def compare(a: EventSpec, b: EventSpec) -> dict:
-    """Are a and b the same question? Returns {match: exact|near|none, warnings: [...]}."""
+    """Are a and b the same question?
+
+    Returns ``{"match": exact|near|unconfirmed|none, "warnings": [...],
+    "reasons": [...]}``. ``reasons`` lists the required settlement facts
+    (see ``REQUIRED``) that are missing; they are copied into ``warnings``
+    too, because callers show ``warnings`` to the user.
+    """
     if a.kind != b.kind or a.asset != b.asset:
-        return {"match": "none", "warnings": ["different question"]}
+        return {"match": "none", "warnings": ["different question"], "reasons": []}
+    # 1. Facts known on both sides that differ: refuse, or warn if within tolerance.
     warnings = []
+    ma, mb = a.extra.get("meeting"), b.extra.get("meeting")
+    if ma and mb and ma != mb:
+        return {"match": "none", "warnings": ["different FOMC meeting"], "reasons": []}
     if a.strike is not None and b.strike is not None and a.strike != b.strike:
         rel = abs(a.strike - b.strike) / max(abs(a.strike), 1e-9)
         if a.kind == "fed_decision" or rel > STRIKE_TOL:
-            return {"match": "none", "warnings": ["different strike"]}
+            return {"match": "none", "warnings": ["different strike"], "reasons": []}
         if rel > 1e-4:   # Kalshi writes $47,750 as 47749.99: treat a cent's difference as equal
             warnings.append(f"strikes differ by {rel:.2%}")
-    if a.settle_ts and b.settle_ts and abs(a.settle_ts - b.settle_ts) > 0:
+    if a.settle_ts is not None and b.settle_ts is not None and a.settle_ts != b.settle_ts:
         dt = abs(a.settle_ts - b.settle_ts)
         if dt > TIME_TOL_S:
-            return {"match": "none", "warnings": ["different settlement time"]}
+            return {"match": "none", "warnings": ["different settlement time"], "reasons": []}
         warnings.append(f"settlement times differ by {dt / 60:.0f} min")
     if a.index and b.index and a.index != b.index:
         warnings.append(f"different settlement index ({a.index} vs {b.index})")
-    return {"match": "near" if warnings else "exact", "warnings": warnings}
+    # 2. Facts missing on either side: we cannot confirm equivalence, so the
+    #    best this pair can be is "unconfirmed".
+    reasons = []
+    for name in REQUIRED.get(a.kind, ()):
+        n_missing = sum(_field(s, name) in (None, "") for s in (a, b))
+        if n_missing:
+            where = "either contract" if n_missing == 2 else "one contract"
+            reasons.append(f"no {_FIELD_LABEL[name]} on {where}: cannot confirm they settle the same way")
+    level = "unconfirmed" if reasons else "near" if warnings else "exact"
+    return {"match": level, "warnings": warnings + reasons, "reasons": reasons}
 
 
 def best_match(spec: EventSpec, candidates: list) -> tuple | None:
@@ -98,14 +148,18 @@ def best_match(spec: EventSpec, candidates: list) -> tuple | None:
 
     Only one contract per venue may be used, otherwise a ladder of nearby
     strikes would be counted as several independent opinions.
-    Returns (payload, comparison) or None.
+    Returns (payload, comparison) or None. The comparison can be
+    "unconfirmed" when no better candidate exists; its ``warnings`` then say
+    which settlement facts are missing, and callers must show them.
     """
     best, best_key = None, None
     for cand, payload in candidates:
         r = compare(spec, cand)
         if r["match"] == "none":
             continue
-        key = (r["match"] != "exact",
+        # Prefer the better level (exact, then near, then unconfirmed), then
+        # the nearest strike, then the nearest settlement time.
+        key = (_LEVEL_RANK[r["match"]],
                abs((cand.strike or 0) - (spec.strike or 0)),
                abs((cand.settle_ts or 0) - (spec.settle_ts or 0)))
         if best_key is None or key < best_key:

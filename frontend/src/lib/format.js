@@ -2,8 +2,13 @@
  * Small formatting + math helpers shared by every component.
  *
  * Everything in the data files is a probability in [0, 1]. The UI shows
- * percentages ("62%") and interval half-widths in percentage points ("± 9").
- * Keep all rounding rules here so they stay consistent across the site.
+ * percentages ("62%"), ranges ("52–68%") and gaps in percentage points
+ * ("7 points"). Keep all rounding rules here so they stay consistent across
+ * the site.
+ *
+ * Deliberately missing: a "plus or minus 9" formatter. Ranges are often
+ * lopsided around the price (52–68% around 62%), so the site always prints
+ * both ends of a range instead.
  */
 
 /** Clamp a number into [lo, hi]. Non-numbers pass through as null. */
@@ -53,34 +58,49 @@ export function points(p) {
   return Math.round(clamp(p) * 100);
 }
 
-/**
- * Half-width of an interval in percentage points, for the "62% ± 9" headline.
- * Intervals are often asymmetric (e.g. 53–70 around 62); the headline uses the
- * average half-width and the exact range is shown next to it.
- * Returns null when there is no interval.
- */
-export function plusMinus(iv) {
-  const s = safeInterval(iv);
-  if (!s) return null;
-  const hw = ((s[1] - s[0]) / 2) * 100;
-  // toFixed first: (0.70 - 0.53) / 2 * 100 is 8.4999999 in floating point,
-  // but we want the intended 8.5 to round half-up to 9.
-  return Math.round(Number(hw.toFixed(6)));
-}
-
-/** "± 9" text, or "± <1" for very tight intervals, or '' if none. */
-export function plusMinusText(iv, { space = true } = {}) {
-  const pm = plusMinus(iv);
-  if (pm === null) return '';
-  const sep = space ? ' ' : '';
-  return pm === 0 ? `±${sep}<1` : `±${sep}${pm}`;
-}
-
 /** "53–70%" range text for an interval, or '' if none. */
 export function rangeText(iv) {
   const s = safeInterval(iv);
   if (!s) return '';
   return `${points(s[0])}–${points(s[1])}%`;
+}
+
+/**
+ * A probability gap as short text: 0.07 -> "7 points", 0.035 -> "3.5 points",
+ * 0.004 -> "0.4 points" (one decimal at most, trailing ".0" dropped). Used by
+ * the disagreement badge, where the gap is max − min of the source prices.
+ */
+export function pointsText(x) {
+  if (!isNum(x)) return '–';
+  // *1000 then /10 rounds to one decimal without 0.07*100 = 7.000000000000001 noise
+  const v = Math.round(Math.abs(x) * 1000) / 10;
+  const s = v.toFixed(1).replace(/\.0$/, '');
+  return `${s} ${s === '1' ? 'point' : 'points'}`;
+}
+
+/** A price in cents, the way binary contracts are quoted: 0.57 -> "57¢". '–' for null. */
+export function cents(p) {
+  if (!isNum(p)) return '–';
+  return `${Math.round(clamp(p) * 100)}¢`;
+}
+
+/** An age in hours as friendly text: 0.2 -> "12 min", 3.4 -> "3.4 h", 61.5 -> "2.6 days". */
+export function hoursText(h) {
+  if (!isNum(h)) return '–';
+  if (h < 1) return `${Math.round(h * 60)} min`;
+  if (h < 48) return `${h.toFixed(1)} h`;
+  return `${(h / 24).toFixed(1)} days`;
+}
+
+/**
+ * "2026-12-14T09:00:00Z" -> "2026-12-14 09:00 UTC", or '' when missing or
+ * unparseable. (A bad date would otherwise make toISOString() throw and blank
+ * the page.)
+ */
+export function utcText(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : `${d.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 }
 
 /**
@@ -112,6 +132,12 @@ export function dollars(x) {
 function trim(v) {
   // one decimal below 10 ("1.4k"), none above ("182k")
   return Math.abs(v) < 10 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v).toString();
+}
+
+/** Full dollars with separators: 500000 -> "$500,000" (no k/M shortening). */
+export function dollarsFull(x) {
+  if (!isNum(x)) return '–';
+  return `$${Math.round(x).toLocaleString('en-US')}`;
 }
 
 /** Plain number with thousands separators: 2140 -> "2,140". */

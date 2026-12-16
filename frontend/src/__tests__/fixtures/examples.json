@@ -11,20 +11,24 @@
       },
       "price": 0.62,
       "grade": "B",
+      "grade_meaning": "Liquidity tier B: moderately active trading over the past 7 days. Describes trading activity only; it was not shown to predict whether the price is right.",
       "score": 0.41,
-      "interval_90": [
-        0.53,
-        0.7
-      ],
-      "move_interval_24h": [
-        0.55,
-        0.69
-      ],
+      "historical_frequency": {
+        "observed": 0.62,
+        "interval": [
+          0.53,
+          0.7
+        ],
+        "n": 88,
+        "pooled": false,
+        "note": "How often past markets at about this price resolved YES. Describes the group, not this market."
+      },
+      "move_interval_24h": null,
       "features": {
-        "dollar_volume_7d": 182000,
-        "trades_7d": 940,
+        "dollar_volume": 182000,
+        "n_trades": 940,
         "hours_since_last_trade": 0.2,
-        "amihud": 0.0000031,
+        "amihud": 3.1e-06,
         "roll_spread": 0.012,
         "quoted_spread": 0.01,
         "top5_wallet_share": null,
@@ -36,12 +40,9 @@
           "name": "Kalshi",
           "kind": "venue",
           "price": 0.62,
-          "interval": [
-            0.53,
-            0.7
-          ],
+          "interval": null,
           "grade": "B",
-          "weight": 0.45,
+          "weight": 0.333,
           "note": "last trade 12 min ago"
         },
         {
@@ -49,40 +50,37 @@
           "kind": "venue",
           "price": 0.55,
           "interval": [
-            0.42,
-            0.67
+            0.54,
+            0.56
           ],
           "grade": "C",
-          "weight": 0.25,
+          "weight": 0.333,
           "note": "matched contract"
         },
         {
           "name": "Deribit options",
           "kind": "options",
           "price": 0.58,
-          "interval": [
-            0.52,
-            0.64
-          ],
+          "interval": null,
           "grade": null,
-          "weight": 0.3,
+          "weight": 0.333,
           "note": "risk-neutral, not real-world"
         }
       ],
       "consensus": {
-        "price": 0.59,
-        "interval": [
-          0.53,
-          0.65
-        ]
+        "price": 0.584,
+        "method": "equal-weight log-odds pool",
+        "n_sources": 3
       },
       "disagreement": {
         "value": 0.07,
-        "level": "low"
+        "level": "high",
+        "measure": "range"
       },
       "as_of": "2026-12-14T09:00:00Z",
       "warnings": [
-        "Polymarket contract settles on a different source"
+        "Polymarket contract settles on a different source",
+        "next-day range not shown: the current model was trained on the price at close, not a 24 h move, so its ranges are too wide to be useful"
       ]
     },
     {
@@ -95,20 +93,24 @@
       },
       "price": 0.51,
       "grade": "A",
+      "grade_meaning": "Liquidity tier A: among the most actively traded markets over the past 7 days (high volume, recent trades, tight spreads). Describes trading activity only; it was not shown to predict whether the price is right.",
       "score": 1.62,
-      "interval_90": [
-        0.47,
-        0.55
-      ],
-      "move_interval_24h": [
-        0.49,
-        0.53
-      ],
+      "historical_frequency": {
+        "observed": 0.51,
+        "interval": [
+          0.47,
+          0.55
+        ],
+        "n": 423,
+        "pooled": false,
+        "note": "How often past markets at about this price resolved YES. Describes the group, not this market."
+      },
+      "move_interval_24h": null,
       "features": {
-        "dollar_volume_7d": 6400000,
-        "trades_7d": 48200,
+        "dollar_volume": 6400000,
+        "n_trades": 48200,
         "hours_since_last_trade": 0.01,
-        "amihud": 4e-8,
+        "amihud": 4e-08,
         "roll_spread": 0.004,
         "quoted_spread": 0.01,
         "top5_wallet_share": 0.11,
@@ -120,12 +122,9 @@
           "name": "Polymarket",
           "kind": "venue",
           "price": 0.51,
-          "interval": [
-            0.47,
-            0.55
-          ],
+          "interval": null,
           "grade": "A",
-          "weight": 0.4,
+          "weight": 0.25,
           "note": "last trade under 1 min ago"
         },
         {
@@ -133,11 +132,11 @@
           "kind": "venue",
           "price": 0.52,
           "interval": [
-            0.48,
-            0.56
+            0.51,
+            0.53
           ],
           "grade": "A",
-          "weight": 0.35,
+          "weight": 0.25,
           "note": "matched contract"
         },
         {
@@ -145,39 +144,37 @@
           "kind": "venue",
           "price": 0.5,
           "interval": [
-            0.43,
-            0.57
+            0.49,
+            0.51
           ],
           "grade": "B",
-          "weight": 0.15,
+          "weight": 0.25,
           "note": "matched contract"
         },
         {
           "name": "Metaculus",
           "kind": "forecast",
           "price": 0.48,
-          "interval": [
-            0.39,
-            0.57
-          ],
+          "interval": null,
           "grade": null,
-          "weight": 0.1,
+          "weight": 0.25,
           "note": "community forecast, 2,100 forecasters"
         }
       ],
       "consensus": {
-        "price": 0.51,
-        "interval": [
-          0.48,
-          0.54
-        ]
+        "price": 0.503,
+        "method": "equal-weight log-odds pool",
+        "n_sources": 4
       },
       "disagreement": {
-        "value": 0.03,
-        "level": "low"
+        "value": 0.04,
+        "level": "medium",
+        "measure": "range"
       },
       "as_of": "2026-12-14T09:00:00Z",
-      "warnings": []
+      "warnings": [
+        "next-day range not shown: the current model was trained on the price at close, not a 24 h move, so its ranges are too wide to be useful"
+      ]
     },
     {
       "market": {
@@ -189,20 +186,24 @@
       },
       "price": 0.44,
       "grade": "C",
+      "grade_meaning": "Liquidity tier C: thin or patchy trading over the past 7 days. Describes trading activity only; it was not shown to predict whether the price is right.",
       "score": -0.38,
-      "interval_90": [
-        0.31,
-        0.58
-      ],
-      "move_interval_24h": [
-        0.37,
-        0.52
-      ],
+      "historical_frequency": {
+        "observed": 0.44,
+        "interval": [
+          0.31,
+          0.58
+        ],
+        "n": 37,
+        "pooled": false,
+        "note": "How often past markets at about this price resolved YES. Describes the group, not this market."
+      },
+      "move_interval_24h": null,
       "features": {
-        "dollar_volume_7d": 21500,
-        "trades_7d": 133,
+        "dollar_volume": 21500,
+        "n_trades": 133,
         "hours_since_last_trade": 3.4,
-        "amihud": 0.000041,
+        "amihud": 4.1e-05,
         "roll_spread": 0.031,
         "quoted_spread": 0.04,
         "top5_wallet_share": null,
@@ -214,12 +215,9 @@
           "name": "Kalshi",
           "kind": "venue",
           "price": 0.44,
-          "interval": [
-            0.31,
-            0.58
-          ],
+          "interval": null,
           "grade": "C",
-          "weight": 0.6,
+          "weight": 0.5,
           "note": "last trade 3 h ago"
         },
         {
@@ -227,28 +225,28 @@
           "kind": "venue",
           "price": 0.49,
           "interval": [
-            0.33,
-            0.65
+            0.48,
+            0.5
           ],
           "grade": "C",
-          "weight": 0.4,
+          "weight": 0.5,
           "note": "margin bracket matched approximately"
         }
       ],
       "consensus": {
-        "price": 0.46,
-        "interval": [
-          0.35,
-          0.57
-        ]
+        "price": 0.465,
+        "method": "equal-weight log-odds pool",
+        "n_sources": 2
       },
       "disagreement": {
         "value": 0.05,
-        "level": "low"
+        "level": "medium",
+        "measure": "range"
       },
       "as_of": "2026-12-14T09:00:00Z",
       "warnings": [
-        "Polymarket bracket is \"5 points or more\", Kalshi is \"more than 5\""
+        "Polymarket bracket is \"5 points or more\", Kalshi is \"more than 5\"",
+        "next-day range not shown: the current model was trained on the price at close, not a 24 h move, so its ranges are too wide to be useful"
       ]
     },
     {
@@ -261,18 +259,22 @@
       },
       "price": 0.94,
       "grade": "D",
+      "grade_meaning": "Liquidity tier D: very thin trading over the past 7 days; a small order can move the price. Describes trading activity only; it was not shown to predict whether the price is right.",
       "score": -1.71,
-      "interval_90": [
-        0.66,
-        1
-      ],
-      "move_interval_24h": [
-        0.71,
-        1
-      ],
+      "historical_frequency": {
+        "observed": 0.83,
+        "interval": [
+          0.66,
+          1
+        ],
+        "n": 13,
+        "pooled": true,
+        "note": "How often past markets at about this price resolved YES. Describes the group, not this market."
+      },
+      "move_interval_24h": null,
       "features": {
-        "dollar_volume_7d": 640,
-        "trades_7d": 7,
+        "dollar_volume": 640,
+        "n_trades": 7,
         "hours_since_last_trade": 61.5,
         "amihud": 0.0021,
         "roll_spread": 0.09,
@@ -286,10 +288,7 @@
           "name": "Kalshi",
           "kind": "venue",
           "price": 0.94,
-          "interval": [
-            0.66,
-            1
-          ],
+          "interval": null,
           "grade": "D",
           "weight": 1,
           "note": "last trade 2.5 days ago; 7 trades this week"
@@ -300,7 +299,8 @@
       "as_of": "2026-12-14T09:00:00Z",
       "warnings": [
         "Only one source: nothing to cross-check against",
-        "Very thin: a few hundred dollars can move this price"
+        "Very thin: a few hundred dollars can move this price",
+        "next-day range not shown: the current model was trained on the price at close, not a 24 h move, so its ranges are too wide to be useful"
       ]
     },
     {
@@ -313,20 +313,24 @@
       },
       "price": 0.34,
       "grade": "B",
+      "grade_meaning": "Liquidity tier B: moderately active trading over the past 7 days. Describes trading activity only; it was not shown to predict whether the price is right.",
       "score": 0.55,
-      "interval_90": [
-        0.26,
-        0.43
-      ],
-      "move_interval_24h": [
-        0.29,
-        0.4
-      ],
+      "historical_frequency": {
+        "observed": 0.35,
+        "interval": [
+          0.26,
+          0.43
+        ],
+        "n": 85,
+        "pooled": false,
+        "note": "How often past markets at about this price resolved YES. Describes the group, not this market."
+      },
+      "move_interval_24h": null,
       "features": {
-        "dollar_volume_7d": 96000,
-        "trades_7d": 1210,
+        "dollar_volume": 96000,
+        "n_trades": 1210,
         "hours_since_last_trade": 0.4,
-        "amihud": 0.0000052,
+        "amihud": 5.2e-06,
         "roll_spread": 0.015,
         "quoted_spread": 0.02,
         "top5_wallet_share": null,
@@ -338,12 +342,9 @@
           "name": "Kalshi",
           "kind": "venue",
           "price": 0.34,
-          "interval": [
-            0.26,
-            0.43
-          ],
+          "interval": null,
           "grade": "B",
-          "weight": 0.5,
+          "weight": 0.333,
           "note": "last trade 25 min ago"
         },
         {
@@ -351,11 +352,11 @@
           "kind": "venue",
           "price": 0.31,
           "interval": [
-            0.19,
-            0.45
+            0.3,
+            0.32
           ],
           "grade": "D",
-          "weight": 0.15,
+          "weight": 0.333,
           "note": "thin; matched contract"
         },
         {
@@ -364,23 +365,24 @@
           "price": 0.38,
           "interval": null,
           "grade": null,
-          "weight": 0.35,
+          "weight": 0.333,
           "note": "implied from CPI fixings; no band yet"
         }
       ],
       "consensus": {
-        "price": 0.35,
-        "interval": [
-          0.28,
-          0.42
-        ]
+        "price": 0.343,
+        "method": "equal-weight log-odds pool",
+        "n_sources": 3
       },
       "disagreement": {
         "value": 0.07,
-        "level": "medium"
+        "level": "high",
+        "measure": "range"
       },
       "as_of": "2026-12-14T09:00:00Z",
-      "warnings": []
+      "warnings": [
+        "next-day range not shown: the current model was trained on the price at close, not a 24 h move, so its ranges are too wide to be useful"
+      ]
     },
     {
       "market": {
@@ -392,20 +394,24 @@
       },
       "price": 0.27,
       "grade": "C",
+      "grade_meaning": "Liquidity tier C: thin or patchy trading over the past 7 days. Describes trading activity only; it was not shown to predict whether the price is right.",
       "score": -0.21,
-      "interval_90": [
-        0.17,
-        0.4
-      ],
-      "move_interval_24h": [
-        0.22,
-        0.33
-      ],
+      "historical_frequency": {
+        "observed": 0.29,
+        "interval": [
+          0.17,
+          0.4
+        ],
+        "n": 42,
+        "pooled": false,
+        "note": "How often past markets at about this price resolved YES. Describes the group, not this market."
+      },
+      "move_interval_24h": null,
       "features": {
-        "dollar_volume_7d": 38000,
-        "trades_7d": 410,
+        "dollar_volume": 38000,
+        "n_trades": 410,
         "hours_since_last_trade": 1.6,
-        "amihud": 0.000019,
+        "amihud": 1.9e-05,
         "roll_spread": 0.022,
         "quoted_spread": 0.02,
         "top5_wallet_share": 0.46,
@@ -417,12 +423,9 @@
           "name": "Polymarket",
           "kind": "venue",
           "price": 0.27,
-          "interval": [
-            0.17,
-            0.4
-          ],
+          "interval": null,
           "grade": "C",
-          "weight": 0.3,
+          "weight": 0.25,
           "note": "top 5 wallets = 46% of volume"
         },
         {
@@ -430,11 +433,11 @@
           "kind": "venue",
           "price": 0.43,
           "interval": [
-            0.34,
-            0.52
+            0.42,
+            0.44
           ],
           "grade": "B",
-          "weight": 0.4,
+          "weight": 0.25,
           "note": "defined as 2 negative GDP quarters"
         },
         {
@@ -442,11 +445,11 @@
           "kind": "venue",
           "price": 0.18,
           "interval": [
-            0.04,
-            0.41
+            0.17,
+            0.19
           ],
           "grade": "D",
-          "weight": 0.1,
+          "weight": 0.25,
           "note": "very thin"
         },
         {
@@ -455,24 +458,24 @@
           "price": 0.33,
           "interval": null,
           "grade": null,
-          "weight": 0.2,
+          "weight": 0.25,
           "note": "no interval published"
         }
       ],
       "consensus": {
-        "price": 0.34,
-        "interval": [
-          0.26,
-          0.43
-        ]
+        "price": 0.294,
+        "method": "equal-weight log-odds pool",
+        "n_sources": 4
       },
       "disagreement": {
         "value": 0.25,
-        "level": "high"
+        "level": "high",
+        "measure": "range"
       },
       "as_of": "2026-12-14T09:00:00Z",
       "warnings": [
-        "Venues define \"recession\" differently (NBER call vs two negative GDP quarters)"
+        "Venues define \"recession\" differently (NBER call vs two negative GDP quarters)",
+        "next-day range not shown: the current model was trained on the price at close, not a 24 h move, so its ranges are too wide to be useful"
       ]
     }
   ]

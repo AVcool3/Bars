@@ -41,9 +41,17 @@ const FILES = {
   'examples.json': (d) => {
     expect(Array.isArray(d.markets)).toBe(true);
     for (const m of d.markets) {
-      expectKeys(m, ['market', 'price', 'grade', 'score', 'interval_90', 'move_interval_24h', 'features', 'sources', 'consensus', 'disagreement', 'as_of', 'warnings'], 'market');
+      expectKeys(m, ['market', 'price', 'grade', 'grade_meaning', 'score', 'historical_frequency', 'move_interval_24h', 'features', 'sources', 'consensus', 'disagreement', 'as_of', 'warnings'], 'market');
       expect([null, 'A', 'B', 'C', 'D']).toContain(m.grade);
       for (const s of m.sources) expectKeys(s, ['name', 'kind', 'price', 'interval', 'grade'], 'source');
+    }
+  },
+  'verify_examples.json': (d) => {
+    expect(Array.isArray(d.examples)).toBe(true);
+    for (const x of d.examples) {
+      expectKeys(x, ['request', 'response'], 'verify example');
+      expectKeys(x.response, ['verdict', 'headline', 'checks', 'market', 'quote', 'cross_venue', 'suggested_text', 'as_of'], 'verify response');
+      for (const c of x.response.checks) expectKeys(c, ['id', 'label', 'status', 'detail'], 'check');
     }
   },
   'phase0_results.json': (d) => {

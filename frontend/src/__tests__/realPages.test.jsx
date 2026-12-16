@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import OddsBars from '../components/OddsBars.jsx';
+import ClaimCheck from '../components/ClaimCheck.jsx';
 import { EvidenceView } from '../pages/Evidence.jsx';
 import { CrossVenueView } from '../pages/CrossVenue.jsx';
 import { AttackView } from '../pages/AttackLab.jsx';
@@ -25,6 +26,9 @@ function expectClean(ui) {
 describe('pages render the real public/data files cleanly', () => {
   maybe('examples.json')('Home: every market card', () => {
     for (const m of load('examples.json').markets) expectClean(<OddsBars market={m} />);
+  });
+  maybe('verify_examples.json')('Verify: every example claim check', () => {
+    for (const x of load('verify_examples.json').examples) expectClean(<ClaimCheck result={x.response} claim={x.request?.claim} showExampleTag />);
   });
   maybe('phase0_results.json')('Evidence (with election2024.json if present)', () => {
     expectClean(<EvidenceView data={load('phase0_results.json')} election={load('election2024.json')} />);

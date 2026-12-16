@@ -3,6 +3,34 @@
 Branch `claude/magical-cori-82vv53` on AVcool3/Bars. Nothing was pushed to `main`.
 Times are UTC.
 
+## Update (evening, 2026-12-16): the pivot to claim verification
+
+Read `docs/PIVOT.md` first. Short version:
+
+* **New product: `POST /v1/verify`** (`bars/verify.py`) and a **Verify page** on the site. Give it a sentence like "Markets imply a 64% chance the Fed cuts rates in March" plus the market id. It checks:
+  * the stated number against the live bid, ask and last trade;
+  * how fresh the price is;
+  * when the number was quoted;
+  * whether the market is still open;
+  * whether the sentence matches what the contract pays on. "Cuts rates" against a contract that pays only on exactly 25 bp fails, and the engine adds up the Fed buckets to give the probability the sentence actually claims.
+  * the same question on other venues.
+  
+  It returns a verdict and a corrected sentence. 38 offline tests. A live check on the real January 2027 Kalshi Fed market worked end to end. An MCP tool, `verify_claim`, exposes it to AI agents.
+* **Outside review fixes (each reproduced first):**
+  * The consensus is now equal-weight. It used to depend on which venue you asked about.
+  * The API and React disagreed on the consensus shape, so the consensus row never showed. Fixed.
+  * Disagreement is now the range, so a 7-point gap shows as 7 points.
+  * No more "±" bars built from historical frequencies.
+  * No liquidity tier when trading data is missing.
+  * A 50 bp cut was being coded as 25 bp. Fixed; the 13 Study 2 Fed pairs were re-checked and none changed.
+  * Crypto matches with missing settlement details are now "unconfirmed".
+  * Feature keys match between the API and the site.
+  * The model files now ship in the installed package.
+* **Correction to what I said earlier:** the "next-day ranges held up (88–96% coverage)" claim was wrong. They covered that often only because they averaged **72–86 points wide**: their model was trained on the price at close, which is almost the outcome, not on a 24-hour move. The live API no longer shows them until the model is retrained.
+* **Study 2 errata:** the H3 bootstrap fix gives +0.030, CI +0.001 to +0.049. That's a post-hoc lead, not a finding. The 10%-wide price bins in H1 can create a gap with no miscalibration. See `reports/XV_STUDY2.md`.
+* **Licensing is an open blocker for any commercial use:** `docs/LICENSING.md`.
+* **Competitors:** cross-venue matching is crowded (CoinStats, PMXT, Prediction Hunt, Struct; Orrery and the Settlement Registry compare rules). I could not confirm the review's Octagon "trust index" or the products it named as "pdata" and "Prediction.com".
+
 ## Update (2026-12-16): Study 2 result, cross-venue agreement grade (XV1)
 
 Pre-registered in `docs/PREREG_CROSSVENUE.md`, run once. Full table: `reports/XV_STUDY2.md`. The Evidence page has a "Fourth check" section.
@@ -14,7 +42,7 @@ Pre-registered in `docs/PREREG_CROSSVENUE.md`, run once. Full table: `reports/XV
 * **The venues settled one pair differently:** Kalshi and Polymarket gave different results on one "Who will attend Trump's inauguration?" pair. Two independent review passes had judged it the same question. Together with the 30–65 point "disagreements" that look like different questions, this is direct evidence that **matching is the hard part**.
 * **Process notes, all logged in the plan before outcomes:** a floating-point tie bug that split identical 1-point gaps across letters (fixed, X7); a Polymarket query bug that made the first stage 4 run score zero pairs (fixed and re-run, X9); and H6 was seen early in a code dry run (disclosed, X8).
 
-**What this means for the product:** neither study shows that a public signal can tell you which prices are wrong, which is what efficient markets would predict. The defensible product is (1) honest error-bar widths, whose coverage held on 2025 data, (2) cost-to-move a price from the order book, which is a fact rather than a forecast, and (3) careful cross-venue matching with settlement-rule warnings. The site should show the Kalshi–Polymarket gap as information, with no letter, until the prospective test decides.
+**What this means for the product:** neither study shows that a public signal can tell you which prices are wrong, which is what efficient markets would predict. The defensible product is (1) verification of sentences quoting these markets (see the pivot update above), (2) cost-to-move a price from the order book, which is a fact rather than a forecast, and (3) careful cross-venue matching with settlement-rule warnings. The site should show the Kalshi–Polymarket gap as information, with no letter, until the prospective test decides.
 
 ## Update (afternoon, 2026-12-14): 2025 history extension (D7)
 
@@ -28,7 +56,7 @@ The overnight test failed mostly for lack of independent days (51). So I extende
 
 **Pre-registered result (pooled H1, D − A excess Brier): fail.** Estimate −0.018, 95% CI −0.059 to +0.014. The smallest detectable effect dropped from 0.22 to **0.053**, so this time the test had real power. H1b, H1c and H2 also fail; on its own, the 2025 data points the *wrong* way (grade-D markets slightly more accurate than grade-A, CI −0.070 to +0.002).
 
-**What this means:** "not enough data" no longer explains the null. The v0 liquidity grade, measured one day before close, does **not** tell you which prices are wrong. The CI rules out grade-D markets being worse than grade-A by more than about 0.015 excess Brier. The 90% move intervals still roughly hold in 2025 (88–96% by grade), so the *size* of the bars is fine; the *grade letter* is what fails.
+**What this means:** "not enough data" no longer explains the null. The v0 liquidity grade, measured one day before close, does **not** tell you which prices are wrong. The CI rules out grade-D markets being worse than grade-A by more than about 0.015 excess Brier. The 90% move intervals covered 88–96% by grade, but see the correction at the top: they were 72–86 points wide, so that coverage says nothing useful.
 
 **Exploratory (not pre-registered, leads only), `reports/EXTENSION2025_EXPLORATORY.md`:** the overnight lead that the Kalshi quoted spread tracks error (+0.22) **reversed** in 2025 (−0.14). The tightest-spread quarter of markets was the *least* accurate (+0.056 excess Brier, CI +0.001 to +0.114). One possible reading: money and tight quotes flow to the markets that are genuinely contested or news-heavy, so liquidity follows uncertainty instead of fixing it. That is a hypothesis to pre-register, not a finding.
 

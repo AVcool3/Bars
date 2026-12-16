@@ -82,3 +82,10 @@ compaction. Newest entries at the bottom of each section.
 * Stage 4, first run: the Polymarket result query lacked `closed=true`, so 0 results came back and 0 pairs were scored (X9). Fixed and re-run.
 * Official run: 111 pairs / 39 days (1 pair settled differently: KXINAUG-25-BG). H1 +0.045 [−0.095, +0.139], MDE 0.163: inconclusive, so the decision passes to the prospective test. H6 +0.0053 [−0.0009, +0.0119]: not passed, and ~0 without the busiest day or the >20-point pairs. H3 +0.030 [−0.010, +0.056].
 * Evidence page: new Study 2 section reading `xv_study2.json`, with 2 new frontend tests.
+
+## 2026-12-16 evening: pivot to claim verification
+
+* User pasted an outside review and asked to start the pivot. Each review finding was reproduced in code before fixing (see the table in `docs/PIVOT.md`).
+* Three agents worked in parallel on separate files: backend honesty fixes (`bars/live.py`, consensus, conformal, grade missing-data, MCP), matching and packaging (`event_map.fed_outcome`, `match.py` settlement fields, `bars/paths.py` + `setup.py`), and the frontend (new contract, Verify page, copy).
+* Integrator (this session): `bars/verify.py` + `bars/api/verify_fetchers.py` + `POST /v1/verify`, `tests/test_verify.py`, `scripts/make_verify_examples.py` (site examples generated from the real engine), `docs/PIVOT.md`, `docs/LICENSING.md`, Study 2 errata (`scripts/xv_erratum_h3.py`).
+* Found while integrating: the next-day move model's target was the price at close (`phase0.py` `price_next`), so its ranges averaged 72–86 points wide. The earlier "coverage held" claim is retracted, and the range is off in the live API (`MOVE_ENABLED = False`).

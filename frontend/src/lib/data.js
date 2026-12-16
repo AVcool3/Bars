@@ -26,6 +26,9 @@ export const DATA_BASE = (() => {
 /** File names, so they are not scattered as strings around the pages. */
 export const FILES = {
   examples: 'examples.json',
+  // Verify page: three example claim checks (ok / needs_correction /
+  // cannot_verify), shown whenever the live POST /v1/verify is unavailable.
+  verifyExamples: 'verify_examples.json',
   phase0: 'phase0_results.json',
   attacks: 'attacks.json',
   // Cross-venue page: Kalshi vs Polymarket on the same questions

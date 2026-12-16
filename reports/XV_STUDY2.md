@@ -55,3 +55,10 @@ Left out of every test (X5); listed because it is evidence about matching diffic
   "runner_sha256": "edf30444094f1590d91559a32f9c0cc4beafc02231047814babda0e649d30b75"
 }
 ```
+
+## Errata (added after the run, 2026-12-16)
+
+An outside review found two problems in the analysis. Neither changes the decisions above.
+
+1. **H3 bootstrap dropped pairs on repeated days.** `more_liquid_gap` counts a pair only when it appears in exactly 2 rows. A day drawn twice by the bootstrap puts its pairs in 4 rows, so they were skipped instead of counted twice. Re-run with unique pair ids per drawn day (`scripts/xv_erratum_h3.py`, same 5,000 draws and seed): **H3 +0.030, 95% CI +0.001 to +0.049**. The corrected interval excludes zero, but this is a post-hoc fix to a secondary test over 27 days: a lead for the prospective test, not a finding. H1v − floor (same issue): +0.010, CI −0.111 to +0.117, unchanged in substance.
+2. **H1's 10%-wide price bins.** Inside one bin, a group priced at 19% has a larger expected Brier than one at 11% even if both are perfectly calibrated, so `price_matched_gap` can show a gap with no miscalibration. This should have been pre-registered as a supplementary analysis, and it can't be now because outcomes are already joined. H1e (excess Brier, which adjusts for each price continuously) gives +0.051, CI −0.098 to +0.132: similar estimate, also inconclusive. Future studies use continuous price adjustment.

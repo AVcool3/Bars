@@ -13,8 +13,15 @@ All three share one interface:
 Grade v0 is exactly the rule written in docs/PREREGISTRATION.md, chosen before
 any data was seen: an average of within-venue z-scores, with signs fixed in
 advance (``V0_SIGNS``). Missing values (e.g. no Roll spread with < 4 trades)
-are filled with the training median for that venue, i.e. a z-score of 0, so a
-missing measure neither helps nor hurts.
+are filled with the training median for that venue (close to, but not
+exactly, a z-score of 0), so in the BACKTEST a missing measure barely helps
+or hurts. The live API does NOT rely on that imputation: it calls
+``GradeV0.missing_inputs`` first and gives no tier at all when any input the
+model uses is missing (bars/live.py), because a tier built partly from
+made-up medians would describe a market we have not actually measured.
+
+The letter is now presented as a purely descriptive **liquidity tier**: three
+pre-registered tests found it does not predict which prices end up wrong.
 
 Grades are training-set quartiles of the score **within each venue**, so
 "A" means "top quarter of this venue's markets", consistent with the
@@ -94,6 +101,32 @@ class GradeV0(_VenueQuartiles):
                 x = df.loc[m, f].replace([np.inf, -np.inf], np.nan).fillna(st["median"]).values
                 zs.append(V0_SIGNS[f] * (x - st["mean"]) / st["std"])
             out[m] = np.mean(zs, axis=0) if zs else 0.0
+        return out
+
+    def inputs(self, venue: str) -> list[str]:
+        """The feature columns this model actually uses for ``venue``.
+
+        Only features with enough spread in training (see ``fit``) get stats,
+        so e.g. ``quoted_spread`` is used for Kalshi but not Polymarket.
+        """
+        return list(self.stats.get(venue, {}))
+
+    def missing_inputs(self, row: dict) -> list[str]:
+        """Inputs used for this row's venue that are missing, NaN or infinite.
+
+        ``score`` would silently replace these with the training median; the
+        live API uses this list to refuse a tier instead. Does not change
+        ``score``/``grade`` (the frozen backtest depends on them).
+        """
+        out = []
+        for f in self.inputs(row.get("venue")):
+            x = row.get(f)
+            try:
+                ok = x is not None and bool(np.isfinite(float(x)))
+            except (TypeError, ValueError):
+                ok = False
+            if not ok:
+                out.append(f)
         return out
 
     def contributions(self, row: dict) -> dict:

@@ -1,0 +1,6 @@
+# Files the sdist needs so that a wheel built FROM the sdist still contains
+# the runtime JSON (see setup.py and bars/paths.py SHIPPED; keep in sync).
+include setup.py
+include models/grade_v0.json
+include models/grade_xv1.json
+include reports/phase0_results.json

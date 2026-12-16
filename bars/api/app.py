@@ -11,6 +11,10 @@ GET /v1/health                    -> {"ok": true, "model": {...} | null}
 GET /v1/reliability?venue=&id=    -> RELIABILITY object (see bars/live.py and
                                      frontend/public/data/examples.json)
 GET /v1/evidence                  -> the latest Phase 0 results (aggregate statistics)
+POST /v1/verify                   -> check a sentence about a market before publishing it
+                                     (see bars/verify.py). Body:
+                                     {"venue": "kalshi", "market_id": "...", "claim": "...",
+                                      "stated_probability": 0.64, "stated_as_of": "ISO time"}
 
 The app is built by ``create_app(fetchers, models)`` so tests can inject fake
 fetchers and a small model. CORS is open (GET only) so the React badge can be
@@ -24,18 +28,39 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 
+from .. import paths
 from ..live import Fetchers, Models, reliability
+from ..verify import VerifyFetchers, verify
 
 VENUES = ("kalshi", "polymarket", "gemini")
-RESULTS = Path(__file__).resolve().parents[2] / "reports" / "phase0_results.json"
+# Installed package copy if present, else the repo file (see bars/paths.py).
+RESULTS = paths.report_path("phase0_results.json")
 
 
-def create_app(fetchers: Fetchers | None = None, models: Models | None = None) -> FastAPI:
+class VerifyRequest(BaseModel):
+    """Body of POST /v1/verify. Only venue and market_id are required."""
+    venue: str = Field(..., description="kalshi | polymarket")
+    market_id: str = Field(..., min_length=1, max_length=200)
+    claim: str | None = Field(None, max_length=2000, description="the sentence to check")
+    stated_probability: float | None = Field(None, ge=0, le=1, description="overrides the % parsed from claim")
+    stated_as_of: str | None = Field(None, description="when the number was observed (ISO 8601)")
+
+
+def create_app(fetchers: Fetchers | None = None, models: Models | None = None,
+               verify_fetchers: VerifyFetchers | None = None) -> FastAPI:
     app = FastAPI(title="Error Bars", version="0.1.0",
                   description="Reliability grades and error bars for prediction-market prices.")
-    app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
-    state = {"fetch": fetchers, "models": models}
+    # POST is allowed for /v1/verify; nothing here uses cookies or credentials.
+    app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
+    state = {"fetch": fetchers, "models": models, "vfetch": verify_fetchers}
+
+    def vfetch() -> VerifyFetchers:
+        if state["vfetch"] is None:             # lazily, like fetch(): tests inject fakes
+            from .verify_fetchers import real as real_verify
+            state["vfetch"] = real_verify()
+        return state["vfetch"]
 
     def fetch() -> Fetchers:
         if state["fetch"] is None:              # import lazily: tests never touch the network module
@@ -63,6 +88,16 @@ def create_app(fetchers: Fetchers | None = None, models: Models | None = None) -
             raise
         except Exception as e:  # upstream venue error: say so plainly rather than a bare 500
             raise HTTPException(502, f"could not reach {venue}: {type(e).__name__}") from e
+
+    @app.post("/v1/verify")
+    def post_verify(req: VerifyRequest):
+        if req.venue not in ("kalshi", "polymarket"):
+            raise HTTPException(400, "venue must be kalshi or polymarket (Gemini has no rules text yet)")
+        try:
+            return verify(req.venue, req.market_id, vfetch(), claim=req.claim,
+                          stated_probability=req.stated_probability, stated_as_of=req.stated_as_of)
+        except Exception as e:  # upstream venue error
+            raise HTTPException(502, f"could not reach {req.venue}: {type(e).__name__}") from e
 
     @app.get("/v1/evidence")
     def evidence():

@@ -52,28 +52,91 @@ def norm_name(s: str | None) -> str:
     return _NICK.get(s, s)
 
 
-def fed_outcome(text: str | None) -> str:
-    """Kalshi suffix or Polymarket label -> one code: C26 C25 H0 H25 H26.
+# --- Fed outcome labels -----------------------------------------------------
+#
+# Code scheme (the same one Kalshi uses in its KXFEDDECISION tickers, extended):
+#   H0        hold / no change
+#   C25, H50  cut / hike of EXACTLY that many basis points
+#   C26, H26  cut / hike of MORE THAN 25 bp  (Kalshi ">25bps", Polymarket "50+")
+#   C51, H51  cut / hike of MORE THAN 50 bp  (Polymarket "75+", ">50bps")
+# i.e. an open-ended bucket "more than N" is coded N+1. Because the Fed moves
+# in 25 bp steps, "N or more" is the same bucket as "more than N-25", so
+# "50+" and ">25" both become 26. Two labels pair only on an identical code.
+#
+# Every word in a label must be in _FED_WORDS, otherwise the label means
+# something we do not parse (dissent counts, several meetings like
+# "Cut–Pause–Cut", percentages, ...) and we return "" rather than guess.
+# To support a new phrasing, add its words here and a row to
+# tests/test_fed_outcome.py.
+_FED_UP = {"increase", "increases", "hike", "hikes", "raise", "raises"}
+_FED_DOWN = {"decrease", "decreases", "cut", "cuts", "lower", "lowers"}
+_FED_HOLD = {"maintain", "maintains", "hold", "holds", "unchanged", "change"}
+_FED_STRICT = {">", "more", "over", "above"}       # "more than N": strictly above N
+_FED_AT_LEAST = {"+", "≥", "least"}                 # "N+", "at least N": N or above
+_FED_WORDS = (_FED_UP | _FED_DOWN | _FED_HOLD | _FED_STRICT | _FED_AT_LEAST
+              | {"bps", "bp", "basis", "point", "points", "rate", "rates", "interest",
+                 "fed", "federal", "reserve", "no", "by", "of", "the", "than", "at", "or"})
 
-    'C25' / '25 bps decrease' -> 'C25'; 'Cut >25bps' / '50+ bps decrease' -> 'C26';
-    'No change' / 'Fed maintains rate' / 'H0' -> 'H0'. Unknown -> ''.
-    '25+ bps increase' -> '' on purpose: it covers BOTH the 25 bp and the
-    larger buckets, so it has no single counterpart and must not be paired
-    (found in the Study 2 match review).
+
+def fed_outcome(text: str | None) -> str:
+    """Kalshi suffix or Polymarket label for ONE Fed meeting -> outcome code.
+
+    See the code scheme above. Examples (all from real venue data):
+    'C25' / 'Cut 25bps' / '25 bps decrease' -> 'C25';
+    'C26' / 'Cut >25bps' / '50+ bps decrease' -> 'C26';
+    '50 bps decrease' -> 'C50' (exactly 50: NOT the same as '50+');
+    '75+ bps decrease' -> 'C51';
+    'H0' / 'No change' / 'Fed maintains rate' / 'Hike 0bps' / 'No cut/hike' -> 'H0'.
+    '' (never paired) for anything unknown or ambiguous, including:
+    '25+ bps increase' -- it covers BOTH the 25 bp and the larger buckets, so
+    it has no single counterpart (found in the Study 2 match review);
+    'Cut' with no size; '25bp cut, Dissents: ≤2'; 'Cut–Pause–Cut'.
+
+    History: the old version only looked for the literal strings '50+' /
+    '>25' and coded every other cut as C25, so '50 bps decrease' and
+    '75+ bps decrease' became C25 (outside review), and 'Hike 0bps' /
+    'No cut/hike' became H25.
     """
     t = (text or "").strip().lower()
+    # Kalshi ticker suffix: already a code ("c25" -> "C25").
     if re.fullmatch(r"[ch]\d+", t):
         return t.upper()
-    if re.search(r"\b25\s*\+", t):
+    t = t.replace(">=", "≥")
+    # Split into numbers, words and the symbols that carry meaning. Any other
+    # character (",", ":", "/", dashes) is a separator; a decimal number or
+    # "%" is kept as one token so it fails the vocabulary check below.
+    tokens = re.findall(r"\d+(?:\.\d+)?|[a-z]+|[+>≥%≤<]", t)
+    words = [w for w in tokens if not w.isdigit()]
+    if not tokens or any(w not in _FED_WORDS for w in words):
         return ""
-    if "no change" in t or "maintain" in t:
-        return "H0"
-    up = "increase" in t or "hike" in t
-    down = "decrease" in t or "cut" in t
-    if not (up or down):
+    nums = [int(w) for w in tokens if w.isdigit()]
+    n_up = sum(w in _FED_UP for w in words)
+    n_down = sum(w in _FED_DOWN for w in words)
+
+    # Hold: "No change", "Fed maintains rate", "No cut/hike", "Hike 0bps".
+    # A label that says "no" cancels the direction words that follow it.
+    if any(w in _FED_HOLD for w in words) or words[:1] == ["no"] or (nums == [0] and (n_up or n_down)):
+        return "H0" if not any(nums) else ""
+
+    # A move: exactly one direction word and exactly one size.
+    if n_up + n_down != 1 or len(nums) != 1:
         return ""
-    big = "50+" in t or ">25" in t or "more than 25" in t
-    return ("H" if up else "C") + ("26" if big else "25")
+    n = nums[0]
+    if n <= 0 or n % 25:
+        return ""                                   # the Fed moves in 25 bp steps
+    strict = any(w in _FED_STRICT for w in words)
+    at_least = any(w in _FED_AT_LEAST for w in words)
+    if strict and at_least:
+        return ""
+    if strict:
+        floor = n               # "more than n"
+    elif at_least:
+        floor = n - 25          # "n or more" == "more than n-25"
+    else:
+        floor = None            # exactly n
+    if floor is not None and floor <= 0:
+        return ""               # "25+" == any move that way: spans 2+ buckets
+    return ("H" if n_up else "C") + str(n if floor is None else floor + 1)
 
 
 def outcome_key(ev: dict, market: dict, venue: str) -> str:

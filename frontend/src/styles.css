@@ -471,10 +471,25 @@ tbody tr:last-child td {
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
-.odds-pm {
-  font-size: 1.2rem;
-  font-weight: 600;
+/* "Liquidity tier [B]" next to the big price */
+.odds-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
   color: var(--text-2);
+}
+.odds-tier-none {
+  font-style: italic;
+}
+/* the "Past markets at about this price resolved YES…" sentence (text only, never a bar) */
+.odds-hist {
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+/* "Dots are prices. Bars: …" under the source rows */
+.odds-legend {
+  margin: 4px 0 0;
 }
 .odds-sub {
   font-size: 0.82rem;
@@ -1123,6 +1138,312 @@ tbody tr:last-child td {
 .live-error {
   font-size: 0.85rem;
   color: var(--status-critical);
+}
+
+/* ===================== 7. VERIFY PAGE + CLAIMCHECK ===================== */
+
+/* Home page call-to-action card that links to #/verify */
+.verify-cta {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--link);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin: 18px 0;
+  max-width: 760px;
+}
+.verify-cta p,
+.verify-cta ul {
+  margin: 0 0 10px;
+}
+/* a link styled as a button (Home CTA) */
+.button-link {
+  display: inline-block;
+  background: var(--text);
+  color: var(--surface);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+/* a button styled as a link ("Put this example in the form") */
+.link-btn {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* the Verify form: reuses the Live box's input look */
+.verify-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px 12px;
+  margin: 18px 0;
+  max-width: 760px;
+}
+.verify-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+.verify-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: 10px;
+}
+.verify-row .verify-id {
+  flex: 1 1 200px;
+}
+.verify-row .verify-pct {
+  flex: 0 1 170px;
+}
+.verify-form textarea,
+.verify-form select,
+.verify-form input,
+.verify-form button,
+.copy-btn {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.verify-form textarea {
+  width: 100%;
+  resize: vertical;
+}
+.verify-form input[aria-invalid='true'] {
+  border-color: var(--status-critical);
+}
+.verify-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
+}
+.verify-form button[type='submit'],
+.copy-btn {
+  background: var(--text);
+  color: var(--surface);
+  border-color: var(--text);
+  font-weight: 600;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.verify-form button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.verify-result {
+  max-width: 760px;
+}
+.claim-grid {
+  display: grid;
+  gap: 18px;
+  max-width: 760px;
+}
+
+/* one ClaimCheck card */
+.claim-check {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 0 18px 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+/* verdict banner: icon + words + headline. Colour is a bonus to the words. */
+.verdict-banner {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0 -18px 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.verdict-banner-ok {
+  background: var(--status-good-bg);
+  color: var(--status-good);
+}
+.verdict-banner-fix {
+  background: var(--status-critical-bg);
+  color: var(--status-critical);
+}
+.verdict-banner-unknown {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.verdict-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+.verdict-title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.verdict-headline {
+  margin: 2px 0 0;
+  color: var(--text);
+}
+.claim-text {
+  margin: 0 0 8px;
+  font-style: italic;
+}
+.claim-market {
+  margin-bottom: 10px;
+}
+.claim-market p {
+  margin: 0;
+}
+.claim-market-title {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.claim-rules summary,
+.claim-check details summary {
+  cursor: pointer;
+  color: var(--link);
+  font-size: 0.85rem;
+}
+.claim-h {
+  font-size: 0.85rem;
+  margin: 12px 0 6px;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+/* the list of checks: status pill (icon + word) | label + detail */
+.check-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.check {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--grid);
+  font-size: 0.88rem;
+}
+.check-status {
+  font-weight: 700;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.check-icon {
+  display: inline-block;
+  min-width: 1.1em;
+  text-align: center;
+}
+.check-pass .check-status {
+  color: var(--status-good);
+}
+.check-warn .check-status {
+  color: var(--status-warning);
+}
+.check-fail .check-status {
+  color: var(--status-critical);
+}
+.check-unknown .check-status {
+  color: var(--text-2);
+}
+.check-detail {
+  color: var(--text-2);
+}
+/* quote: Last / Bid / Ask / Mid / Last trade */
+.quote-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+}
+.quote-grid dt {
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+.quote-grid dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+/* other venues */
+.xv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.xv-row + .xv-row {
+  border-top: 1px solid var(--grid);
+  padding-top: 6px;
+  margin-top: 6px;
+}
+.xv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.xv-price {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.xv-eq {
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+}
+.xv-eq-exact {
+  color: var(--status-good);
+}
+.xv-eq-unconfirmed {
+  color: var(--status-warning);
+}
+.xv-eq-different {
+  color: var(--status-critical);
+}
+.xv-title {
+  margin: 2px 0;
+}
+.xv-reasons {
+  margin: 2px 0 0;
+  padding-left: 1.2em;
+}
+/* suggested wording + copy button */
+.suggested-text {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--grid-strong);
+  background: var(--surface-2);
+  border-radius: 0 6px 6px 0;
+  user-select: all; /* one click selects it, for a manual copy */
+}
+.copy-status {
+  margin-left: 10px;
+}
+.claim-asof {
+  margin: 10px 0 0;
 }
 
 /* phones */

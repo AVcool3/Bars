@@ -18,11 +18,24 @@ def test_extremizing_moves_away_from_half():
     assert logit_pool([0.7, 0.7], extremize=1.5) > 0.7
 
 
-def test_disagreement_levels():
-    assert disagreement([0.60, 0.61, 0.62])["level"] == "low"
-    assert disagreement([0.50, 0.65])["level"] == "medium"
+def test_disagreement_is_the_range_with_fee_band_levels():
+    # value = max - min in probability units; low <= 2 pts (fees), medium <= 5, else high
+    d = disagreement([0.60, 0.67])
+    assert d["value"] == pytest.approx(0.07) and d["level"] == "high" and d["measure"] == "range"
+    assert disagreement([0.60, 0.61, 0.62])["level"] == "low"      # exactly 2 pts: still low
+    assert disagreement([0.60, 0.62])["level"] == "low"            # float noise must not flip it
+    assert disagreement([0.50, 0.55])["level"] == "medium"         # exactly 5 pts
+    assert disagreement([0.50, 0.54])["level"] == "medium"
     assert disagreement([0.30, 0.70])["level"] == "high"
-    assert disagreement([0.5])["level"] == "n/a"
+    # the old weighted std shrank a 7-point gap to ~3.5 points; the range does not
+    assert disagreement([0.40, 0.47, 0.43])["value"] == pytest.approx(0.07)
+
+
+def test_disagreement_is_order_independent_and_null_without_a_second_source():
+    assert disagreement([0.67, 0.60]) == disagreement([0.60, 0.67])
+    assert disagreement([0.5]) == {"value": None, "level": None, "measure": "range"}
+    assert disagreement([]) == {"value": None, "level": None, "measure": "range"}
+    assert disagreement([0.5, np.nan])["value"] is None          # NaN is not a second source
 
 
 def test_pooled_interval_ignores_missing_intervals():

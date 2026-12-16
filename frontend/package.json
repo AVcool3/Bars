@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "React frontend for Error Bars: how trustworthy is a prediction-market price?",
+  "description": "React frontend for Error Bars: check prediction-market numbers before you publish or act on them",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

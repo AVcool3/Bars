@@ -1,0 +1,23 @@
+{
+  "note": "Post-hoc erratum: bootstrap with unique pair ids per drawn day. Not pre-registered.",
+  "H3": {
+    "estimate": 0.02982,
+    "ci": [
+      0.00137,
+      0.04916
+    ],
+    "mde": 0.03419,
+    "pass": true,
+    "n_boot": 5000
+  },
+  "H1v_minus_floor": {
+    "estimate": 0.00962,
+    "ci": [
+      -0.11055,
+      0.11716
+    ],
+    "mde": 0.15855,
+    "pass": false,
+    "n_boot": 4563
+  }
+}

@@ -66,9 +66,43 @@ describe('test fixtures match the data contracts', () => {
       expect(m.market).toHaveProperty('title');
       expect(['A', 'B', 'C', 'D']).toContain(m.grade);
       expect(Array.isArray(m.sources)).toBe(true);
-      for (const k of ['price', 'score', 'interval_90', 'move_interval_24h', 'features', 'consensus', 'disagreement', 'as_of', 'warnings']) {
+      for (const k of ['price', 'grade_meaning', 'score', 'historical_frequency', 'move_interval_24h', 'features', 'consensus', 'disagreement', 'as_of', 'warnings']) {
         expect(m).toHaveProperty(k);
       }
+      // removed fields must stay removed
+      for (const k of ['interval_90', 'band_observed', 'band_n']) expect(m).not.toHaveProperty(k);
+      // features use exactly the API's keys
+      expect(Object.keys(m.features).sort()).toEqual(
+        ['amihud', 'dollar_volume', 'hours_since_last_trade', 'n_trades', 'quoted_spread', 'roll_spread', 'thin_hours_share', 'top5_wallet_share', 'washlike_share'],
+      );
+      // consensus: object or null; equal weights; disagreement is the price range
+      if (m.consensus !== null) {
+        expect(m.consensus).toEqual({ price: expect.any(Number), method: 'equal-weight log-odds pool', n_sources: expect.any(Number) });
+        const prices = m.sources.map((s) => s.price);
+        expect(m.disagreement.measure).toBe('range');
+        expect(m.disagreement.value).toBeCloseTo(Math.max(...prices) - Math.min(...prices), 6);
+      }
+      for (const s of m.sources) expect(s.weight).toBeCloseTo(1 / m.sources.length, 2);
+      const hf = m.historical_frequency;
+      expect(Object.keys(hf).sort()).toEqual(['interval', 'n', 'note', 'observed', 'pooled']);
+    }
+  });
+
+  it('verify_examples.json has one example per verdict, in the POST /v1/verify shape', () => {
+    const v = read('verify_examples.json');
+    expect(v.example).toBe(true);
+    expect(v.examples.map((x) => x.response.verdict).sort()).toEqual(['cannot_verify', 'needs_correction', 'ok']);
+    for (const { request, response } of v.examples) {
+      expect(request).toHaveProperty('venue');
+      expect(request).toHaveProperty('market_id');
+      for (const k of ['verdict', 'headline', 'checks', 'market', 'quote', 'cross_venue', 'suggested_text', 'as_of']) {
+        expect(response).toHaveProperty(k);
+      }
+      for (const c of response.checks) {
+        expect(['pass', 'warn', 'fail', 'unknown']).toContain(c.status);
+        expect(['price', 'freshness', 'stated_time', 'market_status', 'contract_terms', 'cross_venue']).toContain(c.id);
+      }
+      for (const x of response.cross_venue) expect(['exact', 'unconfirmed', 'different']).toContain(x.equivalence);
     }
   });
 

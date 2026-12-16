@@ -1,5 +1,11 @@
 /**
- * Evidence: the Phase 0 backtest. Does the grade actually predict how wrong
+ * Evidence: the pre-registered tests of the A–D letter (now shown only as a
+ * descriptive "liquidity tier"). The page opens with a hand-written bottom
+ * line (<TopSummary>): three tests found the letter does not predict which
+ * prices end up wrong. The next-day ranges hit ~90% coverage only because they
+ * were 72–86 points wide (trained on the price at close), so they are switched off.
+ *
+ * Main section: the Phase 0 backtest. Does the grade actually predict how wrong
  * a price turns out to be?
  *
  * Data: public/data/phase0_results.json (written by the Python backtest).
@@ -66,8 +72,10 @@ export default function Evidence() {
   return (
     <section aria-labelledby="evidence-title" data-ready={ready ? 'true' : undefined}>
       <h1 id="evidence-title" className="page-title">
-        Evidence: does the grade predict error?
+        Evidence: does the letter predict which prices are wrong?
       </h1>
+      {/* Static bottom line, shown whatever the data files say (see TopSummary below). */}
+      <TopSummary />
       {result.state === 'ok' ? (
         <EvidenceView
           data={result.data}
@@ -79,6 +87,31 @@ export default function Evidence() {
         <LoadState result={result} what="Phase 0 backtest" file="public/data/phase0_results.json" />
       )}
     </section>
+  );
+}
+
+/**
+ * The bottom line, in plain words, above all the detailed sections.
+ *
+ * This is hand-written text, not computed from the files, because it
+ * summarises three separate studies (Phase 0, the 2025 extension and
+ * Study 2). If a future study changes the conclusion, edit the text here.
+ * The detailed sections below still come straight from the JSON files.
+ */
+export function TopSummary() {
+  return (
+    <div className="headline-finding ev-top-summary" role="note" data-testid="evidence-top-summary">
+      <p>
+        <strong>Bottom line.</strong> The A–D letter (a liquidity score) was tested three ways, each with the tests
+        written down in advance: the <strong>Phase 0</strong> backtest, the <strong>2025 extension</strong> on newer
+        markets, and <strong>Study 2</strong>, which graded Kalshi–Polymarket disagreement. None of them showed that
+        the letter predicts which prices end up wrong. The site now shows the letter only as a description of
+        trading activity (“liquidity tier”). The next-day ranges are not evidence either: they covered 88–96% of cases, but only because they
+        averaged 72–86 points wide. Their model was trained on the price at close (almost the outcome), not on a
+        24-hour move, so they are switched off until retrained.
+      </p>
+      <p className="muted small">The full results of each test follow.</p>
+    </div>
   );
 }
 
