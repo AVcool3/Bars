@@ -209,11 +209,13 @@ inconclusive**, and the letter decision will pass to the prospective test.
 H6 (the 12-hour move) does not depend on single outcomes and remains the
 retrospective test with a real chance of a clear answer.
 
-**Known gap in recall:** few 2024 events matched (5). The generator needs a
-nearby date plus shared words or names, and the 2024 US presidential and
-congressional markets did not come through as candidates. Recall affects
-only how many pairs exist, not whether included pairs are right. The
-generator is left unchanged so the census stays the one written here.
+**Why few 2024 events matched (5), checked 2026-12-16:** Kalshi's 2024
+election contracts settle at certification or inauguration, weeks after
+election day (the presidential market's expiry is 21 Jan 2025). Polymarket's
+versions resolve on the result. Rules 2 and 3 (same settlement criterion;
+resolution within 48 hours) exclude these pairs whatever the candidate
+generator does, so this is the rulebook working as written, not a recall
+bug. Nothing was changed.
 
 ## Deviations
 
