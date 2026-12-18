@@ -1,0 +1,708 @@
+{
+ "any_beats_recal": false,
+ "candidates": [
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.008428079451556549,
+     "gain_vs_recal": -0.004394327929169186,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.014833695811552038,
+     "gain_vs_recal": -0.006474096367384354,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.0032971270862393264,
+     "gain_vs_recal": -0.00324741756750777,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.008852967449782638,
+   "mean_gain_vs_recal": -0.004705280621353771,
+   "params": {
+    "family": "trees",
+    "l2": 0.0,
+    "learning_rate": 0.03,
+    "max_depth": 2,
+    "max_iter": 100
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.0075019475498214975,
+     "gain_vs_recal": -0.0034681960274341324,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.015378559855658324,
+     "gain_vs_recal": -0.007018960411490637,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.0030997668200124892,
+     "gain_vs_recal": -0.0030500573012809313,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.008660091408497437,
+   "mean_gain_vs_recal": -0.004512404580068566,
+   "params": {
+    "family": "trees",
+    "l2": 1.0,
+    "learning_rate": 0.03,
+    "max_depth": 2,
+    "max_iter": 100
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.009860251402072364,
+     "gain_vs_recal": -0.0058264998796850025,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.018052570696160064,
+     "gain_vs_recal": -0.009692971251992376,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.005669591621145002,
+     "gain_vs_recal": -0.005619882102413443,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.011194137906459142,
+   "mean_gain_vs_recal": -0.0070464510780302745,
+   "params": {
+    "family": "trees",
+    "l2": 0.0,
+    "learning_rate": 0.03,
+    "max_depth": 2,
+    "max_iter": 300
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.009205099786501155,
+     "gain_vs_recal": -0.0051713482641137926,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.01867576899181261,
+     "gain_vs_recal": -0.010316169547644924,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.005818186368091044,
+     "gain_vs_recal": -0.005768476849359486,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.011233018382134937,
+   "mean_gain_vs_recal": -0.007085331553706067,
+   "params": {
+    "family": "trees",
+    "l2": 1.0,
+    "learning_rate": 0.03,
+    "max_depth": 2,
+    "max_iter": 300
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.0063768504971180116,
+     "gain_vs_recal": -0.0023430989747306465,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.020991987323216416,
+     "gain_vs_recal": -0.01263238787904873,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.0035840694953925435,
+     "gain_vs_recal": -0.003534359976660986,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.010317635771908988,
+   "mean_gain_vs_recal": -0.006169948943480121,
+   "params": {
+    "family": "trees",
+    "l2": 0.0,
+    "learning_rate": 0.03,
+    "max_depth": 3,
+    "max_iter": 100
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.006510761908180778,
+     "gain_vs_recal": -0.002477010385793412,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.020476965646289265,
+     "gain_vs_recal": -0.01211736620212158,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.003933051260740795,
+     "gain_vs_recal": -0.0038833417420092373,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.010306926271736946,
+   "mean_gain_vs_recal": -0.006159239443308077,
+   "params": {
+    "family": "trees",
+    "l2": 1.0,
+    "learning_rate": 0.03,
+    "max_depth": 3,
+    "max_iter": 100
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.011718751355935678,
+     "gain_vs_recal": -0.007684999833548316,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.028492180472426333,
+     "gain_vs_recal": -0.020132581028258646,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.005326993323110261,
+     "gain_vs_recal": -0.005277283804378703,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.015179308383824091,
+   "mean_gain_vs_recal": -0.011031621555395221,
+   "params": {
+    "family": "trees",
+    "l2": 0.0,
+    "learning_rate": 0.03,
+    "max_depth": 3,
+    "max_iter": 300
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.01075523434682699,
+     "gain_vs_recal": -0.006721482824439626,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.028371456546111146,
+     "gain_vs_recal": -0.020011857101943465,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.005966088589488337,
+     "gain_vs_recal": -0.005916379070756782,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.015030926494142156,
+   "mean_gain_vs_recal": -0.010883239665713291,
+   "params": {
+    "family": "trees",
+    "l2": 1.0,
+    "learning_rate": 0.03,
+    "max_depth": 3,
+    "max_iter": 300
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.009519097816069775,
+     "gain_vs_recal": -0.005485346293682414,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.017980867162265792,
+     "gain_vs_recal": -0.009621267718098106,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.006005701680299339,
+     "gain_vs_recal": -0.005955992161567783,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.011168555552878302,
+   "mean_gain_vs_recal": -0.007020868724449434,
+   "params": {
+    "family": "trees",
+    "l2": 0.0,
+    "learning_rate": 0.1,
+    "max_depth": 2,
+    "max_iter": 100
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.010040095066178312,
+     "gain_vs_recal": -0.006006343543790949,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.019691369972118546,
+     "gain_vs_recal": -0.011331770527950863,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.005313009536177152,
+     "gain_vs_recal": -0.005263300017445595,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.01168149152482467,
+   "mean_gain_vs_recal": -0.007533804696395803,
+   "params": {
+    "family": "trees",
+    "l2": 1.0,
+    "learning_rate": 0.1,
+    "max_depth": 2,
+    "max_iter": 100
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.016725567940864786,
+     "gain_vs_recal": -0.012691816418477423,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.033151342440751436,
+     "gain_vs_recal": -0.024791742996583748,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.011733648243572793,
+     "gain_vs_recal": -0.011683938724841237,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.020536852875063006,
+   "mean_gain_vs_recal": -0.016389166046634138,
+   "params": {
+    "family": "trees",
+    "l2": 0.0,
+    "learning_rate": 0.1,
+    "max_depth": 2,
+    "max_iter": 300
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.01762625413830654,
+     "gain_vs_recal": -0.01359250261591917,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.03328719383871239,
+     "gain_vs_recal": -0.024927594394544707,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.011635867557132326,
+     "gain_vs_recal": -0.01158615803840077,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.020849771844717088,
+   "mean_gain_vs_recal": -0.016702085016288216,
+   "params": {
+    "family": "trees",
+    "l2": 1.0,
+    "learning_rate": 0.1,
+    "max_depth": 2,
+    "max_iter": 300
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.012608807945754781,
+     "gain_vs_recal": -0.008575056423367419,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.028930798533565366,
+     "gain_vs_recal": -0.020571199089397682,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.004828432199623228,
+     "gain_vs_recal": -0.004778722680891672,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.015456012892981125,
+   "mean_gain_vs_recal": -0.011308326064552258,
+   "params": {
+    "family": "trees",
+    "l2": 0.0,
+    "learning_rate": 0.1,
+    "max_depth": 3,
+    "max_iter": 100
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.01155441855886624,
+     "gain_vs_recal": -0.007520667036478876,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.03046202411602195,
+     "gain_vs_recal": -0.022102424671854262,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.0054063567599304885,
+     "gain_vs_recal": -0.00535664724119893,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.015807599811606225,
+   "mean_gain_vs_recal": -0.011659912983177355,
+   "params": {
+    "family": "trees",
+    "l2": 1.0,
+    "learning_rate": 0.1,
+    "max_depth": 3,
+    "max_iter": 100
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.022339883950636834,
+     "gain_vs_recal": -0.018306132428249477,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.04799235181870006,
+     "gain_vs_recal": -0.039632752374532385,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.010593711023006719,
+     "gain_vs_recal": -0.01054400150427516,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.02697531559744787,
+   "mean_gain_vs_recal": -0.022827628769019007,
+   "params": {
+    "family": "trees",
+    "l2": 0.0,
+    "learning_rate": 0.1,
+    "max_depth": 3,
+    "max_iter": 300
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.02099711669024951,
+     "gain_vs_recal": -0.016963365167862145,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.04865750236688235,
+     "gain_vs_recal": -0.04029790292271468,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.011840392600749221,
+     "gain_vs_recal": -0.011790683082017665,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.027165003885960357,
+   "mean_gain_vs_recal": -0.0230173170575315,
+   "params": {
+    "family": "trees",
+    "l2": 1.0,
+    "learning_rate": 0.1,
+    "max_depth": 3,
+    "max_iter": 300
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.0365099296241684,
+     "gain_vs_recal": -0.032476178101781036,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.033593027643379285,
+     "gain_vs_recal": -0.025233428199211597,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.014530553860422596,
+     "gain_vs_recal": -0.01448084434169104,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.028211170375990094,
+   "mean_gain_vs_recal": -0.024063483547561226,
+   "params": {
+    "C": 0.01,
+    "family": "linear"
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.006708166953669589,
+     "gain_vs_recal": -0.002674415431282227,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.020019878806164685,
+     "gain_vs_recal": -0.011660279361997,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.004058113366991299,
+     "gain_vs_recal": -0.004008403848259742,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.01026205304227519,
+   "mean_gain_vs_recal": -0.006114366213846322,
+   "params": {
+    "C": 0.1,
+    "family": "linear"
+   }
+  },
+  {
+   "folds": [
+    {
+     "gain_vs_market": -0.0025028107428135887,
+     "gain_vs_recal": 0.0015309407795737742,
+     "n_test": 137,
+     "n_train": 475,
+     "recal_vs_market": -0.004033751522387365,
+     "test": "2025Q3"
+    },
+    {
+     "gain_vs_market": -0.021102807081272,
+     "gain_vs_recal": -0.012743207637104317,
+     "n_test": 305,
+     "n_train": 612,
+     "recal_vs_market": -0.008359599444167684,
+     "test": "2025Q4"
+    },
+    {
+     "gain_vs_market": -0.003961968779399964,
+     "gain_vs_recal": -0.003912259260668408,
+     "n_test": 494,
+     "n_train": 917,
+     "recal_vs_market": -4.9709518731557154e-05,
+     "test": "2026Q1+2026Q2"
+    }
+   ],
+   "mean_gain_vs_market": -0.009189195534495185,
+   "mean_gain_vs_recal": -0.005041508706066317,
+   "params": {
+    "C": 1.0,
+    "family": "linear"
+   }
+  }
+ ],
+ "chosen": {
+  "family": "trees",
+  "l2": 1.0,
+  "learning_rate": 0.03,
+  "max_depth": 2,
+  "max_iter": 100
+ },
+ "chosen_mean_gain_vs_recal": -0.004512404580068566,
+ "n_train": 1411
+}

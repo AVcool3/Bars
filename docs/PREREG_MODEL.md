@@ -117,3 +117,12 @@ here is reported as not confirmed.
 ## Change log
 
 (none yet)
+
+**2026-12-18, after the walk-forward (§4), before the holdout.** Every one of
+the 19 candidates scored below B1 on average (best: trees, learning rate 0.03,
+depth 2, 100 iterations, L2 1; mean Brier gain vs B1 −0.0045, vs the market
+−0.0087). B1 itself scored below the raw market price in all three folds
+(−0.0040, −0.0084, −0.0001). As §4 says, M is still the best candidate. It is
+refitted on the whole training window, frozen (`reports/forecast_m.sha256`)
+and pushed before the holdout is scored. Based on development, the expected
+result is a fail.
