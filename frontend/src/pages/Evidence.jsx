@@ -67,8 +67,9 @@ export default function Evidence() {
   const election = useJson(FILES.election2024);
   const extension = useJson(FILES.extension2025);
   const study2 = useJson(FILES.study2);
+  const study3 = useJson(FILES.forecastModel);
   // "ready" (used by the screenshot script) once ALL requests have finished
-  const ready = [result, election, extension, study2].every((r) => r.state !== 'loading');
+  const ready = [result, election, extension, study2, study3].every((r) => r.state !== 'loading');
   return (
     <section aria-labelledby="evidence-title" data-ready={ready ? 'true' : undefined}>
       <h1 id="evidence-title" className="page-title">
@@ -82,6 +83,7 @@ export default function Evidence() {
           election={election.state === 'ok' ? election.data : null}
           extension={extension.state === 'ok' ? extension.data : null}
           study2={study2.state === 'ok' ? study2.data : null}
+          study3={study3.state === 'ok' ? study3.data : null}
         />
       ) : (
         <LoadState result={result} what="Phase 0 backtest" file="public/data/phase0_results.json" />
@@ -110,6 +112,11 @@ export function TopSummary() {
         averaged 72–86 points wide. Their model was trained on the price at close (almost the outcome), not on a
         24-hour move, so they are switched off until retrained.
       </p>
+      <p>
+        <strong>Study 3</strong> then trained a model on 2025 markets to turn the price into a better probability.
+        On 1,500 later markets it was <em>less</em> accurate than the plain price. A day before close, these prices
+        are already about as well calibrated as the data can show.
+      </p>
       <p className="muted small">The full results of each test follow.</p>
     </div>
   );
@@ -120,8 +127,9 @@ export function TopSummary() {
  * `election` (optional) is a loaded election2024.json object, or null.
  * `extension` (optional) is a loaded extension2025.json object, or null.
  * `study2` (optional) is a loaded xv_study2.json object, or null.
+ * `study3` (optional) is a loaded forecast_model.json object, or null.
  */
-export function EvidenceView({ data, election = null, extension = null, study2 = null }) {
+export function EvidenceView({ data, election = null, extension = null, study2 = null, study3 = null }) {
   if (!data || data.status === 'pending') {
     return <LoadState result={{ state: 'pending' }} what="Phase 0 backtest" />;
   }
@@ -182,6 +190,7 @@ export function EvidenceView({ data, election = null, extension = null, study2 =
       <Election2024 data={election} />
       <Extension2025 data={extension} />
       <Study2 data={study2} />
+      <Study3 data={study3} />
 
       {Array.isArray(data.notes) && data.notes.length > 0 && (
         <Section title="Notes">
@@ -621,6 +630,79 @@ function Study2({ data }) {
       </p>
 
       <HypothesisTable hyps={hyps} testId="study2-tests" />
+    </section>
+  );
+}
+
+/** True when `d` looks like forecast_model.json (it has the two tests and `pass`). */
+export function isStudy3Data(d) {
+  return Boolean(d && typeof d === 'object' && d.H1_gain_vs_recal && d.H2_gain_vs_market && 'pass' in d);
+}
+
+// Short labels for the three forecasts compared in Study 3.
+const STUDY3_FORECASTS = [
+  ['price', 'Market price'],
+  ['recal', 'Recalibrated price'],
+  ['m', 'Trained model'],
+];
+
+/**
+ * Section for forecast_model.json (Study 3, docs/PREREG_MODEL.md).
+ * Two pre-registered tests: does the trained model have a lower Brier score
+ * than (H1) the recalibrated price and (H2) the raw market price? Positive
+ * numbers favour the model. Renders nothing when the file is missing.
+ */
+function Study3({ data }) {
+  if (!isStudy3Data(data)) return null;
+  const hyps = [
+    ['H1', 'Model beats the recalibrated price (Brier gain)', data.H1_gain_vs_recal],
+    ['H2', 'Model beats the market price (Brier gain)', data.H2_gain_vs_market],
+  ].map(([id, title, t]) => ({
+    id,
+    title,
+    estimate: t.estimate,
+    ci: t.ci95,
+    mde: null,
+    // Pass = lower end of the 95% CI above zero.
+    passed: Array.isArray(t.ci95) && t.ci95[0] > 0,
+  }));
+  return (
+    <section className="ev-section" data-testid="study3">
+      <h2>Fifth check: can a trained model improve the price? (Study 3)</h2>
+      <p className="muted section-intro">
+        A model was trained on {int(data.n_train ?? 1411)} markets that closed in 2025 and early 2026. It saw the
+        price 24 hours before close plus 19 trading measures (volume, staleness, spread, wallet concentration and
+        so on). It then gave a probability for {int(data.n)} markets that closed April–December 2026 (
+        {int(data.days)} close days). To pass, it had to beat both the market price and a simple recalibration of
+        the price. All of this was written down before training.
+      </p>
+      <div className="headline-finding" role="note" data-testid="study3-decision">
+        <strong>{data.pass ? 'PASS' : 'FAIL'}: </strong>
+        {data.pass
+          ? 'the trained model gave more accurate probabilities than both baselines.'
+          : 'the trained model was less accurate than the plain market price. Neither it nor recalibration improved on the price.'}
+      </div>
+      <HypothesisTable hyps={hyps} testId="study3-tests" />
+      <div className="table-wrap">
+        <table data-testid="study3-scores">
+          <thead>
+            <tr>
+              <th scope="col">Forecast</th>
+              <th scope="col" className="num">Brier score (lower is better)</th>
+              <th scope="col" className="num">Log loss</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STUDY3_FORECASTS.map(([k, label]) => (
+              <tr key={k}>
+                <td>{label}</td>
+                <td className="num">{isNum(data.brier?.[k]) ? data.brier[k].toFixed(4) : '–'}</td>
+                <td className="num">{isNum(data.log_loss?.[k]) ? data.log_loss[k].toFixed(4) : '–'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

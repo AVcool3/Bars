@@ -43,6 +43,9 @@ export const FILES = {
   // Optional fourth check (scripts/xv_stage4.py, Study 2): the cross-venue
   // agreement grade XV1 on matched Kalshi/Polymarket questions.
   study2: 'xv_study2.json',
+  // Optional fifth check (scripts/run_forecast_model.py, Study 3): a model trained
+  // on 2025-Q1 2026 markets to adjust prices, scored once on Apr-Dec 2026.
+  forecastModel: 'forecast_model.json',
   // Verify page: claim-benchmark results (scripts/bench_site.py, reports/BENCHMARK.md).
   benchmark: 'benchmark.json',
 };

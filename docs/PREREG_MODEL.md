@@ -126,3 +126,8 @@ depth 2, 100 iterations, L2 1; mean Brier gain vs B1 −0.0045, vs the market
 refitted on the whole training window, frozen (`reports/forecast_m.sha256`)
 and pushed before the holdout is scored. Based on development, the expected
 result is a fail.
+
+**2026-12-18, holdout scored once.** Result: **fail**. H1 (vs recalibrated
+price) −0.0023, CI −0.0040 to −0.0001; H2 (vs market) −0.0024, CI −0.0045 to
++0.0002. Brier: market 0.1461, recalibrated 0.1462, model 0.1484. Write-up:
+`reports/FORECAST_MODEL.md`.

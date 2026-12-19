@@ -294,3 +294,33 @@ describe('top-of-page summary', () => {
     expect(await screen.findAllByTestId('hypothesis')).not.toHaveLength(0);
   });
 });
+
+/** A minimal forecast_model.json in the shape scripts/run_forecast_model.py writes (Study 3). */
+const study3File = {
+  n: 1500,
+  n_train: 1411,
+  days: 216,
+  pass: false,
+  H1_gain_vs_recal: { estimate: -0.0023, ci95: [-0.004, -0.0001] },
+  H2_gain_vs_market: { estimate: -0.0024, ci95: [-0.0045, 0.0002] },
+  brier: { price: 0.1461, recal: 0.1462, m: 0.1484 },
+  log_loss: { price: 0.4536, recal: 0.454, m: 0.4634 },
+};
+
+describe('Study 3 section', () => {
+  it('shows the fail, both tests and the three Brier scores', () => {
+    render(<EvidenceView data={fixture} study3={study3File} />);
+    const section = screen.getByTestId('study3');
+    expect(within(section).getByTestId('study3-decision')).toHaveTextContent(/FAIL/);
+    // header row + H1 + H2
+    expect(within(within(section).getByTestId('study3-tests')).getAllByRole('row')).toHaveLength(3);
+    expect(within(section).getByTestId('study3-scores')).toHaveTextContent('0.1484');
+  });
+
+  it('is left out when the file is missing or malformed', () => {
+    const { rerender } = render(<EvidenceView data={fixture} study3={null} />);
+    expect(screen.queryByTestId('study3')).not.toBeInTheDocument();
+    rerender(<EvidenceView data={fixture} study3={{ pass: true }} />);
+    expect(screen.queryByTestId('study3')).not.toBeInTheDocument();
+  });
+});

@@ -3,6 +3,24 @@
 Branch `claude/magical-cori-82vv53` on AVcool3/Bars. Nothing was pushed to `main`.
 Times are UTC.
 
+## Update (2026-12-18): a trained model can't beat the market price (Study 3)
+
+Full write-up: `reports/FORECAST_MODEL.md`. Plan pushed before training: `docs/PREREG_MODEL.md`.
+
+* **Question:** can a model trained on past markets turn the price into a better probability?
+* **Setup:**
+  * Trained on 1,411 politics and macro markets closing Jan 2025 – Mar 2026.
+  * Inputs: the price 24 h before close plus 19 trading measures.
+  * Scored once on 1,500 markets closing Apr – Dec 2026.
+  * To pass, it had to beat both the raw price and a recalibration of it.
+* **Result: fail.** Brier scores: market price 0.1461, recalibrated 0.1462, model 0.1484 (lower is better).
+  * The model was significantly worse than recalibration (−0.0023, CI −0.0040 to −0.0001).
+  * It was no better than the price (−0.0024, CI −0.0045 to +0.0002).
+  * Development had already shown the same: none of the 19 candidates beat recalibration in any quarter.
+* **Meaning:** a day before close, these prices are about as well calibrated as the data can show. That supports the pivot: report the market's number correctly rather than try to beat it.
+* **Data export:** all the data was sent as two zips. The core zip has the model-ready tables, the sentences and a README with every column. The raw zip has the raw trades. Both are for personal use (Kalshi terms).
+* The Evidence page has a new "Fifth check" section.
+
 ## Update (late evening, 2026-12-16): the claim benchmark
 
 Full write-up: `reports/BENCHMARK.md`. Protocol and every change, with dates: `docs/BENCHMARK_PROTOCOL.md`.
