@@ -220,3 +220,12 @@ def test_key_alias_is_used_when_the_standard_name_is_missing(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
     monkeypatch.setenv("anthro_key", "sk-test-not-real")
     assert R.make_client().api_key == "sk-test-not-real"
+
+
+def test_key_alias_ignores_letter_case(monkeypatch):
+    # The key was saved in the cloud environment as "Anthropic_API_KEY".
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    monkeypatch.delenv("anthro_key", raising=False)
+    monkeypatch.setenv("Anthropic_API_KEY", "sk-test-not-real-2")
+    assert R.make_client().api_key == "sk-test-not-real-2"

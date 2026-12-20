@@ -325,18 +325,29 @@ def _call_model(client, message: str) -> tuple[dict, str]:
     return _validate(data), resp.model
 
 
-# Other names people give the key. ANTHROPIC_API_KEY (what the SDK reads) wins.
-KEY_ALIASES = ("ANTHRO_KEY", "anthro_key", "ANTHROPIC_KEY")
+# Other names people give the key, compared without regard to upper/lower case
+# (so "Anthropic_API_KEY" works too). The exact name ANTHROPIC_API_KEY, which is
+# what the SDK itself reads, always wins.
+KEY_ALIASES = ("anthropic_api_key", "anthro_key", "anthropic_key")
+
+
+def _aliased_key() -> str | None:
+    """The value of the first environment variable whose lower-cased name is in KEY_ALIASES."""
+    by_lower = {name.lower(): value for name, value in os.environ.items() if value}
+    for alias in KEY_ALIASES:
+        if alias in by_lower:
+            return by_lower[alias]
+    return None
 
 
 def make_client():
     """An Anthropic client. Uses ANTHROPIC_API_KEY / a saved sign-in as the SDK does,
-    or a key stored under one of KEY_ALIASES."""
+    or a key stored under one of KEY_ALIASES (any letter case)."""
     import anthropic
     if not os.environ.get("ANTHROPIC_API_KEY") and not os.environ.get("ANTHROPIC_AUTH_TOKEN"):
-        for name in KEY_ALIASES:
-            if os.environ.get(name):
-                return anthropic.Anthropic(api_key=os.environ[name])
+        key = _aliased_key()
+        if key:
+            return anthropic.Anthropic(api_key=key)
     return anthropic.Anthropic()
 
 
