@@ -328,7 +328,10 @@ def _call_model(client, message: str) -> tuple[dict, str]:
 # Other names people give the key, compared without regard to upper/lower case
 # (so "Anthropic_API_KEY" works too). The exact name ANTHROPIC_API_KEY, which is
 # what the SDK itself reads, always wins.
-KEY_ALIASES = ("anthropic_api_key", "anthro_key", "anthropic_key")
+# BARS_LLM_KEY is the recommended name in a cloud session: a fresh session did not
+# receive a variable saved as "Anthropic_API_KEY", most likely because the
+# platform holds back names that would change which key Claude Code itself uses.
+KEY_ALIASES = ("bars_llm_key", "anthropic_api_key", "anthro_key", "anthropic_key")
 
 
 def _aliased_key() -> str | None:

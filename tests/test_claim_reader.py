@@ -229,3 +229,11 @@ def test_key_alias_ignores_letter_case(monkeypatch):
     monkeypatch.delenv("anthro_key", raising=False)
     monkeypatch.setenv("Anthropic_API_KEY", "sk-test-not-real-2")
     assert R.make_client().api_key == "sk-test-not-real-2"
+
+
+def test_key_under_the_neutral_name(monkeypatch):
+    # BARS_LLM_KEY: a name with no "anthropic" in it, for cloud sessions.
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "anthro_key", "Anthropic_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("BARS_LLM_KEY", "sk-test-not-real-3")
+    assert R.make_client().api_key == "sk-test-not-real-3"
